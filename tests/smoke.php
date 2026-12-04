@@ -27,5 +27,17 @@ foreach ($l['nodes'] as $id => $n) {
     $x = $e->start(); $x['node']=$id;
     check($e->view($e->dispatch($x,'leave'))['ending']!==null,'exit from '.$id);
 }
-check(!isset($e->view($s)['npc'], $e->view($s)['events']),'internal state leaked');
+$view = $e->view($s);
+check(!array_key_exists('npc', $view) && !array_key_exists('events', $view),'internal state leaked');
+check($view['presentation']['cue']['pose']==='open','initial pose');
+check(count($view['objects'])===4 && isset($view['objects'][0]['kind']),'presentation objects');
+$press = $e->dispatch($s,'choose','no');
+check($e->view($press)['presentation']['cue']['pose']==='tense','pressure pose');
+check($e->view($press)['atmosphere']==='uncertain','atmosphere effect');
+$clueState = $e->dispatch($s,'inspect','computer');
+check(count($e->view($clueState)['clues'][0]['detail'])===3,'clue detail');
+check(!isset($view['presentation']['nodes']), 'future presentation leaked');
+foreach (['office','alex','alex-reflective','alex-tense'] as $asset) {
+    check(is_file(dirname(__DIR__).'/assets/svg/'.$asset.'.svg'),'missing SVG '.$asset);
+}
 echo "Smoke tests passed\n";

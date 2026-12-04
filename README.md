@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.1: Foundation + erster spielbarer Raum „Freitag, 16:45 Uhr“.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.2.0: Immersion + erster spielbarer Raum „Freitag, 16:45 Uhr“.
 
 ## Start
 
@@ -14,7 +14,10 @@ Tests: php tests/smoke.php. PHP-Syntaxprüfung für alle PHP-Dateien mit php -l.
 
 ## Architektur
 
-- index.php: UI-Einstieg; assets: SVG-Szenen, Styles und Frontend-JavaScript.
+- index.php: UI-Einstieg; assets: SVG-Szenen, Figurenframes, Styles und Frontend-JavaScript.
+- assets/js/scene.js: datengetriebenes Rendering, Hotspots und Figurenposen.
+- assets/js/audio.js: optionaler prozeduraler Raumklang und Interaktionssound (Web Audio API).
+- assets/js/preferences.js: lokale Anzeige- und Soundeinstellungen.
 - api/game.php: versionierte, CSRF-geschützte Spielaktionen; PHP-Sitzung.
 - app/GameEngine.php: Zustandsübergänge, Hinweise, Rätsel, sichtbare Projektion.
 - app/PsychologyEngine.php: fiktionale NPC-Zustandsänderungen.
@@ -26,6 +29,10 @@ Tests: php tests/smoke.php. PHP-Syntaxprüfung für alle PHP-Dateien mit php -l.
 ## Gameplay
 
 Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. Sechs Ausgänge einschließlich jederzeit möglichem Verlassen. Spielstand bleibt während der PHP-Sitzung erhalten. Kein richtig/falsch-Score.
+
+## Immersion (0.2)
+
+Neu: detaillierter SVG-Raum mit Licht und Partikeln, drei Figurenposen, dezente Idle-Animation, zustandsabhängiges Raumklima, lesbare nonverbale Hinweise, Fundstück-Detailansicht, Endsequenz, optionale Klangkulisse und Soundeffekte. Die Objektliste, Tastaturbedienung, Systempräferenz für reduzierte Bewegung und lokale Einstellungen bieten alternative Zugänge. Ton bleibt bis zur aktiven Wiedergabeentscheidung aus. Keine Audio- oder Bilddownloads externer Dienste.
 
 ## Psychologische Grundlage
 

@@ -16,9 +16,13 @@ Session enthält schemaVersion, level, revision, node, clues, solved, npc, event
 4. Szenario auf erreichbare Endings und plausible Konsequenzen prüfen.
 5. Levelauswahl und Zustandswechsel ergänzen (aktuell ist office im API-Einstieg fest gewählt).
 
+## Präsentationsvertrag 0.2
+
+Optionale level.presentation: chapter, location, time, description, ambience, actor (id, name, x, y, width, asset). Knoten.presentation enthält pose und description. Objekt.kind und clue.detail (Liste aus label/value) liefern Darstellungsvarianten. Der öffentliche View enthält nur den aktuellen Cue, keine zukünftigen Dialoge oder NPC-Rohwerte. Die Frontend-Szene nutzt getrennte SVG-Raum- und Charakterlayer. Bewegungs- und Klangmodule lesen die öffentliche Projektion; kein Browser-Modul entscheidet über Rätsellösungen. Einstellungen werden im lokalen Browser gespeichert. Aktuell sind die Posenvarianten von Alex redaktionell angelegt; spätere Figuren können den Asset-Vertrag erweitern.
+
 ## Roadmap
 
-A. Vertical Slice ausbauen: Sound, Figurenanimation, visuelle Hinweise, responsives Playtesting.
+A. Immersion (0.2): Sound, Figurenanimation, visuelle Hinweise, überarbeitete Raumoberfläche. Browser- und menschliches Playtesting ergänzen.
 B. Graph-Validator: vollständige Erreichbarkeit, Zyklen, optionale Hinweise, Inhaltsversionierung.
 C. Multiroom: Lobby, Kampagnenzustand, Rückkehr und wiederkehrende Figuren, persistente Spielstände.
 D. Psychologische Engine: Motiv- und Schemaaktivierung, Beziehungsspeicher, kontextabhängige Utility-Bewertung; authored events bleiben dramaturgischer Rahmen. Reproduzierbare Seeds und Debug-Trace ergänzen.

@@ -1,5 +1,6 @@
 DirectoryIndex index.php
 Options -Indexes
-<FilesMatch "^(README\.md|LICENSE|\.gitignore)$">
+<FilesMatch "^(README\.md|LICENSE|\.gitignore|dev-router\.php)$">
     Require all denied
 </FilesMatch>
+RedirectMatch 404 "(^|/)\.(git|github)(/|$)"

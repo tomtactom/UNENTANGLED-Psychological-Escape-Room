@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 350" aria-hidden="true">
+<defs><linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#90a5a7"/><stop offset="1" stop-color="#56727d"/></linearGradient></defs>
+<ellipse cx="110" cy="329" rx="64" ry="12" fill="#192531" opacity=".36"/>
+<path d="M83 214L76 306 61 315q-8 9 2 12h35l12-96 13 96h33q12-3 2-12l-13-9-9-92Z" fill="#2d3848" stroke="#26323e" stroke-width="3"/>
+<path d="M70 111Q110 91 150 111L161 219Q110 230 59 219Z" fill="url(#shirt)" stroke="#485e68" stroke-width="3"/>
+<path d="M90 105l20 30 20-30M110 135v77" stroke="#d1d8ce" fill="none" stroke-width="2" opacity=".7"/>
+<path d="M68 119q-14 22-21 56l10 34" stroke="#688590" stroke-width="22" stroke-linecap="round" fill="none"/>
+<path d="M151 119q15 22 20 57l-10 33" stroke="#688590" stroke-width="22" stroke-linecap="round" fill="none"/>
+<path d="M56 202l-2 17q9 9 15 0l-2-12m95-5 3 17q-9 9-15 0l2-12" fill="#d4ad92"/>
+<rect x="97" y="80" width="26" height="32" rx="9" fill="#c9987e"/>
+<ellipse cx="110" cy="55" rx="38" ry="45" fill="#ddb59b"/>
+<path d="M73 56Q61 4 109 5Q154 4 149 53L139 33Q116 43 90 31Z" fill="#4c403f"/>
+<path d="M79 55q-12-5-8 10 2 8 9 6m62-16q12-5 8 10-2 8-9 6" fill="#d4a98e"/>
+<path d="M91 46h13m12 0h13" stroke="#68524a" stroke-width="2.4" stroke-linecap="round"/>
+<ellipse cx="98" cy="54" rx="3" ry="3.5" fill="#34383c"/><ellipse cx="122" cy="54" rx="3" ry="3.5" fill="#34383c"/>
+<path d="M109 56l-3 10h6" stroke="#b88873" fill="none" stroke-width="1.5"/><path d="M100 78q10 5 20 0" stroke="#83564e" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>

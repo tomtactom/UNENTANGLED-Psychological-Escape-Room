@@ -65,7 +65,7 @@ final class GameEngine {
         $objects = [];
         if (!$ended) {
             foreach ($this->level['objects'] as $id => $o) {
-                $objects[] = ['id'=>$id, 'label'=>$o['label'], 'x'=>$o['x'], 'y'=>$o['y'], 'found'=>in_array($o['clue'], $state['clues'], true)];
+                $objects[] = ['id'=>$id, 'label'=>$o['label'], 'x'=>$o['x'], 'y'=>$o['y'], 'kind'=>$o['kind'] ?? 'document', 'found'=>in_array($o['clue'], $state['clues'], true)];
             }
         }
         $clues = [];
@@ -84,6 +84,7 @@ final class GameEngine {
             'speaker'=>$node['speaker'] ?? 'Ausgang', 'line'=>$node['line'],
             'ending'=>$node['ending'] ?? null, 'feedback'=>$node['feedback'] ?? '',
             'choices'=>$choices, 'objects'=>$objects, 'clues'=>$clues, 'puzzles'=>$puzzles,
+            'presentation'=>array_merge($this->level['presentation'] ?? [], ['cue'=>$node['presentation'] ?? ['pose'=>'neutral','description'=>'']]),
             'notice'=>$state['notice'], 'atmosphere'=>$this->psychology->atmosphere($state['npc'])
         ];
     }

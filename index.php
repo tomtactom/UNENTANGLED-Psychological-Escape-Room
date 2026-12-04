@@ -4,28 +4,61 @@ require __DIR__ . '/app/bootstrap.php';
 securityHeaders();
 ?>
 <!doctype html>
-<html lang="de">
+<html lang="de" data-motion="system" data-markers="on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141821">
 <title>UNENTANGLED · Psychological Escape Room</title>
-<link rel="stylesheet" href="assets/css/game.css">
-<script src="assets/js/game.js" defer></script>
+<link rel="stylesheet" href="assets/css/game.css?v=0.2.0">
+<script type="module" src="assets/js/game.js?v=0.2.0"></script>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="./">UNENTANGLED<span>Psychological Escape Room</span></a><span class="version">PROTOTYP · 0.1</span></header>
+<a class="skip" href="#dialogue">Zum Gespräch</a>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◫</span><span>UNENTANGLED<small>Psychological Escape Room</small></span></a>
+  <div class="top-actions"><span class="version">0.2 · IMMERSION</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
+</header>
 <main id="game">
-<section class="intro"><p class="eyebrow">DAS HAUS DER BEGEGNUNGEN</p><h1 id="title">Jede Begegnung öffnet eine Möglichkeit.</h1><p id="subtitle">Erkunde den Raum, verbinde Hinweise und finde deinen eigenen Ausgang.</p></section>
-<p id="status" role="status" aria-live="polite">Spiel wird geladen …</p>
-<noscript>Für das interaktive Spiel ist JavaScript erforderlich.</noscript>
+<section class="intro"><p class="eyebrow">DAS HAUS DER BEGEGNUNGEN <span aria-hidden="true">/</span> KAPITEL 01</p><h1 id="title">Freitag, 16:45 Uhr</h1><p id="subtitle">Erkunde den Raum und finde deinen eigenen Ausgang.</p></section>
+<noscript><p>Für das interaktive Spiel ist JavaScript erforderlich.</p></noscript>
 <section class="layout" aria-label="Spielraum">
-<div class="stage">
-<div class="scene" id="scene"><img id="scene-image" src="assets/svg/office.svg" alt="Büro mit Schreibtisch, Kalender, Alex und Ausgang"><div id="hotspots"></div></div>
-<div class="scene-footer"><span id="room-label">01 / Freitag, 16:45 Uhr</span><button id="leave" type="button" disabled>Raum verlassen</button></div>
-<section class="panel dialogue" aria-label="Gespräch"><p class="eyebrow" id="speaker">BEGEGNUNG</p><p id="line" aria-live="polite"></p><div id="choices" class="choices"></div></section>
-</div>
-<aside class="panel journal" aria-label="Entdeckungsbuch"><h2>Entdeckungsbuch</h2><p class="muted" id="progress"></p><div id="clues"></div><div id="puzzles"></div><details><summary>Spielprinzip</summary><p>Untersuche Gegenstände, sprich mit Alex und verbinde passende Hinweise. Mehrere Ausgänge sind möglich. Du kannst jederzeit gehen.</p></details><button id="reset" type="button" disabled>Raum neu starten</button></aside>
+  <div class="stage">
+    <div class="scene" id="scene" data-atmosphere="neutral" data-pose="neutral">
+      <img id="scene-image" src="assets/svg/office.svg?v=0.2.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
+      <div class="scene-light" aria-hidden="true"></div>
+      <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="actor-layer" aria-hidden="true"></div>
+      <div class="scene-label"><span id="location">Büro</span><span id="scene-time">16:45</span></div>
+      <div id="hotspots" role="group" aria-label="Gegenstände im Raum"></div>
+      <div id="ending-overlay" hidden><span class="eyebrow">KAPITEL ABGESCHLOSSEN</span><strong id="ending-title"></strong></div>
+    </div>
+    <div class="scene-footer"><span id="room-label">01 / Freitag, 16:45 Uhr</span><button id="leave" type="button" class="quiet" disabled>Raum verlassen</button></div>
+    <p id="scene-description" class="scene-description"></p>
+    <section class="panel dialogue" id="dialogue" aria-label="Gespräch">
+      <div class="speaker-row"><span class="speaker-dot" aria-hidden="true"></span><h2 id="speaker" class="eyebrow" tabindex="-1">BEGEGNUNG</h2><span id="dialogue-tag" class="muted small">Dialog</span></div>
+      <p id="cue" class="cue"></p>
+      <p id="line" aria-live="polite"></p>
+      <p id="feedback" class="feedback" hidden></p>
+      <div id="choices" class="choices"></div>
+      <p id="status" role="status" aria-live="polite">Spiel wird geladen …</p>
+      <button id="retry" type="button" hidden>Erneut verbinden</button>
+    </section>
+  </div>
+  <aside class="panel journal" aria-label="Entdeckungsbuch">
+    <div class="journal-head"><h2>Entdeckungsbuch</h2><span class="counter" id="progress">0</span></div>
+    <p class="muted small">Hinweise bleiben in diesem Raum verfügbar.</p>
+    <div id="clues" class="clues"></div>
+    <div id="puzzles"></div>
+    <details id="object-details"><summary>Gegenstände als Liste</summary><div id="object-list" class="object-list"></div></details>
+    <details><summary>Spielprinzip</summary><p>Untersuche Gegenstände, sprich mit Alex und verbinde passende Hinweise. Mehrere Ausgänge sind möglich. Du kannst jederzeit gehen.</p></details>
+    <button id="reset" type="button" class="quiet full" disabled>Raum neu starten</button>
+  </aside>
 </section>
 </main>
 <footer>Ein fiktionales Lernspiel, keine psychologische Diagnostik. <a href="about.php">Über das Projekt</a></footer>
-</body></html>
+<dialog id="inspection" aria-labelledby="inspection-title"><div class="modal-head"><span class="eyebrow">FUNDSTÜCK</span><button class="quiet" type="button" data-close="inspection" aria-label="Fundstück schließen">Schließen</button></div><div id="inspection-art" class="inspection-art"></div><h2 id="inspection-title"></h2><p id="inspection-text"></p><dl id="inspection-detail"></dl><button class="primary full" type="button" data-close="inspection">Zurück zum Raum</button></dialog>
+<dialog id="settings" aria-labelledby="settings-title"><div class="modal-head"><h2 id="settings-title">Einstellungen</h2><button class="quiet" type="button" data-close="settings">Schließen</button></div><label class="setting"><span>Ton <small>Raumklang und Interaktionsklänge</small></span><input id="audio-enabled" type="checkbox"></label><label class="setting"><span>Lautstärke</span><input id="volume" type="range" min="0" max="100" step="5" value="35"></label><label class="setting"><span>Bewegung</span><select id="motion"><option value="system">Systemeinstellung</option><option value="reduced">Reduziert</option></select></label><label class="setting"><span>Objektmarkierungen <small>Die Objektliste bleibt verfügbar.</small></span><input id="markers" type="checkbox" checked></label><p class="muted small">Einstellungen werden lokal in diesem Browser gespeichert. Sound startet erst nach einer aktiven Auswahl.</p><button class="primary full" type="button" data-close="settings">Fertig</button></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="modal-actions"><button type="button" data-close="confirm" class="quiet">Zurück</button><button id="confirm-action" class="primary" type="button">Bestätigen</button></div></dialog>
+</body>
+</html>

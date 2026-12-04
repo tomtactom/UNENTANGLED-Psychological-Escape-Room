@@ -1,0 +1,24 @@
+name: Verify game
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP and JavaScript syntax
+        run: |
+          php -v
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+          for file in assets/js/*.js; do node --input-type=module --check < "$file"; done
+          python3 -c 'import glob,xml.etree.ElementTree as ET; [ET.parse(p) for p in glob.glob("assets/svg/*.svg")]'
+      - name: Domain tests
+        run: php tests/smoke.php
+      - name: HTTP smoke tests
+        run: |
+          php -S 127.0.0.1:8080 dev-router.php >/tmp/unentangled-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          php tests/http-smoke.php

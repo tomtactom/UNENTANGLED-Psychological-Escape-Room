@@ -25,7 +25,17 @@ final class ContentRepository {
             }
         }
         foreach ($level['objects'] as $object) {
+            foreach (['x','y'] as $axis) {
+                if (!is_numeric($object[$axis] ?? null) || $object[$axis] < 0 || $object[$axis] > 100) { throw new \LogicException('Invalid hotspot position'); }
+            }
             if (!isset($level['clues'][$object['clue']])) { throw new \LogicException('Unknown object clue'); }
+        }
+        $actor = $level['presentation']['actor'] ?? null;
+        if ($actor !== null) {
+            if (!preg_match('~^assets/svg/[a-zA-Z0-9_-]+\.svg$~D', $actor['asset'] ?? '')) { throw new \LogicException('Invalid actor asset'); }
+            foreach (['x','y','width'] as $axis) {
+                if (!is_numeric($actor[$axis] ?? null) || $actor[$axis] < 0 || $actor[$axis] > 100) { throw new \LogicException('Invalid actor geometry'); }
+            }
         }
         foreach ($level['puzzles'] as $puzzle) {
             if (!isset($level['clues'][$puzzle['reward']])) { throw new \LogicException('Unknown puzzle reward'); }
