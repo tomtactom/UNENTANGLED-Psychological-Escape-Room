@@ -2,7 +2,8 @@
 
 ## Automatisiert
 - PHP-Syntax, tests/smoke.php, öffentliche API, CSRF, Revisionen und private Pfade.
-- Frontend-Modulsyntax; Produktionsbetrieb ohne Node.js.
+- Frontend-Modulsyntax und Chromium-Browsertest (Playwright ausschließlich in der CI-Testumgebung, nicht im Hosting).
+- Desktop/Mobil: Fundstücke, Posen, Ausgänge, Einstellungen, Überlauf, Konsolenfehler und Dialogfokus.
 - SVG-Dateien wohlgeformt; vorhandene Dialogzustände und Endings erhalten.
 
 ## Manuelle Browser-Abnahme (vor öffentlichem Deployment)

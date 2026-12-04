@@ -18,7 +18,7 @@ Session enthält schemaVersion, level, revision, node, clues, solved, npc, event
 
 ## Präsentationsvertrag 0.2
 
-Optionale level.presentation: chapter, location, time, description, ambience, actor (id, name, x, y, width, asset). Knoten.presentation enthält pose und description. Objekt.kind und clue.detail (Liste aus label/value) liefern Darstellungsvarianten. Der öffentliche View enthält nur den aktuellen Cue, keine zukünftigen Dialoge oder NPC-Rohwerte. Die Frontend-Szene nutzt getrennte SVG-Raum- und Charakterlayer. Bewegungs- und Klangmodule lesen die öffentliche Projektion; kein Browser-Modul entscheidet über Rätsellösungen. Einstellungen werden im lokalen Browser gespeichert. Aktuell sind die Posenvarianten von Alex redaktionell angelegt; spätere Figuren können den Asset-Vertrag erweitern.
+Optionale level.presentation: chapter, location, time, description, ambience, actor (id, name, x, y, width, asset, variants, interaction) und exit (x, y, label). Knoten.presentation enthält pose und description. Objekt.kind und clue.detail (Liste aus label/value) liefern Darstellungsvarianten. Der öffentliche View enthält nur den aktuellen Cue, keine zukünftigen Dialoge oder NPC-Rohwerte. Die Frontend-Szene nutzt getrennte SVG-Raum- und Charakterlayer. Bewegungs- und Klangmodule lesen die öffentliche Projektion; kein Browser-Modul entscheidet über Rätsellösungen. Einstellungen werden im lokalen Browser gespeichert. Posenvarianten werden pro Figur über variants auf SVG-Dateien abgebildet; ohne Variante wird die Basisgrafik verwendet.
 
 ## Roadmap
 

@@ -10,7 +10,7 @@ PHP 8.1+ (empfohlen: eine aktuell unterstützte PHP-Version), Apache 2.4, modern
 
 Lokal: PHP-Entwicklungsserver mit Router starten: php -S 127.0.0.1:8080 dev-router.php. Nur lokal verwenden. Anschließend http://127.0.0.1:8080 öffnen.
 
-Tests: php tests/smoke.php. PHP-Syntaxprüfung für alle PHP-Dateien mit php -l. Zusätzlich Browser- und HTTP-Tests vor öffentlichem Betrieb.
+Tests: php tests/smoke.php. GitHub Actions führt zusätzlich HTTP- und Chromium-Browsertests aus (Playwright/Node nur in der Testumgebung, keine Produktionsabhängigkeit). PHP-Syntaxprüfung für alle PHP-Dateien mit php -l. Zusätzlich Browser- und HTTP-Tests vor öffentlichem Betrieb.
 
 ## Architektur
 
@@ -32,7 +32,7 @@ Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Ent
 
 ## Immersion (0.2)
 
-Neu: detaillierter SVG-Raum mit Licht und Partikeln, drei Figurenposen, dezente Idle-Animation, zustandsabhängiges Raumklima, lesbare nonverbale Hinweise, Fundstück-Detailansicht, Endsequenz, optionale Klangkulisse und Soundeffekte. Die Objektliste, Tastaturbedienung, Systempräferenz für reduzierte Bewegung und lokale Einstellungen bieten alternative Zugänge. Ton bleibt bis zur aktiven Wiedergabeentscheidung aus. Keine Audio- oder Bilddownloads externer Dienste.
+Neu: detaillierter SVG-Raum mit Licht und Partikeln, drei Figurenposen, dezente Idle-Animation, zustandsabhängiges Raumklima, lesbare nonverbale Hinweise, Fundstück-Detailansicht, Endsequenz, optionale Klangkulisse und Soundeffekte. Die Objektliste, Tastaturbedienung, Systempräferenz für reduzierte Bewegung und lokale Einstellungen bieten alternative Zugänge. Ton bleibt nach jedem Seitenaufruf bis zur aktiven Wiedergabeentscheidung aus. Lautstärke und Anzeigeeinstellungen bleiben lokal erhalten. Keine Audio- oder Bilddownloads externer Dienste.
 
 ## Psychologische Grundlage
 

@@ -371,9 +371,22 @@ return json_decode(<<<'LEVEL'
       "x": 72,
       "y": 71,
       "width": 22,
-      "asset": "assets/svg/alex.svg"
+      "asset": "assets/svg/alex.svg",
+      "variants": {
+        "reflective": "assets/svg/alex-reflective.svg",
+        "tense": "assets/svg/alex-tense.svg"
+      },
+      "interaction": {
+        "x": 72,
+        "y": 45
+      }
     },
-    "ambience": "office"
+    "ambience": "office",
+    "exit": {
+      "x": 90,
+      "y": 43,
+      "label": "Ausgang"
+    }
   }
 }
 LEVEL, true, 512, JSON_THROW_ON_ERROR);

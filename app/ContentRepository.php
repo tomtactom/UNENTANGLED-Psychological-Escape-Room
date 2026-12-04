@@ -33,6 +33,9 @@ final class ContentRepository {
         $actor = $level['presentation']['actor'] ?? null;
         if ($actor !== null) {
             if (!preg_match('~^assets/svg/[a-zA-Z0-9_-]+\.svg$~D', $actor['asset'] ?? '')) { throw new \LogicException('Invalid actor asset'); }
+            foreach ($actor['variants'] ?? [] as $asset) {
+                if (!preg_match('~^assets/svg/[a-zA-Z0-9_-]+\.svg$~D', $asset)) { throw new \LogicException('Invalid actor variant'); }
+            }
             foreach (['x','y','width'] as $axis) {
                 if (!is_numeric($actor[$axis] ?? null) || $actor[$axis] < 0 || $actor[$axis] > 100) { throw new \LogicException('Invalid actor geometry'); }
             }

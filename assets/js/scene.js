@@ -3,7 +3,7 @@ const allowedAsset = path => typeof path==='string' && /^assets\/svg\/[a-zA-Z0-9
 const versioned = path => path+'?v=0.2.0';
 const $=id=>document.getElementById(id);
 export class SceneRenderer {
-  constructor(onInspect) { this.onInspect=onInspect;this.actor=null;this.lastActor='';this.lastPose=''; }
+  constructor(onInspect,onLeave,onTalk) { this.onInspect=onInspect;this.onLeave=onLeave;this.onTalk=onTalk;this.actor=null;this.lastActor='';this.lastPose=''; }
   render(state,busy) {
     const scene=$('scene'), p=state.presentation||{}, cue=p.cue||{};
     const pose=['open','reflective','tense','neutral'].includes(cue.pose)?cue.pose:'neutral';
@@ -19,6 +19,7 @@ export class SceneRenderer {
     $('ending-title').textContent=state.ending||'';
     this.renderActor(p.actor,pose);
     this.renderObjects(state.objects,busy);
+    this.renderSceneControls(state,busy);
   }
   renderActor(actor,pose) {
     if(!actor||!allowedAsset(actor.asset)) { $('actor-layer').replaceChildren();this.actor=null;this.lastActor='';return; }
@@ -31,11 +32,24 @@ export class SceneRenderer {
     const bounded=(n,f)=>Number.isFinite(Number(n))?Math.max(0,Math.min(100,Number(n))):f;
     this.actor.holder.style.left=bounded(actor.x,72)+'%';this.actor.holder.style.top=bounded(actor.y,71)+'%';this.actor.holder.style.width=bounded(actor.width,22)+'%';
     if(this.lastPose!==pose){
-      // Optional frame variants. All other characters can provide just the base.
-      const suffix=actor.id==='alex'&&['reflective','tense'].includes(pose)?'-'+pose:'';
-      const asset=actor.asset.replace(/\.svg$/,suffix+'.svg');
+      // Optional pose assets are authored in the level, not hardcoded to a character.
+      const variant=actor.variants?.[pose];
+      const asset=allowedAsset(variant)?variant:actor.asset;
       this.actor.img.src=versioned(asset);this.lastPose=pose;
     }
+  }
+  renderSceneControls(state,busy) {
+    if(state.ending)return;
+    const p=state.presentation||{};
+    const add=(point,label,icon,action)=>{
+      if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
+      const b=document.createElement('button');b.type='button';b.className='hotspot scene-control';b.disabled=busy;b.title=label;b.setAttribute('aria-label',label);
+      b.style.left=point.x+'%';b.style.top=point.y+'%';
+      const marker=document.createElement('span');marker.className='marker';marker.textContent=icon;marker.setAttribute('aria-hidden','true');
+      const text=document.createElement('span');text.className='marker-label';text.textContent=label;b.append(marker,text);b.addEventListener('click',action);$('hotspots').append(b);
+    };
+    add(p.actor?.interaction,'Mit '+(p.actor?.name||'der Figur')+' sprechen','…',this.onTalk);
+    add(p.exit,p.exit?.label||'Ausgang','↗',this.onLeave);
   }
   renderObjects(objects,busy) {
     const active=document.activeElement, focusId=active?.dataset?.object;
