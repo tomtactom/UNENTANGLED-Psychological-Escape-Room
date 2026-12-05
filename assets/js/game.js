@@ -1,9 +1,10 @@
-import {challengeCard,comparisonCard} from './investigation.js?v=0.8.0';
-import {renderLiving,renderRoomUpdates} from './living.js?v=0.8.0';
-import {renderWorld} from './world.js?v=0.8.0';
-import {Soundscape} from './audio.js?v=0.8.0';
-import {SceneRenderer} from './scene.js?v=0.8.0';
-import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.8.0';
+import {challengeCard,comparisonCard} from './investigation.js?v=0.9.0';
+import {renderNarrative,renderStoryRoom} from './narrative.js?v=0.9.0';
+import {renderLiving,renderRoomUpdates} from './living.js?v=0.9.0';
+import {renderWorld} from './world.js?v=0.9.0';
+import {Soundscape} from './audio.js?v=0.9.0';
+import {SceneRenderer} from './scene.js?v=0.9.0';
+import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.9.0';
 
 const $=id=>document.getElementById(id);
 const audio=new Soundscape(), prefs=loadPreferences(), drafts=new Map();
@@ -70,13 +71,14 @@ function render() {
   $('lobby-view').hidden=!lobby;$('room-view').hidden=lobby;
   $('chapter-label').textContent=lobby?'DAS HAUS DER BEGEGNUNGEN':'DAS HAUS DER BEGEGNUNGEN / KAPITEL '+(state.presentation?.chapter||'');
   $('save-status').textContent='Automatisch gespeichert · '+state.campaign.completed+' / '+state.campaign.total+' Räume';
-  if(lobby){renderWorld(state.campaign,busy,id=>request('enter',id));renderLiving($('living-panel'),state.campaign.living,busy,(type,id)=>request(type,id));$('living-summary').hidden=!state.campaign.living;if(state.campaign.living){const w=state.campaign.living;$('living-summary-text').textContent=w.unread?w.unread+' neue Nachrichten im Haus':w.canAdvance?'Im Haus entwickeln sich neue Ereignisse.':'Nachrichten und Ereignisse im Haus';}renderArchive();audio.setActive(false);return;}
+  if(lobby){renderNarrative($('story-panel'),state.campaign.narrative,busy,(type,id)=>request(type,id),draftFor('finale'));renderWorld(state.campaign,busy,id=>request('enter',id));renderLiving($('living-panel'),state.campaign.living,busy,(type,id)=>request(type,id));$('living-summary').hidden=!state.campaign.living;if(state.campaign.living){const w=state.campaign.living;$('living-summary-text').textContent=w.unread?w.unread+' neue Nachrichten im Haus':w.canAdvance?'Im Haus entwickeln sich neue Ereignisse.':'Nachrichten und Ereignisse im Haus';}renderArchive();audio.setActive(false);return;}
   $('lobby-back').disabled=busy;
   const previous=state.previousEncounters||[];
   $('previous-encounters').hidden=previous.length===0;
   $('previous-encounters').textContent=previous.length?'Frühere Begegnung: '+previous.map(e=>e.room+' — '+e.ending).join(' · '):'';
   $('replay-note').hidden=!state.replay;
   renderer.render(state,busy);
+  renderStoryRoom($('story-room'),state.campaign.narrative,state.roomId);
   renderRoomUpdates($('world-update-layer'),$('world-updates'),state.worldUpdates||[],state.campaign.living,busy,(type,id)=>request(type,id),()=>request('lobby'));
   $('speaker').textContent=state.ending?'AUSGANG · '+state.ending:state.speaker;
   $('dialogue-tag').textContent=state.ending?'Abschluss':'Dialog';
@@ -136,6 +138,7 @@ async function request(type,id='',trigger=null) {
   }catch(e){status(e.message||'Verbindung fehlgeschlagen.');$('retry').hidden=false;}
   finally{busy=false;$('game').removeAttribute('aria-busy');render();}
   if(success&&type) {
+    if(['solve_finale','choose_epilogue'].includes(type)){const target=$('story-panel').querySelector('.story-finale');target?.scrollIntoView({block:'nearest'});audio.play('combine');return;}
     if(['advance_world','read_world','reply_world'].includes(type)){audio.play('inspect');const key=id.split(':')[0];const card=[...document.querySelectorAll('[data-event]')].find(x=>x.dataset.event===key);if(card){card.scrollIntoView({block:'nearest'});const heading=card.querySelector('h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}return;}
     if(type==='reset'||type==='restart_campaign'){for(const k of drafts.keys())if(type==='restart_campaign'||k.startsWith(state.roomId+':'))drafts.delete(k);render();}
     if(['enter','lobby','restart_campaign'].includes(type)){$('title').focus({preventScroll:true});window.scrollTo(0,0);audio.play('choose');return;}
