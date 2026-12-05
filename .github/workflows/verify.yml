@@ -23,6 +23,7 @@ jobs:
           php tests/studio.php
           php tests/dynamic.php
           php tests/gameplay.php
+          php tests/living.php
       - name: HTTP smoke tests
         run: |
           UNENTANGLED_SAVE_DIR=$(mktemp -d) php -S 127.0.0.1:8080 dev-router.php >/tmp/unentangled-server.log 2>&1 &

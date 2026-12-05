@@ -19,7 +19,7 @@ function req(string $path, ?array $body=null, string $csrf=''): array {
     return [$status,$response];
 }
 function expect(bool $ok,string $label): void { if(!$ok)throw new RuntimeException($label); }
-[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.7 · CORE GAMEPLAY'),'index');
+[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.8 · LIVING WORLD'),'index');
 [$code,$raw]=req('/api/game.php');expect($code===200,'GET');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];$csrf=$d['csrf'];
 expect($d['state']['mode']==='lobby'&&count($d['state']['campaign']['rooms'])===6,'lobby');

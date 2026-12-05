@@ -12,6 +12,11 @@ try {
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await page.goto(base);await page.locator('#lobby-view').waitFor({state:'visible'});
   assert.equal(await page.locator('#world-rooms article').count(),6);
+  await page.locator('#living-panel').getByRole('button',{name:'Zeit verstreichen lassen'}).click();
+  await page.locator('[data-event="house_preparations"]').waitFor({state:'visible'});
+  await page.locator('[data-event="house_preparations"]').getByRole('button',{name:'Nachricht öffnen'}).click();
+  await page.waitForFunction(()=>document.querySelector('[data-event="house_preparations"]').textContent.includes('Fenster'));
+  assert.ok(await page.locator('[data-event="house_preparations"] .living-dialogue').isVisible());
   assert.equal(await page.locator('[data-room="party"]').isDisabled(),true);
   await page.locator('[data-room="office"]').click();await wait(page);
   assert.equal(await page.locator('#hotspots .hotspot:not(.scene-control)').count(),4);
@@ -77,6 +82,16 @@ try {
   await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
   assert.equal(await page.locator('#world-completed').textContent(),'1 / 6');
   assert.equal(await page.locator('[data-room="family"]').isEnabled(),true);
+  await page.locator('#living-panel').getByRole('button',{name:'Zeit verstreichen lassen'}).click();
+  const follow=page.locator('[data-event="office_aftermath"]');
+  await follow.waitFor({state:'visible'});await follow.getByRole('button',{name:'Nachricht öffnen'}).click();
+  await follow.getByRole('button',{name:'Ich notiere den tatsächlichen Arbeitsstand.'}).click();
+  await follow.locator('.living-reply').waitFor({state:'visible'});
+  await page.reload();await follow.locator('.living-reply').waitFor({state:'visible'});
+  await page.locator('[data-room="office"]').click();await wait(page);
+  assert.match(await page.locator('#world-updates').innerText(),/Ergänzte Notiz/);
+  assert.equal(await page.locator('[data-world-prop="office_aftermath"]').count(),1);
+  await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
   await page.locator('[data-room="family"]').click();await wait(page);
   assert.match(await page.locator('#title').textContent(),/Ein Platz am Tisch/);
   assert.match(await page.locator('.actor-image').getAttribute('src'),/sam\.svg/);

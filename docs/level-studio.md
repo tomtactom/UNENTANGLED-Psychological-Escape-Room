@@ -39,3 +39,7 @@ Version 0.5 provides a functional authoring and playtest tool with a reusable v1
 ## 0.7 investigations
 
 The puzzles tab supports authored challenge JSON, free comparisons and archive metadata; variant choiceLabels can be edited in dialog variant JSON. Preview uses the same puzzle component as the public game. See core-gameplay.md for the content contract. Existing drafts are not overwritten.
+
+## 0.8 living world
+
+Edit the event catalog in the campaign tab (structured JSON). Each aftermath requires a variant for every ending of its source room. Independent events may branch on peer coordination. The isolated campaign preview supports waiting, reading and replying; room-only preview has no world clock. See living-world.md. Existing drafts and older content bundles are preserved.

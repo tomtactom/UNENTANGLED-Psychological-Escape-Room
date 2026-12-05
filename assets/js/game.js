@@ -52,6 +52,7 @@ $('leave').addEventListener('click',()=>askConfirm('leave'));
 $('reset').addEventListener('click',()=>askConfirm('reset'));
 $('campaign-reset').addEventListener('click',()=>askConfirm('restart_campaign'));
 $('lobby-back').addEventListener('click',()=>request('lobby'));
+$('living-jump').addEventListener('click',()=>$('living-panel').scrollIntoView({block:'start'}));
 $('retry').addEventListener('click',()=>request());
 function showInspection(clue,kind,origin) {
   if(!clue)return;
@@ -69,7 +70,7 @@ function render() {
   $('lobby-view').hidden=!lobby;$('room-view').hidden=lobby;
   $('chapter-label').textContent=lobby?'DAS HAUS DER BEGEGNUNGEN':'DAS HAUS DER BEGEGNUNGEN / KAPITEL '+(state.presentation?.chapter||'');
   $('save-status').textContent='Automatisch gespeichert · '+state.campaign.completed+' / '+state.campaign.total+' Räume';
-  if(lobby){renderWorld(state.campaign,busy,id=>request('enter',id));renderLiving($('living-panel'),state.campaign.living,busy,(type,id)=>request(type,id));renderArchive();audio.setActive(false);return;}
+  if(lobby){renderWorld(state.campaign,busy,id=>request('enter',id));renderLiving($('living-panel'),state.campaign.living,busy,(type,id)=>request(type,id));$('living-summary').hidden=!state.campaign.living;if(state.campaign.living){const w=state.campaign.living;$('living-summary-text').textContent=w.unread?w.unread+' neue Nachrichten im Haus':w.canAdvance?'Im Haus entwickeln sich neue Ereignisse.':'Nachrichten und Ereignisse im Haus';}renderArchive();audio.setActive(false);return;}
   $('lobby-back').disabled=busy;
   const previous=state.previousEncounters||[];
   $('previous-encounters').hidden=previous.length===0;

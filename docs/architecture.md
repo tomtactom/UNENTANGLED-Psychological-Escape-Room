@@ -52,3 +52,7 @@ UtilityEngine bewertet zugelassene Handlungsalternativen, BehaviourMemory verarb
 ## Core Gameplay 0.7
 
 InvestigationEngine validates and evaluates data-only puzzle challenges; GameEngine preserves independent exploration and dialogue states. CampaignEngine projects a separate archive goal. The browser shares investigation.js between game and Studio. See [core-gameplay.md](core-gameplay.md).
+
+## Living World 0.8
+
+LivingWorldEngine schedules authored events on the logical campaign clock, manages independent peer links and message/response state. ContentRepository includes content/living.php in built-in bundles; StudioValidator checks catalog references and all source endings. The public UI shares living.js between the game and campaign preview. See [living-world.md](living-world.md).

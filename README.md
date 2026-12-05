@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.7.0: Core Gameplay — sechs interaktive Untersuchungen, freie Vergleiche und ein gemeinsames Archiv.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.8.0: Living World — persistente Figurenereignisse, Nachrichten, Folgen und veränderliche Räume.
 
 ## Start
 
@@ -33,6 +33,10 @@ Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php, ph
 ## Gameplay
 
 Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. 31 Ausgänge in sechs Räumen einschließlich jederzeit möglichem Verlassen. Raumstände und Kampagne werden serverseitig automatisch gespeichert. Kein richtig/falsch-Score.
+
+## Living World (0.8)
+
+Zehn Ereignisse mit 38 Varianten, darunter Konsequenzen für alle 31 Gesprächsausgänge. Die erste abgeschlossene Begegnung legt die Folge fest; neue Räume und freiwilliges Warten in der Lobby lassen die Spielzeit fortschreiten. Alex, Sam und Noor pflegen eigene Beziehungen und treffen abhängig von ihren gemeinsamen Erfahrungen Entscheidungen. Nachrichten, Dialogausschnitte, optionale Folgegespräche und physische Spuren im Raum machen das sichtbar. Kein Echtzeitdienst, keine Push-Nachrichten und kein Zwang zur Interaktion. Der geschützte Studio-Editor unterstützt Ereignis-JSON und Kampagnenvorschau. Details: [docs/living-world.md](docs/living-world.md).
 
 ## Core Gameplay (0.7)
 
