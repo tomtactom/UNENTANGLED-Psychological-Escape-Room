@@ -41,6 +41,7 @@ final class StudioValidator {
             foreach($characters as $id=>$p){$this->need(is_array($p)&&($p['id']??null)===$id,'Figuren-ID: '.$id);foreach(['schemas','norms','rules','strategies'] as $k)$this->map($p[$k]??null,$id.'.'.$k);}
             LivingWorldEngine::validate($b['living']??[],$levels,$characters);
             NarrativeEngine::validate($b['narrative']??[],$levels,$characters);
+            if(isset($b['mystery'])){ $this->need(is_array($b['mystery'])&&$b['mystery']!==[],'Mystery-Inhalte fehlen'); MysteryEngine::validate($b['mystery']); }
             $repo=new ContentRepository($b);
             foreach($world as $w){
                 $id=$w['id'];$l=$levels[$id];

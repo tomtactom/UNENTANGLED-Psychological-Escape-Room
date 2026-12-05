@@ -91,7 +91,7 @@ return json_decode(<<<'DATA'
     },
     "photo": {
       "name": "Lichtprobe",
-      "text": "Auf der Aufnahme um 16:15 überstrahlt ein heller Reflex das siebte Feld. Die anderen Bilder bleiben sichtbar.",
+      "text": "Auf der Aufnahme um 16:15 überstrahlt ein heller Reflex das siebte Feld. Die anderen Bilder bleiben sichtbar. Die drei Markierungen zeigen von links nach rechts nach rechts, links und unten.",
       "source": "Fotostreifen im Café"
     },
     "receipt": {
@@ -173,6 +173,18 @@ return json_decode(<<<'DATA'
       "after": {
         "flag": "slides_done",
         "text": "Die Grafik ist eingefügt. Alex’ Präsentation ist fertig."
+      },
+      "use": {
+        "film": {
+          "text": "Du setzt die Grafikfolie neben den Laptop. Alex kann die Folie in die Präsentation übernehmen.",
+          "flags": [
+            "slides_done"
+          ],
+          "consume": [
+            "film"
+          ],
+          "once": "slides_done"
+        }
       }
     },
     "folder": {
@@ -216,7 +228,7 @@ return json_decode(<<<'DATA'
       "label": "Lichttisch",
       "x": 52,
       "y": 48,
-      "text": "Drei Glasfelder warten auf die Folie. Die Lichtprobe zeigt, wie die Linien ausgerichtet waren.",
+      "text": "Drei drehbare Glasfelder warten auf die Scheiben. Auf einer alten Lichtprobe ist ihre Ausrichtung zu sehen.",
       "use": {
         "filter": {
           "text": "Du setzt die Glasscheiben in den Lichttisch. Drei drehbare Felder erscheinen.",
@@ -429,7 +441,10 @@ return json_decode(<<<'DATA'
               "solidarity": 10
             },
             "tension": -12
-          }
+          },
+          "requiresAbsent": [
+            "slides_done"
+          ]
         },
         "boundary": {
           "label": "Ich kümmere mich jetzt um meine Zeichnung.",
@@ -648,8 +663,8 @@ return json_decode(<<<'DATA'
       3,
       2
     ],
-    "hint": "Die drei Glasscheiben sollen zusammen eine durchgehende Linie bilden. Die Lichtprobe zeigt einen Winkel nach rechts, nach links und nach unten.",
-    "text": "Die Ausrichtung stimmt. Das Licht fällt durch die alte Beschriftung. Der Rahmen ist kein vergessenes Bild: Er zeigt die Person davor. Du kannst ihn jetzt mitnehmen."
+    "hint": "Auf der Lichtprobe zeigen die drei Markierungen nacheinander nach rechts, nach links und nach unten. Drehe die drei Glaselemente entsprechend.",
+    "text": "Die Markierungen stimmen überein. Das Licht fällt durch die alte Beschriftung. Der Rahmen ist kein vergessenes Bild: Er zeigt die Person davor. Du kannst ihn jetzt mitnehmen."
   },
   "hypothesis": {
     "prompt": "Welche Erklärung wird durch die Spuren gestützt? Verbinde drei unterschiedliche Belege.",
