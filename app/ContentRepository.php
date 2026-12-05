@@ -4,13 +4,20 @@ namespace Unentangled;
 final class ContentRepository {
     private array $cache=[];
     private ?array $manifest=null;
+    public function __construct(private ?array $bundle=null) {}
+    public function bundle(): array {
+        if($this->bundle!==null)return $this->bundle;
+        $world=array_values($this->world());$levels=[];
+        foreach($world as $room)$levels[$room['id']]=require __DIR__.'/../content/'.$room['id'].'.php';
+        return ['version'=>1,'world'=>$world,'characters'=>require __DIR__.'/../content/characters.php','levels'=>$levels];
+    }
     public function world(): array {
         if($this->manifest!==null)return $this->manifest;
-        $list=require __DIR__.'/../content/world.php';
+        $list=$this->bundle!==null?$this->bundle['world']:require __DIR__.'/../content/world.php';
         $seen=[];
         foreach($list as $room){
             $id=$room['id'];
-            if(!preg_match('/^[a-z_]+$/D',$id)||isset($seen[$id]))throw new \LogicException('Invalid campaign room');
+            if(!preg_match('/^[a-z][a-z0-9_]{0,39}$/D',$id)||isset($seen[$id]))throw new \LogicException('Invalid campaign room');
             foreach($room['requires'] as $required)if(!isset($seen[$required]))throw new \LogicException('Invalid campaign dependency');
             $seen[$id]=$room;
         }
@@ -20,8 +27,8 @@ final class ContentRepository {
         if(isset($this->cache[$id]))return $this->cache[$id];
         $world=$this->world();
         if(!isset($world[$id]))throw new \DomainException('Unbekannter Raum.');
-        $level=require __DIR__.'/../content/'.$id.'.php';
-        $characters=require __DIR__.'/../content/characters.php';
+        $level=$this->bundle!==null?$this->bundle['levels'][$id]:require __DIR__.'/../content/'.$id.'.php';
+        $characters=$this->bundle!==null?$this->bundle['characters']:require __DIR__.'/../content/characters.php';
         $actor=$level['npcId'];
         if($level['id']!==$id||$world[$id]['actor']!==$actor||!isset($characters[$actor])||$level['presentation']['actor']['id']!==$actor)throw new \LogicException('Invalid shared character reference');
         $level['npc']=$characters[$actor];
