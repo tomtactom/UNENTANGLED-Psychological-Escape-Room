@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-// Authored fictional profiles and level data, never served as raw JSON.
-return json_decode(<<<'LEVEL'
+// Authored fictional content.
+return json_decode(<<<'DATA'
 {
   "id": "office",
   "title": "Freitag, 16:45 Uhr",
@@ -9,127 +9,6 @@ return json_decode(<<<'LEVEL'
   "scene": "assets/svg/office.svg",
   "start": "start",
   "exit": "left",
-  "npc": {
-    "id": "alex",
-    "motives": {
-      "recognition": 80,
-      "importance": 50,
-      "reliability": 45,
-      "solidarity": 55,
-      "autonomy": 65,
-      "boundaries": 40
-    },
-    "schemas": {
-      "fear_of_failure": {
-        "type": "self",
-        "belief": "Ich wirke inkompetent, wenn mir etwas schwerfällt.",
-        "sensitivity": 72,
-        "initial": 22,
-        "triggers": [
-          "task_remains",
-          "competence_exposed"
-        ],
-        "buffers": [
-          "recognition",
-          "concrete_help"
-        ]
-      },
-      "fear_of_abandonment": {
-        "type": "relationship",
-        "belief": "Andere lassen mich allein, wenn ich Schwierigkeiten habe.",
-        "sensitivity": 64,
-        "initial": 12,
-        "triggers": [
-          "request_declined",
-          "support_limited"
-        ],
-        "buffers": [
-          "acknowledgment",
-          "cooperation"
-        ]
-      }
-    },
-    "initialState": {
-      "tension": 25,
-      "trust": 60,
-      "frustration": 10
-    },
-    "initialActivation": {
-      "recognition": 38,
-      "importance": 25,
-      "reliability": 20,
-      "solidarity": 35,
-      "autonomy": 40,
-      "boundaries": 22
-    },
-    "initialSatisfaction": {
-      "recognition": 45,
-      "importance": 55,
-      "reliability": 55,
-      "solidarity": 50,
-      "autonomy": 45,
-      "boundaries": 60
-    },
-    "norms": {
-      "competent": {
-        "schema": "fear_of_failure",
-        "text": "Kompetent erscheinen.",
-        "rigidity": 70,
-        "triggers": [
-          "competence_exposed",
-          "task_remains"
-        ]
-      }
-    },
-    "rules": {
-      "support": {
-        "schema": "fear_of_abandonment",
-        "text": "Andere sind für Unterstützung verfügbar.",
-        "rigidity": 72,
-        "triggers": [
-          "request_declined",
-          "support_limited"
-        ]
-      }
-    },
-    "relationship": {
-      "credit": 55
-    },
-    "strategies": {
-      "direct_request": {
-        "mode": "authentic",
-        "goal": "Unterstützung offen erfragen"
-      },
-      "clarify": {
-        "mode": "authentic",
-        "goal": "Schwierigkeit transparent machen"
-      },
-      "negotiate": {
-        "mode": "authentic",
-        "goal": "Aufgaben neu aushandeln"
-      },
-      "indirect_appeal": {
-        "mode": "compensatory",
-        "goal": "Entlastung über impliziten Appell",
-        "image": "Überlastet und auf Hilfe angewiesen",
-        "appeal": "Übernimm die Arbeit"
-      },
-      "competence_image": {
-        "mode": "compensatory",
-        "goal": "Unangenehme Aufgabe abgeben",
-        "image": "Wenig kompetent bei dieser Aufgabe",
-        "appeal": "Übernimm die Aufgabe"
-      },
-      "accept_boundary": {
-        "mode": "authentic",
-        "goal": "Entscheidung des Gegenübers anerkennen"
-      },
-      "withdraw": {
-        "mode": "authentic",
-        "goal": "Interaktion beenden"
-      }
-    }
-  },
   "objects": {
     "computer": {
       "label": "Computer · Projektplan",
@@ -780,7 +659,8 @@ return json_decode(<<<'LEVEL'
       "x": 90,
       "y": 43,
       "label": "Ausgang"
-    }
+    },
+    "alt": "Büro mit Bildschirm, Kalender, Projektordner und Tür"
   },
   "debrief": {
     "intro": "Diese Auswertung beschreibt ausschließlich die fiktive Spielfigur und die tatsächlich gespielte Szene. Die dahinterliegenden Werte sind Spielparameter.",
@@ -796,6 +676,7 @@ return json_decode(<<<'LEVEL'
       "accept_boundary": "Die Figur erlebte eine Entscheidung bzw. eine Begrenzung der Interaktion.",
       "withdraw": "Die Begegnung endete."
     }
-  }
+  },
+  "npcId": "alex"
 }
-LEVEL, true, 512, JSON_THROW_ON_ERROR);
+DATA, true, 512, JSON_THROW_ON_ERROR);

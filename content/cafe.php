@@ -1,0 +1,532 @@
+<?php
+declare(strict_types=1);
+// Authored fictional content.
+return json_decode(<<<'DATA'
+{
+  "id": "cafe",
+  "title": "Eine offene Rechnung",
+  "subtitle": "Ein früherer Gefallen steht plötzlich im Raum.",
+  "scene": "assets/svg/cafe.svg",
+  "npcId": "noor",
+  "start": "start",
+  "exit": "left",
+  "objects": {
+    "item0": {
+      "label": "Veranstaltungsplan",
+      "kind": "board",
+      "x": 18,
+      "y": 24,
+      "clue": "item0"
+    },
+    "item1": {
+      "label": "Alte Nachricht",
+      "kind": "screen",
+      "x": 38,
+      "y": 48,
+      "clue": "item1"
+    },
+    "item2": {
+      "label": "Dein Kalender",
+      "kind": "folder",
+      "x": 48,
+      "y": 70,
+      "clue": "item2"
+    },
+    "item3": {
+      "label": "Kassenbon",
+      "kind": "document",
+      "x": 64,
+      "y": 23,
+      "clue": "item3"
+    }
+  },
+  "clues": {
+    "item0": {
+      "title": "Veranstaltungsplan",
+      "text": "Die Veranstaltung umfasst mehrere Aufgaben und mögliche Helfende.",
+      "detail": [
+        {
+          "label": "Beobachtung",
+          "value": "Die Veranstaltung umfasst mehrere Aufgaben und mögliche Helfende."
+        }
+      ]
+    },
+    "item1": {
+      "title": "Alte Nachricht",
+      "text": "Noor hatte die Umzugshilfe freiwillig angeboten, ohne spätere Gegenleistung.",
+      "detail": [
+        {
+          "label": "Beobachtung",
+          "value": "Noor hatte die Umzugshilfe freiwillig angeboten, ohne spätere Gegenleistung."
+        }
+      ]
+    },
+    "item2": {
+      "title": "Dein Kalender",
+      "text": "Am Samstag sind bereits eigene Aktivitäten geplant.",
+      "detail": [
+        {
+          "label": "Beobachtung",
+          "value": "Am Samstag sind bereits eigene Aktivitäten geplant."
+        }
+      ]
+    },
+    "item3": {
+      "title": "Kassenbon",
+      "text": "Der Bon enthält die heute bestellten Getränke. Keine weiteren Vereinbarungen.",
+      "detail": [
+        {
+          "label": "Beobachtung",
+          "value": "Der Bon enthält die heute bestellten Getränke. Keine weiteren Vereinbarungen."
+        }
+      ]
+    },
+    "connection": {
+      "title": "Entdeckter Zusammenhang",
+      "text": "Ein freiwilliger Gefallen und eine neue Bitte sind verschiedene Ereignisse. Eine Gegenleistung kann frei ausgehandelt werden.",
+      "detail": [
+        {
+          "label": "Verknüpfung",
+          "value": "Veranstaltungsplan + Alte Nachricht"
+        }
+      ]
+    }
+  },
+  "puzzles": {
+    "connection": {
+      "label": "Veranstaltungsplan und Alte Nachricht verbinden",
+      "requires": [
+        "item0",
+        "item1"
+      ],
+      "reward": "connection"
+    }
+  },
+  "nodes": {
+    "start": {
+      "speaker": "Noor",
+      "line": "Weißt du noch, wie ich dir beim Umzug geholfen habe? Am Samstag brauche ich jemanden für den ganzen Aufbau. Ich dachte direkt an dich.",
+      "presentation": {
+        "pose": "open",
+        "description": "Noor hält kurz inne und wendet sich dir zu."
+      },
+      "defaultStrategy": "direct_request",
+      "choices": {
+        "ask": {
+          "label": "Was genau brauchst du für den Aufbau?",
+          "next": "clarify",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "clear_information"
+            ],
+            "motives": {
+              "importance": 12,
+              "recognition": 7,
+              "reliability": 8
+            },
+            "trust": 5,
+            "tension": -8
+          }
+        },
+        "no": {
+          "label": "Ich bin am Samstag nicht verfügbar.",
+          "next": "pressure",
+          "signal": {
+            "tags": [
+              "request_declined",
+              "expectation_unmet",
+              "task_remains"
+            ],
+            "motives": {
+              "solidarity": -12,
+              "autonomy": -5
+            },
+            "tension": 15,
+            "frustration": 8
+          }
+        },
+        "yes": {
+          "label": "Ich kann mir vorstellen, zu helfen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        },
+        "evidence": {
+          "label": "Ich erinnere mich an deine freiwillige Hilfe. Welche Unterstützung wünschst du dir jetzt?",
+          "next": "clarify",
+          "signal": {
+            "tags": [
+              "clear_information",
+              "acknowledgment",
+              "competence_exposed"
+            ],
+            "motives": {
+              "recognition": 4,
+              "reliability": 15,
+              "importance": 6
+            },
+            "trust": 4,
+            "tension": -4
+          },
+          "requires": [
+            "connection"
+          ]
+        }
+      },
+      "variants": {
+        "negotiate": {
+          "line": "Schön, dich zu sehen. Ich würde dich gerne etwas fragen und dir die Entscheidung offenlassen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Noor atmet aus und wendet sich dir zu."
+          }
+        }
+      },
+      "reactions": [
+        {
+          "when": {
+            "credit": {
+              "min": 60
+            },
+            "trust": {
+              "min": 55
+            }
+          },
+          "strategy": "negotiate"
+        }
+      ]
+    },
+    "clarify": {
+      "speaker": "Noor",
+      "line": "Es sind ein paar Stunden Arbeit. Ich würde mich über Hilfe freuen, und ich habe noch niemanden gefragt.",
+      "presentation": {
+        "pose": "reflective",
+        "description": "Noor hält kurz inne und wendet sich dir zu."
+      },
+      "defaultStrategy": "clarify",
+      "choices": {
+        "negotiate": {
+          "label": "Ich kann dir eine begrenzte Zeit anbieten.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "no": {
+          "label": "Ich bin am Samstag nicht verfügbar.",
+          "next": "pressure",
+          "signal": {
+            "tags": [
+              "request_declined",
+              "expectation_unmet",
+              "task_remains"
+            ],
+            "motives": {
+              "solidarity": -12,
+              "autonomy": -5
+            },
+            "tension": 15,
+            "frustration": 8
+          }
+        },
+        "yes": {
+          "label": "Ich kann mir vorstellen, zu helfen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {},
+      "reactions": []
+    },
+    "pressure": {
+      "speaker": "Noor",
+      "line": "Ich habe damals auch alles stehen und liegen lassen. Jetzt hätte ich wirklich gehofft, dass du mir etwas zurückgibst.",
+      "presentation": {
+        "pose": "tense",
+        "description": "Noor spricht nach einer kurzen Pause."
+      },
+      "defaultStrategy": "indirect_appeal",
+      "choices": {
+        "boundary": {
+          "label": "Ich schätze deine Hilfe und halte meinen Samstag frei.",
+          "next": "bounded",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "importance": 8,
+              "solidarity": -7,
+              "boundaries": 9
+            },
+            "tension": 3
+          }
+        },
+        "ask": {
+          "label": "Was genau brauchst du für den Aufbau?",
+          "next": "clarify",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "clear_information"
+            ],
+            "motives": {
+              "importance": 12,
+              "recognition": 7,
+              "reliability": 8
+            },
+            "trust": 5,
+            "tension": -8
+          }
+        },
+        "negotiate": {
+          "label": "Ich kann dir eine begrenzte Zeit anbieten.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "yes": {
+          "label": "Ich kann mir vorstellen, zu helfen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {
+        "accept_boundary": {
+          "line": "Verstanden. Ich frage noch andere Menschen, auch wenn ich auf deine Hilfe gehofft hatte.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Noor atmet aus und wendet sich dir zu."
+          }
+        }
+      },
+      "reactions": [
+        {
+          "when": {
+            "credit": {
+              "min": 58
+            },
+            "tension": {
+              "max": 65
+            }
+          },
+          "strategy": "accept_boundary"
+        }
+      ]
+    },
+    "cooperate": {
+      "speaker": "Noor",
+      "line": "Danke. Kannst du den ganzen Tag bleiben, oder möchtest du nur eine bestimmte Aufgabe übernehmen?",
+      "presentation": {
+        "pose": "open",
+        "description": "Noor hält kurz inne und wendet sich dir zu."
+      },
+      "defaultStrategy": "negotiate",
+      "choices": {
+        "limit": {
+          "label": "Ich helfe für zwei Stunden.",
+          "next": "cooperation",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "concrete_help",
+              "recognition"
+            ],
+            "motives": {
+              "recognition": 12,
+              "solidarity": 10,
+              "importance": 5
+            },
+            "exchange": 6,
+            "tension": -8
+          }
+        },
+        "all": {
+          "label": "Ich übernehme den ganzen Aufbau.",
+          "next": "consequence",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        },
+        "reconsider": {
+          "label": "Ich möchte doch erst meine Pläne prüfen.",
+          "next": "pressure",
+          "signal": {
+            "tags": [
+              "request_declined",
+              "clear_information"
+            ],
+            "motives": {
+              "reliability": -5,
+              "boundaries": 6
+            },
+            "tension": 8
+          }
+        }
+      },
+      "variants": {},
+      "reactions": []
+    },
+    "bounded": {
+      "ending": "Freier Samstag",
+      "line": "Du behältst deine Pläne.",
+      "feedback": "Dankbarkeit und eine eigene Entscheidung schließen sich nicht aus.",
+      "defaultStrategy": "accept_boundary",
+      "presentation": {
+        "pose": "neutral",
+        "description": "Die Begegnung klingt aus."
+      }
+    },
+    "negotiated": {
+      "ending": "Zwei Stunden",
+      "line": "Ihr vereinbart einen begrenzten Beitrag.",
+      "feedback": "Ein konkreter Rahmen macht Unterstützung transparent.",
+      "defaultStrategy": "negotiate",
+      "presentation": {
+        "pose": "neutral",
+        "description": "Die Begegnung klingt aus."
+      }
+    },
+    "cooperation": {
+      "ending": "Gemeinsamer Aufbau",
+      "line": "Du entscheidest dich für den Aufbau in begrenztem Umfang.",
+      "feedback": "Ein freiwilliger Gefallen kann Beziehung stärken.",
+      "defaultStrategy": "accept_boundary",
+      "presentation": {
+        "pose": "neutral",
+        "description": "Die Begegnung klingt aus."
+      }
+    },
+    "consequence": {
+      "ending": "Ganzer Tag",
+      "line": "Du übernimmst den Aufbau und deine Pläne verschieben sich.",
+      "feedback": "Die Zeitentscheidung hat eine sichtbare Konsequenz.",
+      "defaultStrategy": "accept_boundary",
+      "presentation": {
+        "pose": "neutral",
+        "description": "Die Begegnung klingt aus."
+      }
+    },
+    "left": {
+      "ending": "Unterbrechung",
+      "line": "Du beendest die Begegnung und kehrst ins Haus zurück.",
+      "feedback": "Eine offene Frage kann offenbleiben. Du kannst jederzeit gehen.",
+      "defaultStrategy": "withdraw",
+      "presentation": {
+        "pose": "neutral",
+        "description": "Du verlässt den Raum."
+      }
+    }
+  },
+  "presentation": {
+    "chapter": "03",
+    "location": "Das Café",
+    "time": "Mo · 15:20",
+    "description": "Kaffeeduft liegt in der Luft. Noor sitzt am Fenstertisch. Auf der Ablage liegt eine Veranstaltungsnotiz.",
+    "alt": "Das Café mit interaktiven Gegenständen und Ausgang",
+    "ambience": "cafe",
+    "actor": {
+      "id": "noor",
+      "name": "Noor",
+      "x": 76,
+      "y": 78,
+      "width": 21,
+      "asset": "assets/svg/noor.svg",
+      "variants": {
+        "reflective": "assets/svg/noor-reflective.svg",
+        "tense": "assets/svg/noor-tense.svg"
+      },
+      "interaction": {
+        "x": 76,
+        "y": 45
+      }
+    },
+    "exit": {
+      "x": 91,
+      "y": 43,
+      "label": "Ausgang"
+    }
+  },
+  "debrief": {
+    "intro": "Diese Einordnung beschreibt ausschließlich die fiktive Szene. Die Werte der Engine sind Spielparameter.",
+    "motives": "Noor wünscht sich Wichtigkeit, Solidarität und gegenseitige Unterstützung.",
+    "schemas": "Noors fiktives Beziehungsschema kann frühere Hilfe mit der Erwartung neuer Hilfe verbinden.",
+    "relationship": "Beziehungskredit bildet frühere Beziehungserfahrungen ab. Er erzeugt keinen Anspruch auf Hilfe.",
+    "strategies": {
+      "direct_request": "Ein Anliegen wurde ausgesprochen.",
+      "clarify": "Eine Interpretation wurde genauer besprochen.",
+      "negotiate": "Eine gemeinsame Aushandlung wurde angeboten.",
+      "indirect_appeal": "Die Figur versuchte, über eine indirekte Erwartung Einfluss zu nehmen.",
+      "accept_boundary": "Die Figur erlebte eine Begrenzung oder eine Entscheidung.",
+      "withdraw": "Die Begegnung endete."
+    }
+  }
+}
+DATA, true, 512, JSON_THROW_ON_ERROR);
