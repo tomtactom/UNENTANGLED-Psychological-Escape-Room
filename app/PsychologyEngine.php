@@ -13,6 +13,7 @@ final class PsychologyEngine {
             'pressure'=>0,'relationship'=>$this->relationships->initial($profile),
             'strategy'=>'none','history'=>[],'lastSignal'=>[]];
         $s['strategy']=$this->regulation->choose($s,$profile,$node);
+        $s['history'][]=['strategy'=>$s['strategy'],'tags'=>[],'activated'=>[]];
         return $s;
     }
     public function transition(array $state,array $profile,array $signal,array $target): array {

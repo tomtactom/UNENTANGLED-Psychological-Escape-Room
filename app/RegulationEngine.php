@@ -12,6 +12,10 @@ final class RegulationEngine {
             'credit'=>$state['relationship']['credit'],'trust'=>$state['relationship']['trust'],
             'schemaPeak'=>max([0,...array_values($state['schemas'])]),
             'reciprocity'=>$state['relationship']['reciprocity']];
+        foreach($state['motives'] as $id=>$motive) {
+            $context['motive.'.$id.'.activation']=$motive['activation'];
+            $context['motive.'.$id.'.satisfaction']=$motive['satisfaction'];
+        }
         // Ordered, authored conditions, with explicit defaults. Not a classifier.
         foreach($node['reactions'] ?? [] as $reaction) {
             $match=true;

@@ -418,6 +418,9 @@ return json_decode(<<<'LEVEL'
             },
             "pressure": {
               "min": 45
+            },
+            "motive.recognition.activation": {
+              "min": 30
             }
           },
           "strategy": "competence_image"
@@ -587,10 +590,13 @@ return json_decode(<<<'LEVEL'
         {
           "when": {
             "credit": {
-              "min": 60
+              "min": 55
             },
             "tension": {
-              "max": 39
+              "max": 69
+            },
+            "motive.solidarity.activation": {
+              "max": 38
             }
           },
           "strategy": "accept_boundary"
@@ -669,6 +675,9 @@ return json_decode(<<<'LEVEL'
           "when": {
             "reciprocity": {
               "min": 30
+            },
+            "motive.solidarity.satisfaction": {
+              "min": 65
             }
           },
           "strategy": "indirect_appeal"

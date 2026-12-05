@@ -18,6 +18,8 @@ final class GameEngine {
         $fresh=$this->psychology->initial($this->level['npc'],$this->level['nodes'][$state['node']]);
         foreach (['tension','trust','frustration'] as $key) $fresh[$key]=MotiveEngine::clamp($state['npc'][$key] ?? $fresh[$key]);
         $fresh['relationship']['trust']=$fresh['trust'];
+        // No historical strategy is assigned to a legacy encounter retroactively.
+        $fresh['history']=[];
         $state['npc']=$fresh; $state['schemaVersion']=2; $state['revision']++;
         return $state;
     }

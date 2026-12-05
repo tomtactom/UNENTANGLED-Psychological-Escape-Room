@@ -73,7 +73,9 @@ final class ContentRepository {
             foreach($node['reactions'] ?? [] as $reaction) {
                 if(!isset($p['strategies'][$reaction['strategy']]))throw new \LogicException('Invalid reaction strategy');
                 foreach($reaction['when'] as $key=>$bounds) {
-                    if(!in_array($key,['tension','pressure','credit','trust','schemaPeak','reciprocity'],true))throw new \LogicException('Invalid reaction condition');
+                    $known=['tension','pressure','credit','trust','schemaPeak','reciprocity'];
+                    foreach(MotiveEngine::IDS as $id) { $known[]='motive.'.$id.'.activation'; $known[]='motive.'.$id.'.satisfaction'; }
+                    if(!in_array($key,$known,true))throw new \LogicException('Invalid reaction condition');
                     foreach($bounds as $b=>$v){if(!in_array($b,['min','max'],true))throw new \LogicException('Invalid condition bound');$range($v,$key==='reciprocity'?-100:0);}
                     if(($bounds['min'] ?? -100)>($bounds['max'] ?? 100))throw new \LogicException('Inverted bounds');
                 }
