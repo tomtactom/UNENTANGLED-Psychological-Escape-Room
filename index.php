@@ -30,7 +30,7 @@ securityHeaders();
   <p id="world-finished" class="completion" hidden>Du hast alle Begegnungen abgeschlossen. Die Türen bleiben für alternative Wege geöffnet.</p>
   <section id="story-panel" class="panel story-panel" aria-label="Geschichte des Hauses" hidden></section><div id="living-summary" class="living-summary" hidden><span id="living-summary-text"></span><button id="living-jump" class="quiet" type="button">Nachrichten und Ereignisse</button></div><div id="world-rooms" class="world-rooms"></div><section id="living-panel" class="panel living-panel" aria-label="Nachrichten und Ereignisse" hidden></section><section id="archive-panel" class="panel archive-panel" hidden><div id="archive-content"></div></section>
   <section class="panel chronicle"><h2>Chronik der Begegnungen</h2><p class="muted small">Die zuerst erlebten Ausgänge bleiben Teil deiner Geschichte.</p><div id="world-chronicle"></div></section>
-  <button id="campaign-reset" class="quiet" type="button">Gesamte Kampagne zurücksetzen</button>
+  <details id="playtest-panel" class="panel playtest-panel"><summary>Freiwilliger Playtest</summary></details><button id="campaign-reset" class="quiet" type="button">Gesamte Kampagne zurücksetzen</button>
 </section>
 <section id="room-view" class="layout" aria-label="Spielraum" hidden>
   <div class="stage">

@@ -1,4 +1,5 @@
 import {challengeCard,comparisonCard} from './investigation.js?v=0.9.0';
+import {setupPlaytest} from './playtest.js?v=0.9.0';
 import {renderNarrative,renderStoryRoom} from './narrative.js?v=0.9.0';
 import {renderLiving,renderRoomUpdates} from './living.js?v=0.9.0';
 import {renderWorld} from './world.js?v=0.9.0';
@@ -124,6 +125,7 @@ function renderArchive(){
   else d.append(el('p','Schließe die Begegnungen ab und sammle ihre Untersuchungsspuren. Auch abgeschlossene Zimmer lassen sich weiter erkunden.','small'));
   if(a.notice)d.append(el('p',a.notice,'investigation-selection'));
 }
+const playtest=setupPlaytest($('playtest-panel'),()=>state);
 async function request(type,id='',trigger=null) {
   if(busy||type&&!state)return;
   const previous=state, origin=trigger||document.activeElement, objectId=origin?.dataset?.object, fromList=origin?.classList.contains('object-button');busy=true;$('game').setAttribute('aria-busy','true');render();$('retry').hidden=true;status('…');
@@ -136,7 +138,7 @@ async function request(type,id='',trigger=null) {
     if(!response.ok)throw new Error(data.error||'Anfrage fehlgeschlagen.');
     status(data.state.notice||'');success=true;
   }catch(e){status(e.message||'Verbindung fehlgeschlagen.');$('retry').hidden=false;}
-  finally{busy=false;$('game').removeAttribute('aria-busy');render();}
+  finally{busy=false;$('game').removeAttribute('aria-busy');render();if(type)playtest.action(type,previous,state,success);else if(success)playtest.observe(state);}
   if(success&&type) {
     if(['solve_finale','choose_epilogue'].includes(type)){const target=$('story-panel').querySelector('.story-finale');target?.scrollIntoView({block:'nearest'});audio.play('combine');return;}
     if(['advance_world','read_world','reply_world'].includes(type)){audio.play('inspect');const key=id.split(':')[0];const card=[...document.querySelectorAll('[data-event]')].find(x=>x.dataset.event===key);if(card){card.scrollIntoView({block:'nearest'});const heading=card.querySelector('h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}return;}
