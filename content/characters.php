@@ -121,6 +121,18 @@ return json_decode(<<<'DATA'
       "withdraw": {
         "mode": "authentic",
         "goal": "Interaktion beenden"
+      },
+      "reflect": {
+        "mode": "authentic",
+        "goal": "Eigenes Anliegen mit Abstand prüfen und Raum für eine Antwort lassen"
+      },
+      "restate": {
+        "mode": "authentic",
+        "goal": "Anliegen unter Anspannung direkt benennen"
+      },
+      "repair": {
+        "mode": "authentic",
+        "goal": "Wiederholung unterbrechen und einen anderen Zugang zur Klärung anbieten"
       }
     }
   },
@@ -245,6 +257,18 @@ return json_decode(<<<'DATA'
       "withdraw": {
         "mode": "authentic",
         "goal": "Interaktion beenden"
+      },
+      "reflect": {
+        "mode": "authentic",
+        "goal": "Eigenes Anliegen mit Abstand prüfen und Raum für eine Antwort lassen"
+      },
+      "restate": {
+        "mode": "authentic",
+        "goal": "Anliegen unter Anspannung direkt benennen"
+      },
+      "repair": {
+        "mode": "authentic",
+        "goal": "Wiederholung unterbrechen und einen anderen Zugang zur Klärung anbieten"
       }
     }
   },
@@ -369,6 +393,18 @@ return json_decode(<<<'DATA'
       "withdraw": {
         "mode": "authentic",
         "goal": "Interaktion beenden"
+      },
+      "reflect": {
+        "mode": "authentic",
+        "goal": "Eigenes Anliegen mit Abstand prüfen und Raum für eine Antwort lassen"
+      },
+      "restate": {
+        "mode": "authentic",
+        "goal": "Anliegen unter Anspannung direkt benennen"
+      },
+      "repair": {
+        "mode": "authentic",
+        "goal": "Wiederholung unterbrechen und einen anderen Zugang zur Klärung anbieten"
       }
     }
   }

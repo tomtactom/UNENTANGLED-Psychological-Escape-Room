@@ -51,6 +51,7 @@ final class UtilityEngine {
                 foreach($bounds as $value)if(!$number($value,$key==='reciprocity'?-100:0,100))throw new \LogicException('Invalid utility condition bound');
                 if(($bounds['min']??-100)>($bounds['max']??100))throw new \LogicException('Inverted utility condition');
             }
+            if(isset($c['offer'])&&(!is_array($c['offer'])||!is_string($c['offer']['label']??null)||trim($c['offer']['label'])===''||!is_string($c['offer']['next']??null)))throw new \LogicException('Invalid NPC offer');
             foreach($c['effects']??[] as $key=>$value)if(!in_array($key,['tension','frustration'],true)||!$number($value,-20,20))throw new \LogicException('Invalid NPC effect');
         }
     }

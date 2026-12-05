@@ -115,7 +115,14 @@ final class ContentRepository {
                 }
             }
             foreach($node['variants'] ?? [] as $id=>$variant)if(!isset($p['strategies'][$id])||!is_string($variant['line'] ?? null))throw new \LogicException('Invalid variant');
-            foreach($node['choices'] ?? [] as $choice) {
+            $choices=$node['choices']??[];
+            if(isset($choices['npc_offer']))throw new \LogicException('Reserved NPC offer ID');
+            foreach($node['utility']['candidates']??[] as $candidate)if(isset($candidate['offer'])){
+                $offer=$candidate['offer'];
+                if(!isset($level['nodes'][$offer['next']])||isset($offer['requires']))throw new \LogicException('Invalid NPC offer target or prerequisite');
+                $choices[]=$offer;
+            }
+            foreach($choices as $choice) {
                 $sig=$choice['signal'] ?? null;
                 if(!is_array($sig)||!is_array($sig['tags'] ?? null))throw new \LogicException('Missing interaction signal');
                 foreach($sig['motives'] ?? [] as $id=>$v){if(!in_array($id,MotiveEngine::IDS,true))throw new \LogicException('Unknown motive');$range($v,-100,100);}

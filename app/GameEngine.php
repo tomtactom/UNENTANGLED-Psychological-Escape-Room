@@ -26,6 +26,12 @@ final class GameEngine {
     private function has(array $state, array $requires): bool {
         return count(array_diff($requires, $state['clues'])) === 0;
     }
+    private function choices(array $state,array $node): array {
+        $choices=$node['choices']??[];
+        $offer=$node['utility']['candidates'][$state['npc']['strategy']??'']['offer']??null;
+        if($offer!==null&&!isset($node['ending']))$choices['npc_offer']=$offer;
+        return $choices;
+    }
     public function dispatch(array $state, string $type, string $id = ''): array {
         if ($type === 'reset') { return $this->start($state['revision'] + 1,null,$state['npc']['seed']??null); }
         $node = $this->level['nodes'][$state['node']];
@@ -50,7 +56,7 @@ final class GameEngine {
                 $state['npc']=$this->psychology->pause($state['npc'],$this->level['npc'],$node);
                 break;
             case 'choose':
-                $choice = $node['choices'][$id] ?? null;
+                $choice = $this->choices($state,$node)[$id] ?? null;
                 if (!$choice || !$this->has($state, $choice['requires'] ?? [])) { throw new \DomainException('Diese Handlung ist nicht verfügbar.'); }
                 $state['npc'] = $this->psychology->transition($state['npc'], $this->level['npc'], $choice['signal'] ?? [], $this->level['nodes'][$choice['next']]);
                 $state['node'] = $choice['next'];
@@ -82,7 +88,7 @@ final class GameEngine {
             foreach($history as $id) if(isset($source['strategies'][$id])) $debrief['strategies'][]=$source['strategies'][$id];
         }
         $choices = [];
-        foreach ($node['choices'] ?? [] as $id => $choice) {
+        foreach ($this->choices($state,$node) as $id => $choice) {
             if ($this->has($state, $choice['requires'] ?? [])) {
                 $choices[] = ['id'=>$id, 'label'=>$choice['label']];
             }

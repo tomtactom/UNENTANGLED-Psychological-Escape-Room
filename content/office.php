@@ -208,7 +208,131 @@ return json_decode(<<<'DATA'
         "pose": "open",
         "description": "Alex blickt kurz vom Schreibtisch zu dir."
       },
-      "defaultStrategy": "competence_image"
+      "defaultStrategy": "competence_image",
+      "variants": {
+        "reflect": {
+          "line": "Ich kann erst einmal selbst sortieren, was mir bei den Folien fehlt. Nimm dir ruhig einen Moment.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex hält inne und lässt einen Moment verstreichen."
+          }
+        },
+        "restate": {
+          "line": "Mir ist gerade wichtig, zu wissen, wie ich mit der Präsentation weiterkomme.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Alex atmet ein und spricht das eigene Anliegen direkt an."
+          }
+        },
+        "repair": {
+          "line": "Wir drehen uns um dieselbe Frage. Ich schaue noch einmal, welche Aufgabe bei mir liegt.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex unterbricht die Wiederholung und richtet den Blick neu aus."
+          }
+        }
+      },
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "competence_image": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     },
     "clarify": {
       "speaker": "Alex",
@@ -312,6 +436,150 @@ return json_decode(<<<'DATA'
             "pose": "tense",
             "description": "Alex blickt kurz zum Projektordner und verschränkt die Arme."
           }
+        },
+        "reflect": {
+          "line": "Ich merke, dass ich gerade vor allem früher losmöchte. Ich kann die Folien auch selbst fertigstellen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex hält inne und lässt einen Moment verstreichen."
+          }
+        },
+        "restate": {
+          "line": "Ich brauche eine klare Entscheidung über die Präsentation; die Zeit wird knapp.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Alex atmet ein und spricht das eigene Anliegen direkt an."
+          }
+        },
+        "repair": {
+          "line": "Ich wiederhole mich. Vielleicht können wir die Schwierigkeit konkreter benennen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex unterbricht die Wiederholung und richtet den Blick neu aus."
+          }
+        }
+      },
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "clarify": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "competence_image": {
+            "base": 76,
+            "when": {
+              "schemaPeak": {
+                "min": 60
+              },
+              "pressure": {
+                "min": 45
+              },
+              "motive.recognition.activation": {
+                "min": 30
+              },
+              "paused": {
+                "max": 0
+              }
+            },
+            "weights": {
+              "schemaPeak": 5,
+              "pressure": 5,
+              "tension": 3
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
         }
       }
     },
@@ -377,7 +645,131 @@ return json_decode(<<<'DATA'
         "pose": "reflective",
         "description": "Alex blickt auf den Projektordner."
       },
-      "defaultStrategy": "negotiate"
+      "defaultStrategy": "negotiate",
+      "variants": {
+        "reflect": {
+          "line": "Ich sehe die Aufgabenverteilung noch einmal an. Eine Änderung ist eine gemeinsame Entscheidung.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex hält inne und lässt einen Moment verstreichen."
+          }
+        },
+        "restate": {
+          "line": "Mir ist eine klare Absprache über die Auswertung wichtig.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Alex atmet ein und spricht das eigene Anliegen direkt an."
+          }
+        },
+        "repair": {
+          "line": "Wir kommen so nicht weiter. Ich schlage vor, die Aufgaben einzeln zu betrachten.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex unterbricht die Wiederholung und richtet den Blick neu aus."
+          }
+        }
+      },
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "negotiate": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     },
     "pressure": {
       "speaker": "Alex",
@@ -488,6 +880,150 @@ return json_decode(<<<'DATA'
             "pose": "reflective",
             "description": "Alex atmet aus und nickt kurz."
           }
+        },
+        "reflect": {
+          "line": "Ich habe kurz darüber nachgedacht. Meine Enttäuschung ist da, und du kannst deinen Feierabend planen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex hält inne und lässt einen Moment verstreichen."
+          }
+        },
+        "restate": {
+          "line": "Ich bin gerade angespannt, weil die Präsentation offen ist. Ich suche nach einer Lösung.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Alex atmet ein und spricht das eigene Anliegen direkt an."
+          }
+        },
+        "repair": {
+          "line": "Ich merke, dass ich wieder auf dieselbe Bitte zurückkomme. Ich kann auch andere Möglichkeiten suchen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex unterbricht die Wiederholung und richtet den Blick neu aus."
+          }
+        }
+      },
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "indirect_appeal": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "accept_boundary": {
+            "base": 76,
+            "when": {
+              "credit": {
+                "min": 55
+              },
+              "tension": {
+                "max": 69
+              },
+              "motive.solidarity.activation": {
+                "max": 38
+              },
+              "paused": {
+                "max": 0
+              }
+            },
+            "weights": {
+              "trust": 5,
+              "credit": 4,
+              "tension": -4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
         }
       }
     },
@@ -568,6 +1104,147 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Alex hält den Projektordner einen Moment in der Hand."
+          }
+        },
+        "reflect": {
+          "line": "Moment, die Auswertung ist eine eigene Aufgabe. Lass uns die beiden Aufgaben getrennt betrachten.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex hält inne und lässt einen Moment verstreichen."
+          }
+        },
+        "restate": {
+          "line": "Die Auswertung ist noch offen. Ich möchte konkret fragen, ob du dafür Zeit hast.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Alex atmet ein und spricht das eigene Anliegen direkt an."
+          }
+        },
+        "repair": {
+          "line": "Wir besprechen schon wieder zusätzliche Arbeit. Ich schaue, was ich selbst übernehmen kann.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex unterbricht die Wiederholung und richtet den Blick neu aus."
+          }
+        }
+      },
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "direct_request": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "indirect_appeal": {
+            "base": 76,
+            "when": {
+              "reciprocity": {
+                "min": 30
+              },
+              "motive.solidarity.satisfaction": {
+                "min": 65
+              },
+              "paused": {
+                "max": 0
+              }
+            },
+            "weights": {
+              "schemaPeak": 5,
+              "pressure": 5,
+              "tension": 3
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "clarify",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
           }
         }
       }
@@ -674,7 +1351,10 @@ return json_decode(<<<'DATA'
       "indirect_appeal": "Die Figur versuchte, über einen indirekten Appell Entlastung zu erreichen.",
       "competence_image": "Die Figur stellte ihre Kompetenz als geringer dar, um eine Aufgabe abzugeben.",
       "accept_boundary": "Die Figur erlebte eine Entscheidung bzw. eine Begrenzung der Interaktion.",
-      "withdraw": "Die Begegnung endete."
+      "withdraw": "Die Begegnung endete.",
+      "reflect": "Die Figur hielt inne und ließ Raum für eine weitere Entscheidung.",
+      "restate": "Die Figur benannte ihr eigenes Anliegen noch einmal direkt.",
+      "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
   },
   "npcId": "alex"
