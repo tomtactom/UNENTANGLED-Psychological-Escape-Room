@@ -51,11 +51,18 @@ $find=function($s,$id)use($e){for($i=0;$i<8;$i++){
 $x=$find($x,'sam');$x=$e->dispatch($x,'talk','sam:key');verifyMystery(in_array('key',$x['inventory'],true),'social key route');
 rejectMystery(fn()=>$e->dispatch($x,'talk','sam:key'));
 $x=$e->dispatch($x,'talk','sam:memory');verifyMystery(in_array('sam_view',$x['evidence'],true),'different perspective');
-$before=$x['actors']['sam']['psych']['turn'];$x=$e->dispatch($x,'present','sam:sam_view');
+$x=$e->dispatch($x,'inspect','repair');
+$before=$x['actors']['sam']['psych']['turn'];$x=$e->dispatch($x,'present','sam:receipt');
 verifyMystery($x['actors']['sam']['psych']['turn']===$before+1,'real psychological engine used');
+verifyMystery(in_array('receipt',$x['actors']['sam']['knowledge'],true),'document incorporated in fictional knowledge');
+$view=$e->view($x);$sam=array_values(array_filter($view['actors'],fn($a)=>$a['id']==='sam'))[0];verifyMystery($sam['perception']['revised'],'evidence revises perspective');
 $positions=[];for($i=0;$i<20;$i++){$x=$e->dispatch($x,'wait');$positions[]=$x['actors']['alex']['room'];}
 verifyMystery(count(array_unique($positions))>=2&&count($x['peers'])>=1,'autonomous movement and peer encounters');
 verifyMystery(count($x['events'])<=40,'bounded event history');
+$y=$e->start(0,'knowledge');$y=$e->dispatch($y,'move','cafe');$y=$e->dispatch($y,'inspect','photo');$y=$find($y,'noor');$y=$e->dispatch($y,'present','noor:photo');for($i=0;$i<12;$i++)$y=$e->dispatch($y,'wait');verifyMystery(!empty($y['flags']['lighting_corrected'])&&!empty($y['flags']['soft_light']),'presented evidence triggers physical NPC activity');
+// A co-located exchange can reveal a witness account; it is not publicly visible before listening.
+$z=$e->start(0,'peer');$heard=false;for($i=0;$i<32;$i++){ $v=$e->view($z);if($v['peerTalk']&&!$v['peerTalk']['heard']){$z=$e->dispatch($z,'listen');verifyMystery($e->view($z)['peerTalk']['heard'],'listen to actual exchange');$heard=true;break;} $z=$e->dispatch($z,'wait');if($i%4===0){$room=$z['actors']['sam']['room'];if($room!==$z['room']){$links=$e->view($z)['map'];$next=array_filter($links,fn($r)=>$r['id']===$room&&$r['reachable']);$z=$e->dispatch($z,'move',$next?$room:'hall');}}}
+verifyMystery($heard,'overheard peer conversation');
 $dir=sys_get_temp_dir().'/mystery-'.bin2hex(random_bytes(6));$token=bin2hex(random_bytes(32));
 try{$store=new SaveRepository($dir);$store->transact($token,fn($p)=>[$s,null]);verifyMystery((new SaveRepository($dir))->transact($token,fn($p)=>[null,$p])===$s,'persisted scene and goals');}
 finally{foreach(glob($dir.'/*')?:[] as $p)unlink($p);rmdir($dir);}

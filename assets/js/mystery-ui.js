@@ -44,9 +44,11 @@ export function renderMystery(root,s,action,ui={selected:'',target:'',actor:'',t
    if(o.canToggle)panel.append(btn('Schalter betätigen',()=>doAction('toggle',o.id),'quiet',busy));
    if(ui.selected)panel.append(btn('Ausgewählten Gegenstand hier verwenden',()=>doAction('use',ui.selected+':'+o.id),'primary',busy));stage.append(panel);}
   if(a){const panel=el('section','','m-interact');panel.append(el('h2',a.name),el('p',a.task,'muted small'));
+   if(a.perception){const memory=el('div','','m-memory');memory.append(el('p','Was '+a.name+' beobachtet hat','eyebrow'),el('p',a.perception.observation),el('p',a.perception.revised?'Aktualisierte Sicht':'Mögliche Deutung','eyebrow'),el('p',a.perception.interpretation));panel.append(details('Sichtweise ansehen',memory));}
    for(const t of a.topics){const b=btn(t.label,()=>doAction('talk',t.id),'quiet',busy);b.dataset.focus=t.id;panel.append(b);}
    if(s.evidence.length){const d=details('Fundstück zeigen');for(const e of s.evidence)d.append(btn(e.name,()=>doAction('present',a.id+':'+e.id),'quiet',busy));panel.append(d);}
    stage.append(panel);}
+  if(s.peerTalk){const p=el('section','','m-interact m-peer');p.append(el('p','EIN GESPRÄCH IM RAUM','eyebrow'),el('h2',s.peerTalk.people.join(' & ')));if(s.peerTalk.heard){for(const line of s.peerTalk.lines){p.append(el('strong',line.name),el('p',line.text));}}else p.append(btn('Zuhören',()=>doAction('listen'),'quiet',busy));stage.append(p);}
   if(s.optics&&!s.optics.solved){
    const optics=el('section','','m-optics');optics.append(el('p','OPTISCHE WERKBANK','eyebrow'),el('h2','Drehbare Glasscheiben'),el('p','Verbinde den Licht-Eintritt links oben mit dem Austritt rechts unten über alle sechs Glaselemente. Klicke ein Feld, um es zu drehen.'));
    const glass=el('div','','m-glass');glass.setAttribute('aria-label','Lichtweg mit sechs Glasfeldern');for(const [i,angle] of s.optics.angles.entries()){

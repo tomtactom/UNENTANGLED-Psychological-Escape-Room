@@ -13,3 +13,7 @@ content/mystery.php contains versioned data: room graph, items, evidence, object
 
 ## Verification
 tests/mystery.php exercises two key routes, invalid object actions, physical puzzle, optional note, evidence checks, dynamic movement, peer events, persistence and finale. tests/mystery-browser.mjs performs the full interactive route at desktop and mobile widths. HTTP and Studio tests check permissions and separation. The integrated prototype is deliberately limited to one coherent scenario; a general-purpose visual editor, arbitrary text dialogue, full production release and real human evaluation remain open.
+
+## Evidence changes the world
+
+Each NPC has an authored observation and a separable interpretation. The existing fictional schema/affect activation influences uncertainty or initial inference. Showing documentary evidence revises an interpretation, stores the document in that character's knowledge and can unlock an autonomous task (Alex updates a caption; Noor adjusts the lighting). Co-located figures exchange acquired documents, and their conversations can be listened to for a witness account. No hidden real-person inference is made. Studio's scene editor offers room selection, visible hotspot positions, object labels, text and structured action editing.

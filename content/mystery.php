@@ -347,6 +347,22 @@ return json_decode(<<<'DATA'
       "y": 34,
       "text": "Sam und Noor haben einen ruhigen Platz für die Gäste eingerichtet. Zwei Tassen stehen am Fenster.",
       "visibleWhen": "shared_cafe"
+    },
+    "caption": {
+      "room": "gallery",
+      "label": "Neue Bildunterschrift",
+      "x": 40,
+      "y": 28,
+      "text": "Alex hat die Beschriftung ergänzt: „Rahmen 7 · Werkstatt, Lichtprüfung“. Der Transport wurde in den Ausstellungsunterlagen festgehalten.",
+      "visibleWhen": "caption_revised"
+    },
+    "light_note": {
+      "room": "gallery",
+      "label": "Neue Lichtprobe",
+      "x": 68,
+      "y": 50,
+      "text": "Noor hat den Lichtkegel anhand der alten Aufnahme korrigiert. Ein neuer Versuch zeigt die Wand ohne grellen Reflex.",
+      "visibleWhen": "lighting_corrected"
     }
   },
   "actors": {
@@ -407,6 +423,19 @@ return json_decode(<<<'DATA'
           "weights": {
             "motive.recognition.need": 18
           }
+        },
+        {
+          "id": "caption",
+          "room": "gallery",
+          "label": "ergänzt die Beschriftung zu Rahmen 7",
+          "base": 82,
+          "weights": {
+            "motive.recognition.need": 18
+          },
+          "once": "caption_revised",
+          "requiresKnowledge": [
+            "manifest"
+          ]
         }
       ],
       "topics": {
@@ -494,6 +523,16 @@ return json_decode(<<<'DATA'
             "tension": 8
           }
         }
+      },
+      "perception": {
+        "observation": "Als Alex zur Probe kam, war das siebte Feld leer.",
+        "initial": "Vielleicht hat jemand das Bild vergessen.",
+        "uncertain": "Ich weiß nur, dass ich die Lücke gesehen habe. Was davor passierte, war ich nicht dabei.",
+        "revised": "Die Transportliste dokumentiert den Weg in die Werkstatt. Meine erste Vermutung passt dazu nicht.",
+        "revisesOn": [
+          "manifest",
+          "receipt"
+        ]
       }
     },
     "sam": {
@@ -611,6 +650,16 @@ return json_decode(<<<'DATA'
             }
           }
         }
+      },
+      "perception": {
+        "observation": "Sam trug den Rahmen nach dem hellen Reflex in die Werkstatt.",
+        "initial": "Vielleicht lag es an der Rückwand.",
+        "uncertain": "Ich habe ihn getragen. Welche Idee hinter dem Rahmen steckt, weiß ich nicht.",
+        "revised": "Der Reparaturzettel hält die Prüfung der Rückwand fest. Das erklärt den Transport.",
+        "revisesOn": [
+          "receipt",
+          "photo"
+        ]
       }
     },
     "noor": {
@@ -670,6 +719,19 @@ return json_decode(<<<'DATA'
           "weights": {
             "motive.autonomy.need": 20
           }
+        },
+        {
+          "id": "glare",
+          "room": "gallery",
+          "label": "richtet den Lichtkegel neu aus",
+          "base": 82,
+          "weights": {
+            "motive.importance.need": 18
+          },
+          "once": "lighting_corrected",
+          "requiresKnowledge": [
+            "photo"
+          ]
         }
       ],
       "topics": {
@@ -703,6 +765,16 @@ return json_decode(<<<'DATA'
             }
           }
         }
+      },
+      "perception": {
+        "observation": "Noor sah bei der Probe einen hellen Fleck anstelle des Bildes.",
+        "initial": "Vielleicht gehörte die Lücke absichtlich zur Ausstellung.",
+        "uncertain": "Ich konnte wegen der Spiegelung nichts erkennen. Mehr weiß ich noch nicht.",
+        "revised": "Die Lichtprobe zeigt den Reflex. Die Lücke war nicht einfach ein leerer Platz.",
+        "revisesOn": [
+          "photo",
+          "manifest"
+        ]
       }
     }
   },
@@ -740,6 +812,47 @@ return json_decode(<<<'DATA'
     "leave": {
       "label": "Das Haus verlassen",
       "text": "Du gehst, wann es für dich passt. Die Ausstellung und deine Entdeckungen bleiben im Spielstand erhalten."
+    }
+  },
+  "peerScenes": {
+    "alex:sam": {
+      "lines": [
+        [
+          "alex",
+          "Ich dachte, die letzte Arbeit wäre einfach noch nicht da."
+        ],
+        [
+          "sam",
+          "Ich habe den Rahmen nach dem Reflex zur Werkstatt gebracht."
+        ]
+      ],
+      "evidence": "sam_view"
+    },
+    "alex:noor": {
+      "lines": [
+        [
+          "alex",
+          "Auf meiner Liste war noch ein Bild offen."
+        ],
+        [
+          "noor",
+          "Ich sah bei der Probe vor allem den hellen Fleck. Vielleicht war die Lücke nur ein Lichtproblem."
+        ]
+      ],
+      "evidence": "noor_view"
+    },
+    "sam:noor": {
+      "lines": [
+        [
+          "sam",
+          "Ich habe Rahmen 7 wegen des Reflexes weggetragen."
+        ],
+        [
+          "noor",
+          "Das passt zu dem, was ich bei der Lichtprobe gesehen habe. Lass uns die alte Aufnahme suchen."
+        ]
+      ],
+      "evidence": "sam_view"
     }
   }
 }
