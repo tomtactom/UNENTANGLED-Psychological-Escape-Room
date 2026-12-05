@@ -102,6 +102,7 @@ final class ContentRepository {
         }
         foreach($p['strategies'] as $item)if(!in_array($item['mode'],['authentic','compensatory'],true))throw new \LogicException('Invalid strategy mode');
         foreach($level['nodes'] as $node) {
+            UtilityEngine::validate($node,$p);
             if(!isset($p['strategies'][$node['defaultStrategy'] ?? '']))throw new \LogicException('Invalid default strategy');
             foreach($node['reactions'] ?? [] as $reaction) {
                 if(!isset($p['strategies'][$reaction['strategy']]))throw new \LogicException('Invalid reaction strategy');

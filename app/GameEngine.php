@@ -3,11 +3,11 @@ declare(strict_types=1);
 namespace Unentangled;
 final class GameEngine {
     public function __construct(private array $level, private PsychologyEngine $psychology = new PsychologyEngine()) {}
-    public function start(int $revision = 0, ?array $relationship = null): array {
+    public function start(int $revision = 0, ?array $relationship = null, ?string $seed = null): array {
         return [
             'schemaVersion'=>2, 'level'=>$this->level['id'], 'revision'=>$revision,
             'node'=>$this->level['start'], 'clues'=>[], 'solved'=>[],
-            'npc'=>$this->psychology->initial($this->level['npc'],$this->level['nodes'][$this->level['start']],$relationship), 'events'=>[],
+            'npc'=>$this->psychology->initial($this->level['npc'],$this->level['nodes'][$this->level['start']],$relationship,$seed), 'events'=>[],
             'notice'=>''
         ];
     }
@@ -27,7 +27,7 @@ final class GameEngine {
         return count(array_diff($requires, $state['clues'])) === 0;
     }
     public function dispatch(array $state, string $type, string $id = ''): array {
-        if ($type === 'reset') { return $this->start($state['revision'] + 1); }
+        if ($type === 'reset') { return $this->start($state['revision'] + 1,null,$state['npc']['seed']??null); }
         $node = $this->level['nodes'][$state['node']];
         if (isset($node['ending'])) { throw new \DomainException('Der Raum ist abgeschlossen.'); }
         $state['notice'] = '';
@@ -44,6 +44,10 @@ final class GameEngine {
                 if (!in_array($id, $state['solved'], true)) { $state['solved'][] = $id; }
                 $this->discover($state, $p['reward']);
                 $state['notice'] = $this->level['clues'][$p['reward']]['text'];
+                break;
+            case 'pause':
+                if(!($node['utility']['allowPause']??false)||($state['npc']['pauseCount']??0)>=2)throw new \DomainException('Eine weitere Gesprächspause ist hier nicht verfügbar.');
+                $state['npc']=$this->psychology->pause($state['npc'],$this->level['npc'],$node);
                 break;
             case 'choose':
                 $choice = $node['choices'][$id] ?? null;
@@ -106,6 +110,7 @@ final class GameEngine {
             'ending'=>$node['ending'] ?? null, 'feedback'=>$node['feedback'] ?? '',
             'choices'=>$choices, 'objects'=>$objects, 'clues'=>$clues, 'puzzles'=>$puzzles,
             'presentation'=>array_merge($this->level['presentation'] ?? [], ['cue'=>$render['cue']]),
+            'canPause'=>!$ended&&($node['utility']['allowPause']??false)&&($state['npc']['pauseCount']??0)<2,
             'debrief'=>$debrief, 'notice'=>$state['notice'], 'atmosphere'=>$this->psychology->atmosphere($state['npc'])
         ];
     }

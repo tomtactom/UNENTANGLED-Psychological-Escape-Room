@@ -3,11 +3,16 @@ declare(strict_types=1);
 namespace Unentangled;
 
 /**
- * Contextual authored conditions. Full competing-action Utility AI is reserved for 0.6.
+ * Utility competition for 0.6 content; compatibility with older authored conditions.
  * This module selects a reaction to the current situation, within the narrative node.
  */
 final class RegulationEngine {
-    public function choose(array $state,array $profile,array $node): string {
+    public function decide(array $state,array $profile,array $node): array {
+        if(isset($node['utility'])&&!isset($node['ending']))return (new UtilityEngine())->decide($state,$profile,$node);
+        return ['mode'=>'authored','selected'=>$this->legacy($state,$profile,$node),'turn'=>$state['turn']??0,'event'=>$state['event']??'start','candidates'=>[],'effects'=>[]];
+    }
+    public function choose(array $state,array $profile,array $node): string {return $this->decide($state,$profile,$node)['selected'];}
+    private function legacy(array $state,array $profile,array $node): string {
         $context=['tension'=>$state['tension'],'pressure'=>$state['pressure'],
             'credit'=>$state['relationship']['credit'],'trust'=>$state['relationship']['trust'],
             'schemaPeak'=>max([0,...array_values($state['schemas'])]),
