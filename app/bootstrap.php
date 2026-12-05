@@ -11,6 +11,7 @@ namespace {
     require_once __DIR__ . '/PsychologyEngine.php';
     require_once __DIR__ . '/InvestigationEngine.php';
     require_once __DIR__ . '/GameEngine.php';
+    require_once __DIR__ . '/LivingWorldEngine.php';
     require_once __DIR__ . '/CampaignEngine.php';
     require_once __DIR__ . '/SaveRepository.php';
     require_once __DIR__ . '/StudioValidator.php';

@@ -39,6 +39,7 @@ final class StudioValidator {
             }
             $this->need(count($seen)===count($levels),'Nicht registrierte Räume');
             foreach($characters as $id=>$p){$this->need(is_array($p)&&($p['id']??null)===$id,'Figuren-ID: '.$id);foreach(['schemas','norms','rules','strategies'] as $k)$this->map($p[$k]??null,$id.'.'.$k);}
+            LivingWorldEngine::validate($b['living']??[],$levels,$characters);
             $repo=new ContentRepository($b);
             foreach($world as $w){
                 $id=$w['id'];$l=$levels[$id];

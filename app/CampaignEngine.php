@@ -4,7 +4,8 @@ namespace Unentangled;
 
 /** Owns global revision, room snapshots and first-completion relationship ledger. */
 final class CampaignEngine {
-    public function __construct(private ContentRepository $content=new ContentRepository()) {}
+    private LivingWorldEngine $living;
+    public function __construct(private ContentRepository $content=new ContentRepository()) {$this->living=new LivingWorldEngine($content->living());}
     public function start(int $revision=0,?string $seed=null): array {
         return ['version'=>1,'seed'=>$seed??bin2hex(random_bytes(16)),'revision'=>$revision,'active'=>null,'rooms'=>[],'completed'=>[],'relationships'=>[],'discoveries'=>[],'endings'=>[]];
     }
@@ -29,9 +30,17 @@ final class CampaignEngine {
         return ['state'=>(new GameEngine($l))->start(0,$rel,$seed,$learn),'baseline'=>$rel,'learningBaseline'=>$learn];
     }
     public function dispatch(array $s,string $type,string $id=''): array {
+        $s['living']=$this->living->synchronize($s);
+        $advance=false;
         switch($type){
+            case 'advance_world':
+            case 'read_world':
+            case 'reply_world':
+                $s['living']=$this->living->action($s,$type,$id);
+                break;
             case 'enter':
                 if(!$this->unlocked($s,$id))throw new \DomainException('Dieser Raum ist noch nicht verfügbar.');
+                $advance=!isset($s['rooms'][$id]);
                 $s['rooms'][$id] ??= $this->createRoom($s,$id);
                 $s['active']=$id;
                 break;
@@ -56,9 +65,12 @@ final class CampaignEngine {
                 }else{
                     $e=new GameEngine($this->content->level($room));
                     $s['rooms'][$room]['state']=$e->dispatch($s['rooms'][$room]['state'],$type,$id);
+                    $wasComplete=isset($s['completed'][$room]);
                     $this->record($s,$room);
+                    $advance=!$wasComplete&&isset($s['completed'][$room]);
                 }
         }
+        $s['living']=$this->living->synchronize($s,$advance);
         $s['revision']++;
         return $s;
     }
@@ -105,6 +117,7 @@ final class CampaignEngine {
     }
     public function view(array $s): array {
         $rooms=[];$world=$this->content->world();
+        $living=$this->living->view($s);
         $archive=$this->archive($s);
         if($archive!==null)$archive['challenge']=$archive['available']&&!$archive['solved']?InvestigationEngine::view($archive['challenge']):null;
         foreach($world as $id=>$w){
@@ -113,7 +126,7 @@ final class CampaignEngine {
             $status=!$unlocked?'locked':(isset($s['completed'][$id])?'completed':($entry!==null?'in_progress':'available'));
             $level=$this->content->level($id);$i=$level['investigation']??null;
             $trace=$i?in_array($level['puzzles'][$i['puzzle']]['reward'],$s['discoveries'][$id]??[],true):null;
-            $rooms[]=['trace'=>$trace,'id'=>$id,'title'=>$w['title'],'room'=>$w['room'],'chapter'=>$w['chapter'],'theme'=>$w['theme'],'summary'=>$w['summary'],
+            $rooms[]=['worldChanges'=>count($living['updates'][$id]??[]),'trace'=>$trace,'id'=>$id,'title'=>$w['title'],'room'=>$w['room'],'chapter'=>$w['chapter'],'theme'=>$w['theme'],'summary'=>$w['summary'],
                 'actor'=>ucfirst($w['actor']),'status'=>$status,'requires'=>array_map(fn($r)=>$world[$r]['room'],$w['requires']),
                 'ending'=>$s['completed'][$id]['label'] ?? null,'endings'=>array_values($s['endings'][$id] ?? []),'discoveries'=>count($s['discoveries'][$id] ?? []),
                 'scene'=>$this->content->level($id)['scene']];
@@ -122,13 +135,13 @@ final class CampaignEngine {
         foreach($s['relationships'] as $actor=>$ledger){
             $relationships[]=['name'=>ucfirst($actor),'encounters'=>array_map(fn($id)=>['room'=>$world[$id]['room'],'ending'=>$s['completed'][$id]['label']],$ledger['rooms'])];
         }
-        $campaign=['archive'=>$archive,'rooms'=>$rooms,'completed'=>count($s['completed']),'total'=>count($world),'discoveries'=>array_sum(array_map('count',$s['discoveries'])),
+        $campaign=['living'=>$living,'archive'=>$archive,'rooms'=>$rooms,'completed'=>count($s['completed']),'total'=>count($world),'discoveries'=>array_sum(array_map('count',$s['discoveries'])),
             'endings'=>array_sum(array_map('count',$s['endings'])),'relationships'=>$relationships,'finished'=>count($s['completed'])===count($world)];
         $active=$s['active'];
         if($active===null)return ['mode'=>'lobby','revision'=>$s['revision'],'title'=>'Das Haus der Begegnungen','subtitle'=>'Wähle eine Tür und entdecke deinen eigenen Weg.','campaign'=>$campaign,'clues'=>[],'notice'=>''];
         $l=$this->content->level($active);$v=(new GameEngine($l))->view($s['rooms'][$active]['state']);
         $previous=[];
         foreach($s['relationships'][$l['npcId']]['rooms'] ?? [] as $id)if($id!==$active)$previous[]=['room'=>$world[$id]['room'],'ending'=>$s['completed'][$id]['label']];
-        return array_merge($v,['mode'=>'room','roomId'=>$active,'revision'=>$s['revision'],'campaign'=>$campaign,'previousEncounters'=>$previous,'replay'=>isset($s['completed'][$active]) && $v['ending']===null]);
+        return array_merge($v,['worldUpdates'=>$living['updates'][$active]??[],'mode'=>'room','roomId'=>$active,'revision'=>$s['revision'],'campaign'=>$campaign,'previousEncounters'=>$previous,'replay'=>isset($s['completed'][$active]) && $v['ending']===null]);
     }
 }
