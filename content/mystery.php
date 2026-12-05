@@ -1,0 +1,687 @@
+<?php
+declare(strict_types=1);
+return json_decode(<<<'DATA'
+{
+  "version": 1,
+  "title": "Das siebte Fenster · Die Lichtprobe",
+  "intro": "Heute Abend öffnet die Ausstellung. Finde deine Zeichnung und entscheide, wie du teilnehmen möchtest. In der Galerie fehlt der siebte Rahmen. Was ist mit ihm passiert?",
+  "rooms": {
+    "hall": {
+      "name": "Eingangshalle",
+      "scene": "assets/svg/mystery-hall.svg",
+      "description": "Ein ehemaliges Atelier. Heute Abend öffnet die Ausstellung. Durch die offenen Türen hörst du die Vorbereitungen.",
+      "links": [
+        "office",
+        "workshop",
+        "cafe",
+        "gallery"
+      ]
+    },
+    "office": {
+      "name": "Büro",
+      "scene": "assets/svg/office.svg",
+      "description": "Auf dem Tisch liegen die letzten Unterlagen. Deine eigene Zeichnung wartet in der Schublade.",
+      "links": [
+        "hall",
+        "workshop"
+      ]
+    },
+    "workshop": {
+      "name": "Werkstatt",
+      "scene": "assets/svg/mystery-workshop.svg",
+      "description": "Werkzeug, Glas und alte Projektorteile. Ein Transportkasten steht unter der Werkbank.",
+      "links": [
+        "hall",
+        "office",
+        "gallery"
+      ]
+    },
+    "cafe": {
+      "name": "Café",
+      "scene": "assets/svg/cafe.svg",
+      "description": "Zwischen Tassen und Musikproben liegt eine Sammlung von Erinnerungen.",
+      "links": [
+        "hall",
+        "gallery"
+      ]
+    },
+    "gallery": {
+      "name": "Galerie",
+      "scene": "assets/svg/mystery-gallery.svg",
+      "description": "Sechs Bilder hängen bereits. Der Platz in der Mitte wirkt leer, und ein Lichtstrahl trifft die Wand.",
+      "links": [
+        "hall",
+        "workshop",
+        "cafe"
+      ]
+    }
+  },
+  "items": {
+    "key": {
+      "name": "Messingschlüssel",
+      "description": "Der kleine Schlüssel passt zur eigenen Schublade.",
+      "icon": "⚿"
+    },
+    "drawing": {
+      "name": "Deine Zeichnung",
+      "description": "Eine selbst gewählte Ansicht des Hauses.",
+      "icon": "▧"
+    },
+    "film": {
+      "name": "Transparenzfolie",
+      "description": "Eine Folie mit der Grafik für Alex’ Präsentation.",
+      "icon": "▤"
+    },
+    "filter": {
+      "name": "Glasfilter",
+      "description": "Drei drehbare Glasscheiben aus dem Transportkasten.",
+      "icon": "◈"
+    },
+    "frame": {
+      "name": "Siebter Rahmen",
+      "description": "Ein Rahmen mit beweglicher Rückseite und einer spiegelnden Fläche.",
+      "icon": "▣"
+    }
+  },
+  "evidence": {
+    "manifest": {
+      "name": "Transportliste",
+      "text": "Position 7: Rahmen mit Rückwand. 16:20 in die Werkstatt gebracht. Kürzel S.",
+      "source": "Transportliste in der Werkstatt"
+    },
+    "photo": {
+      "name": "Lichtprobe",
+      "text": "Auf der Aufnahme um 16:15 überstrahlt ein heller Reflex das siebte Feld. Die anderen Bilder bleiben sichtbar.",
+      "source": "Fotostreifen im Café"
+    },
+    "receipt": {
+      "name": "Reparaturzettel",
+      "text": "„Rückwand drehen, Streulicht prüfen.“ Der Auftrag ist für Rahmen 7 eingetragen.",
+      "source": "Werkbank"
+    },
+    "alex_view": {
+      "name": "Alex’ Erinnerung",
+      "text": "Alex sah eine Lücke, als die Präsentation begann. Alex vermutet zunächst, dass das Ausstellungsstück vergessen wurde.",
+      "source": "Gespräch mit Alex"
+    },
+    "sam_view": {
+      "name": "Sams Erinnerung",
+      "text": "Sam hat Rahmen 7 zur Werkstatt gebracht, nachdem das Glas das Licht zurückwarf. Sam kennt den weiteren Verbleib nicht.",
+      "source": "Gespräch mit Sam"
+    },
+    "noor_view": {
+      "name": "Noors Erinnerung",
+      "text": "Noor sah bei der Probe nur einen hellen Fleck. Noor hielt die Lücke zunächst für Teil des Entwurfs.",
+      "source": "Gespräch mit Noor"
+    },
+    "projection": {
+      "name": "Verdeckte Projektion",
+      "text": "Bei korrekt gedrehten Glasscheiben erscheint ein Satz: „Das siebte Bild entsteht erst, wenn jemand davorsteht.“",
+      "source": "Optikversuch"
+    }
+  },
+  "objects": {
+    "letter": {
+      "room": "hall",
+      "label": "Einladung",
+      "x": 32,
+      "y": 50,
+      "text": "Dein Name steht auf einer offenen Karte. Du kannst heute eine eigene Zeichnung ausstellen. In der Galerie ist ein ungewöhnlicher Rahmen verschwunden."
+    },
+    "hook": {
+      "room": "office",
+      "label": "Schlüsselbrett",
+      "x": 19,
+      "y": 25,
+      "text": "Ein Messingschlüssel hängt hinter einer Karte.",
+      "take": "key",
+      "requires": {
+        "flagsAbsent": [
+          "key_received"
+        ]
+      }
+    },
+    "drawer": {
+      "room": "office",
+      "label": "Schublade",
+      "x": 51,
+      "y": 77,
+      "text": "Die Schublade ist verschlossen. Eine kleine Messingöffnung zeigt das passende Schloss.",
+      "use": {
+        "key": {
+          "text": "Die Schublade öffnet sich. Darin liegt deine Zeichnung.",
+          "give": [
+            "drawing"
+          ],
+          "flags": [
+            "drawer_open"
+          ],
+          "once": "drawer_open"
+        }
+      },
+      "after": {
+        "flag": "drawer_open",
+        "text": "Die Schublade steht offen. Dein Beitrag ist bereit."
+      }
+    },
+    "laptop": {
+      "room": "office",
+      "label": "Laptop",
+      "x": 31,
+      "y": 50,
+      "text": "Alex' letzte Folie enthält einen Platzhalter für die Ausstellungsgrafik. Eine Exportnotiz verweist auf die Folienmappe.",
+      "after": {
+        "flag": "slides_done",
+        "text": "Die Grafik ist eingefügt. Alex’ Präsentation ist fertig."
+      }
+    },
+    "folder": {
+      "room": "office",
+      "label": "Folienmappe",
+      "x": 42,
+      "y": 65,
+      "text": "Zwischen den Unterlagen steckt eine transparente Grafikfolie.",
+      "take": "film"
+    },
+    "manifest": {
+      "room": "workshop",
+      "label": "Transportliste",
+      "x": 20,
+      "y": 31,
+      "text": "Ein Eintrag verweist auf Position 7 und einen Transport um 16:20.",
+      "evidence": "manifest"
+    },
+    "repair": {
+      "room": "workshop",
+      "label": "Reparaturzettel",
+      "x": 70,
+      "y": 38,
+      "text": "Der Zettel enthält einen Auftrag für die Rückwand von Rahmen 7.",
+      "evidence": "receipt"
+    },
+    "crate": {
+      "room": "workshop",
+      "label": "Transportkasten",
+      "x": 40,
+      "y": 73,
+      "text": "Der Verschluss ist offen. Drei Glasscheiben und ein Rahmen liegen darin.",
+      "take": "filter",
+      "after": {
+        "flag": "optics_solved",
+        "text": "Der Rahmen ist untersucht und bereit für die Galerie."
+      }
+    },
+    "projector": {
+      "room": "workshop",
+      "label": "Lichttisch",
+      "x": 52,
+      "y": 48,
+      "text": "Drei Glasfelder warten auf die Folie. Die Lichtprobe zeigt, wie die Linien ausgerichtet waren.",
+      "use": {
+        "filter": {
+          "text": "Du setzt die Glasscheiben in den Lichttisch. Drei drehbare Felder erscheinen.",
+          "flags": [
+            "optics_ready"
+          ],
+          "once": "optics_ready"
+        }
+      }
+    },
+    "photo": {
+      "room": "cafe",
+      "label": "Fotostreifen",
+      "x": 29,
+      "y": 65,
+      "text": "Eine Aufnahme zeigt die Lichtprobe der Galerie vor dem Transport.",
+      "evidence": "photo"
+    },
+    "jukebox": {
+      "room": "cafe",
+      "label": "Musikliste",
+      "x": 62,
+      "y": 27,
+      "text": "Noor hat eine Mischung aus ruhigen und lebhaften Stücken zusammengestellt."
+    },
+    "bench": {
+      "room": "cafe",
+      "label": "Fenstertisch",
+      "x": 46,
+      "y": 42,
+      "text": "Hier ist Platz für eine kurze Pause. Niemand erwartet eine Entscheidung von dir."
+    },
+    "wall": {
+      "room": "gallery",
+      "label": "Leeres Feld",
+      "x": 50,
+      "y": 39,
+      "text": "Die Halterung für Rahmen 7 ist frei. Am Rand sind Kratzer vom letzten Aufbau.",
+      "use": {
+        "frame": {
+          "text": "Du setzt den Rahmen ein. Auf der Rückseite erscheint der alte Satz, den die Lichtprobe sichtbar gemacht hat.",
+          "flags": [
+            "frame_installed"
+          ],
+          "once": "frame_installed",
+          "consume": [
+            "frame"
+          ]
+        }
+      },
+      "after": {
+        "flag": "frame_installed",
+        "text": "Die spiegelnde Fläche zeigt einen Ausschnitt der Galerie und den Menschen davor."
+      }
+    },
+    "display": {
+      "room": "gallery",
+      "label": "Dein Ausstellungsplatz",
+      "x": 20,
+      "y": 54,
+      "text": "Eine leere Halterung mit deinem Namen.",
+      "use": {
+        "drawing": {
+          "text": "Deine Zeichnung hängt jetzt neben den sechs Bildern. Dein eigener Beitrag ist sichtbar.",
+          "flags": [
+            "art_installed"
+          ],
+          "once": "art_installed",
+          "consume": [
+            "drawing"
+          ]
+        }
+      },
+      "after": {
+        "flag": "art_installed",
+        "text": "Deine Zeichnung hängt hier."
+      }
+    },
+    "light": {
+      "room": "gallery",
+      "label": "Lichtschalter",
+      "x": 78,
+      "y": 52,
+      "text": "Das Licht ist auf die Bilder gerichtet.",
+      "toggle": "soft_light",
+      "after": {
+        "flag": "soft_light",
+        "text": "Das Licht ist jetzt gedimmt; die Spiegelung verändert sich."
+      }
+    },
+    "notebook": {
+      "room": "hall",
+      "label": "Hausplan",
+      "x": 65,
+      "y": 48,
+      "text": "Alle Räume sind offen. Die Menschen bewegen sich zwischen ihnen. Du kannst jederzeit zurückkehren."
+    }
+  },
+  "actors": {
+    "alex": {
+      "name": "Alex",
+      "asset": "assets/svg/alex.svg",
+      "home": "office",
+      "positions": {
+        "office": [
+          73,
+          69
+        ],
+        "gallery": [
+          75,
+          76
+        ],
+        "hall": [
+          23,
+          77
+        ]
+      },
+      "tasks": [
+        {
+          "id": "slides",
+          "room": "office",
+          "label": "arbeitet an der Präsentation",
+          "base": 57,
+          "weights": {
+            "motive.recognition.need": 25,
+            "tension": -12
+          },
+          "once": "slides_done"
+        },
+        {
+          "id": "hang",
+          "room": "gallery",
+          "label": "richtet die Bilder aus",
+          "base": 42,
+          "weights": {
+            "motive.autonomy.need": 20
+          },
+          "once": "alex_hung"
+        },
+        {
+          "id": "break",
+          "room": "hall",
+          "label": "betrachtet die Zeichnungen am Eingang",
+          "base": 36,
+          "weights": {
+            "tension": 32
+          }
+        }
+      ],
+      "topics": {
+        "project": {
+          "label": "Was machst du gerade?",
+          "lines": [
+            "Die Grafik fehlt noch. Ich schaue im Ordner nach.",
+            "Ich habe mich in der letzten Folie verrannt. Ein kurzer Hinweis wäre hilfreich."
+          ],
+          "signal": {
+            "tags": [
+              "clear_information"
+            ],
+            "motives": {
+              "recognition": 3
+            }
+          }
+        },
+        "memory": {
+          "label": "Was hast du in der Galerie gesehen?",
+          "evidence": "alex_view",
+          "lines": [
+            "Ich kam zur Probe, da war das siebte Feld schon leer. Ich dachte, jemand hätte das Bild vergessen.",
+            "Ich habe eigentlich nur die Lücke gesehen. Was davor passierte, weiß ich nicht."
+          ]
+        },
+        "drawing": {
+          "label": "Meine Zeichnung zeigen",
+          "requiresItem": "drawing",
+          "lines": [
+            "Das ist ja deine Ansicht vom Fenster! Ich mag die Linien.",
+            "Die Perspektive ist interessant. Stell sie ruhig so aus, wie du sie gezeichnet hast."
+          ],
+          "signal": {
+            "tags": [
+              "recognition"
+            ],
+            "motives": {
+              "recognition": 5
+            }
+          }
+        },
+        "help": {
+          "label": "Alex die Grafikfolie anbieten",
+          "requiresItem": "film",
+          "consume": [
+            "film"
+          ],
+          "flags": [
+            "slides_done"
+          ],
+          "lines": [
+            "Genau die Grafik! Danke, ich füge sie selbst ein.",
+            "Die Folie hilft. Ich kümmere mich um den Rest."
+          ],
+          "signal": {
+            "tags": [
+              "recognition",
+              "concrete_help"
+            ],
+            "motives": {
+              "recognition": 12,
+              "solidarity": 10
+            },
+            "tension": -12
+          }
+        },
+        "boundary": {
+          "label": "Ich kümmere mich jetzt um meine Zeichnung.",
+          "lines": [
+            "Okay, ich suche die Datei selbst.",
+            "Ach, ich hatte auf Unterstützung gehofft. Ich schaue erst einmal selbst weiter."
+          ],
+          "signal": {
+            "tags": [
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "solidarity": -9
+            },
+            "tension": 8
+          }
+        }
+      }
+    },
+    "sam": {
+      "name": "Sam",
+      "asset": "assets/svg/sam.svg",
+      "home": "workshop",
+      "positions": {
+        "workshop": [
+          76,
+          76
+        ],
+        "cafe": [
+          72,
+          72
+        ],
+        "gallery": [
+          26,
+          77
+        ]
+      },
+      "tasks": [
+        {
+          "id": "repair",
+          "room": "workshop",
+          "label": "sortiert Werkzeug",
+          "base": 56,
+          "weights": {
+            "motive.autonomy.need": 15
+          },
+          "once": "sam_sorted"
+        },
+        {
+          "id": "coffee",
+          "room": "cafe",
+          "label": "stellt eine Tasse ans Fenster",
+          "base": 46,
+          "weights": {
+            "motive.solidarity.need": 18
+          },
+          "once": "sam_coffee"
+        },
+        {
+          "id": "visit",
+          "room": "gallery",
+          "label": "schaut sich die Rahmen an",
+          "base": 38,
+          "weights": {
+            "tension": -10,
+            "motive.recognition.need": 22
+          }
+        }
+      ],
+      "topics": {
+        "project": {
+          "label": "Was bereitest du vor?",
+          "lines": [
+            "Ich repariere noch die Rückwände. Danach mache ich eine Pause.",
+            "Ich möchte die Werkstatt erst fertig sortieren."
+          ]
+        },
+        "memory": {
+          "label": "Weißt du etwas über Rahmen 7?",
+          "evidence": "sam_view",
+          "lines": [
+            "Ich habe ihn um 16:20 in die Werkstatt gebracht. Das Glas hat das Licht zurückgeworfen.",
+            "Ich wollte die Reflexion prüfen. Der Rahmen steht vielleicht noch im Kasten."
+          ]
+        },
+        "key": {
+          "label": "Hast du den Schlüssel zu meiner Schublade gesehen?",
+          "flags": [
+            "key_received"
+          ],
+          "give": [
+            "key"
+          ],
+          "requiresAbsent": [
+            "drawer_open",
+            "key_received"
+          ],
+          "lines": [
+            "Ja, ich habe einen Ersatzschlüssel. Hier, bitte.",
+            "Den Ersatzschlüssel habe ich eingesteckt. Du kannst ihn nehmen."
+          ],
+          "signal": {
+            "tags": [
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 5
+            }
+          }
+        },
+        "boundary": {
+          "label": "Ich möchte erst selbst nachsehen.",
+          "lines": [
+            "Klar, die Werkstatt ist offen.",
+            "Ich räume hier weiter auf. Sag Bescheid, falls du etwas findest."
+          ],
+          "signal": {
+            "tags": [
+              "acknowledgment"
+            ],
+            "motives": {
+              "autonomy": 5
+            }
+          }
+        }
+      }
+    },
+    "noor": {
+      "name": "Noor",
+      "asset": "assets/svg/noor.svg",
+      "home": "cafe",
+      "positions": {
+        "cafe": [
+          74,
+          72
+        ],
+        "gallery": [
+          82,
+          77
+        ],
+        "hall": [
+          78,
+          75
+        ]
+      },
+      "tasks": [
+        {
+          "id": "music",
+          "room": "cafe",
+          "label": "stellt die Musik zusammen",
+          "base": 55,
+          "weights": {
+            "motive.solidarity.need": 18
+          },
+          "once": "music_done"
+        },
+        {
+          "id": "lighting",
+          "room": "gallery",
+          "label": "probiert die Beleuchtung aus",
+          "base": 45,
+          "weights": {
+            "motive.importance.need": 25
+          },
+          "once": "lighting_ready"
+        },
+        {
+          "id": "welcome",
+          "room": "hall",
+          "label": "begrüßt ankommende Gäste",
+          "base": 35,
+          "weights": {
+            "motive.solidarity.need": 22,
+            "tension": -10
+          }
+        }
+      ],
+      "topics": {
+        "project": {
+          "label": "Wie läuft die Vorbereitung?",
+          "lines": [
+            "Ich probiere Musik und Licht aus. Manche mögen es ruhiger.",
+            "Ich freue mich auf die Ausstellung. Die Beleuchtung ist noch nicht ganz fertig."
+          ]
+        },
+        "memory": {
+          "label": "Was ist bei der Lichtprobe passiert?",
+          "evidence": "noor_view",
+          "lines": [
+            "Da war dieser helle Fleck. Ich hielt ihn erst für Absicht.",
+            "Ich konnte das siebte Bild gar nicht erkennen. Vielleicht war es die Spiegelung."
+          ]
+        },
+        "boundary": {
+          "label": "Ich schaue mich noch etwas um.",
+          "lines": [
+            "Mach das. Die Türen sind offen.",
+            "Viel Spaß beim Entdecken, ich bleibe noch hier."
+          ],
+          "signal": {
+            "tags": [
+              "acknowledgment"
+            ],
+            "motives": {
+              "solidarity": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  "optics": {
+    "target": [
+      1,
+      3,
+      2
+    ],
+    "hint": "Die drei Glasscheiben sollen zusammen eine durchgehende Linie bilden. Die Lichtprobe zeigt einen Winkel nach rechts, nach links und nach unten.",
+    "text": "Die Ausrichtung stimmt. Das Licht fällt durch die alte Beschriftung. Der Rahmen ist kein vergessenes Bild: Er zeigt die Person davor. Du kannst ihn jetzt mitnehmen."
+  },
+  "hypothesis": {
+    "prompt": "Welche Erklärung wird durch die Spuren gestützt? Verbinde drei unterschiedliche Belege.",
+    "options": {
+      "transport": "Der Rahmen wurde wegen eines Lichtproblems zur Werkstatt gebracht.",
+      "lost": "Der Rahmen wurde bei den Vorbereitungen vergessen.",
+      "deliberate": "Die Lücke war von Anfang an als leeres Feld vorgesehen."
+    },
+    "answer": "transport",
+    "required": [
+      "manifest",
+      "receipt"
+    ],
+    "alternatives": [
+      "photo",
+      "sam_view"
+    ],
+    "feedback": "Die Erklärung passt noch nicht zu drei unabhängigen Belegen. Unterscheide Beobachtung, Erinnerung und Vermutung."
+  },
+  "endings": {
+    "exhibit": {
+      "label": "Ausstellung eröffnen",
+      "text": "Dein Bild und der siebte Rahmen sind ausgestellt. Im Spiegel erscheint deine eigene Ansicht – und die der nächsten Person."
+    },
+    "observe": {
+      "label": "Als Gast bleiben",
+      "text": "Du bleibst bei der Ausstellung und beobachtest, wie die anderen Menschen ihre eigenen Ansichten einbringen."
+    },
+    "leave": {
+      "label": "Das Haus verlassen",
+      "text": "Du gehst, wann es für dich passt. Die Ausstellung und deine Entdeckungen bleiben im Spielstand erhalten."
+    }
+  }
+}
+DATA, true, 512, JSON_THROW_ON_ERROR);
