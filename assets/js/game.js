@@ -1,6 +1,7 @@
-import {Soundscape} from './audio.js?v=0.3.0';
-import {SceneRenderer} from './scene.js?v=0.3.0';
-import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.3.0';
+import {renderWorld} from './world.js?v=0.4.0';
+import {Soundscape} from './audio.js?v=0.4.0';
+import {SceneRenderer} from './scene.js?v=0.4.0';
+import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.4.0';
 
 const $=id=>document.getElementById(id);
 const audio=new Soundscape(), prefs=loadPreferences();
@@ -37,14 +38,16 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{c
 $('settings-open').addEventListener('click',()=>openDialog('settings'));
 function askConfirm(type) {
   if(busy||!state)return;confirmType=type;
-  $('confirm-title').textContent=type==='reset'?'Raum neu beginnen?':'Raum verlassen?';
-  $('confirm-text').textContent=type==='reset'?'Der aktuelle Raumzustand wird zurückgesetzt.':'Du kannst das Gespräch hier beenden. Daraus entsteht ein eigener Ausgang.';
-  $('confirm-action').textContent=type==='reset'?'Neu beginnen':'Verlassen';
+  $('confirm-title').textContent=type==='restart_campaign'?'Gesamte Kampagne zurücksetzen?':type==='reset'?'Raum neu beginnen?':'Raum verlassen?';
+  $('confirm-text').textContent=type==='restart_campaign'?'Alle Raumstände, Entdeckungen und bisherigen Begegnungen werden gelöscht.':type==='reset'?'Der aktuelle Raumzustand wird zurückgesetzt. Der erste Kampagnenausgang bleibt erhalten.':'Du kannst das Gespräch hier beenden. Daraus entsteht ein eigener Ausgang.';
+  $('confirm-action').textContent=type==='restart_campaign'||type==='reset'?'Neu beginnen':'Verlassen';
   openDialog('confirm');
 }
 $('confirm-action').addEventListener('click',()=>{const type=confirmType;closeDialog('confirm');if(type)request(type);});
 $('leave').addEventListener('click',()=>askConfirm('leave'));
 $('reset').addEventListener('click',()=>askConfirm('reset'));
+$('campaign-reset').addEventListener('click',()=>askConfirm('restart_campaign'));
+$('lobby-back').addEventListener('click',()=>request('lobby'));
 $('retry').addEventListener('click',()=>request());
 function showInspection(clue,kind,origin) {
   if(!clue)return;
@@ -58,6 +61,16 @@ function showInspection(clue,kind,origin) {
 function render() {
   if(!state)return;
   $('title').textContent=state.title;$('subtitle').textContent=state.subtitle;
+  const lobby=state.mode==='lobby';
+  $('lobby-view').hidden=!lobby;$('room-view').hidden=lobby;
+  $('chapter-label').textContent=lobby?'DAS HAUS DER BEGEGNUNGEN':'DAS HAUS DER BEGEGNUNGEN / KAPITEL '+(state.presentation?.chapter||'');
+  $('save-status').textContent='Automatisch gespeichert · '+state.campaign.completed+' / '+state.campaign.total+' Räume';
+  if(lobby){renderWorld(state.campaign,busy,id=>request('enter',id));audio.setActive(false);return;}
+  $('lobby-back').disabled=busy;
+  const previous=state.previousEncounters||[];
+  $('previous-encounters').hidden=previous.length===0;
+  $('previous-encounters').textContent=previous.length?'Frühere Begegnung: '+previous.map(e=>e.room+' — '+e.ending).join(' · '):'';
+  $('replay-note').hidden=!state.replay;
   renderer.render(state,busy);
   $('speaker').textContent=state.ending?'AUSGANG · '+state.ending:state.speaker;
   $('dialogue-tag').textContent=state.ending?'Abschluss':'Dialog';
@@ -65,7 +78,7 @@ function render() {
   $('feedback').textContent=state.feedback||'';$('feedback').hidden=!state.feedback;
   $('leave').disabled=busy||!!state.ending;$('reset').disabled=busy;
   $('choices').replaceChildren(...state.choices.map(c=>button(c.label,()=>request('choose',c.id),'choice')));
-  if(state.ending)$('choices').append(button('Anderen Weg erkunden',()=>askConfirm('reset'),'primary'));
+  if(state.ending)$('choices').append(button('Zur Lobby',()=>request('lobby'),'primary'),button('Anderen Weg erkunden',()=>askConfirm('reset'),'quiet'));
   $('progress').textContent=String(state.clues.length);
   $('clues').replaceChildren(...state.clues.map(c=>{
     const d=document.createElement('article');d.className='clue';
@@ -82,7 +95,7 @@ function render() {
     }
     if(state.debrief.strategies.length){panel.append(el('h3','Erlebte Reaktionen'));const ul=document.createElement('ul');for(const line of state.debrief.strategies)ul.append(el('li',line));panel.append(ul);}
   }else $('debrief').open=false;
-  audio.setActive(!state.ending);
+  audio.setScene(state.presentation?.ambience||'office');audio.setActive(!state.ending);
 }
 async function request(type,id='',trigger=null) {
   if(busy||type&&!state)return;
@@ -98,6 +111,7 @@ async function request(type,id='',trigger=null) {
   }catch(e){status(e.message||'Verbindung fehlgeschlagen.');$('retry').hidden=false;}
   finally{busy=false;$('game').removeAttribute('aria-busy');render();}
   if(success&&type) {
+    if(['enter','lobby','restart_campaign'].includes(type)){$('title').focus({preventScroll:true});window.scrollTo(0,0);audio.play('choose');return;}
     const newly=state.clues.find(c=>!previous?.clues.some(old=>old.id===c.id));
     if(state.ending&&!previous?.ending){audio.play('ending');$('speaker').focus({preventScroll:true});}
     else audio.play(type);

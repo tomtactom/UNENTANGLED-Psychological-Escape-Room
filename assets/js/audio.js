@@ -3,7 +3,7 @@
  * AudioContext is created/resumed only after an explicit user gesture.
  */
 export class Soundscape {
-  constructor() { this.ctx=null; this.master=null; this.ambient=null; this.ambientGain=null; this.enabled=false; this.volume=.35; this.active=false; }
+  constructor() { this.ctx=null; this.master=null; this.ambient=null; this.ambientGain=null; this.enabled=false; this.volume=.35; this.active=false; this.scene='office'; }
   async enable() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return false;
@@ -19,6 +19,7 @@ export class Soundscape {
     } catch { this.enabled=false; return false; }
   }
   setVolume(value) { this.volume=Math.max(0,Math.min(1,value/100)); this.update(); }
+  setScene(scene) { if(scene===this.scene)return;this.scene=scene;const active=this.active;this.setActive(false);this.setActive(active); }
   setActive(active) { this.active=active; this.update(); }
   disable() { this.enabled=false; this.update(); }
   update() {
@@ -39,7 +40,7 @@ export class Soundscape {
     // Fade the loop boundaries to avoid clicks.
     for(let i=0;i<1200;i++){const f=i/1200;data[i]*=f;data[frames-1-i]*=f;}
     const source=ctx.createBufferSource(), low=ctx.createBiquadFilter(), gain=ctx.createGain();
-    source.buffer=buffer;source.loop=true;low.type='lowpass';low.frequency.value=420;gain.gain.value=0;
+    source.buffer=buffer;source.loop=true;low.type='lowpass';low.frequency.value=({office:420,family:310,cafe:760,apartment:250,university:510,party:920})[this.scene]||420;gain.gain.value=0;
     source.connect(low).connect(gain).connect(this.master);source.start();
     gain.gain.setTargetAtTime(.14,ctx.currentTime,.25);
     source.onended=()=>{source.disconnect();low.disconnect();gain.disconnect();};

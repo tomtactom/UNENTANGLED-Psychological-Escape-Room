@@ -1,6 +1,6 @@
 // Scene presentation consumes only the public view supplied by the PHP engine.
 const allowedAsset = path => typeof path==='string' && /^assets\/svg\/[a-zA-Z0-9_-]+\.svg$/.test(path);
-const versioned = path => path+'?v=0.3.0';
+const versioned = path => path+'?v=0.4.0';
 const $=id=>document.getElementById(id);
 export class SceneRenderer {
   constructor(onInspect,onLeave,onTalk) { this.onInspect=onInspect;this.onLeave=onLeave;this.onTalk=onTalk;this.actor=null;this.lastActor='';this.lastPose=''; }
@@ -10,6 +10,7 @@ export class SceneRenderer {
     scene.dataset.atmosphere=['neutral','uncertain','tense'].includes(state.atmosphere)?state.atmosphere:'neutral';
     scene.dataset.pose=pose;scene.dataset.ended=state.ending?'true':'false';
     if(allowedAsset(state.scene)&&$('scene-image').getAttribute('src')!==versioned(state.scene)) $('scene-image').src=versioned(state.scene);
+    $('scene-image').alt=p.alt||'Interaktiver Raum';
     $('location').textContent=p.location||'Raum';
     $('scene-time').textContent=p.time||'';
     $('room-label').textContent=(p.chapter||'01')+' / '+state.title;
