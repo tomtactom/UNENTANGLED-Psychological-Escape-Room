@@ -11,6 +11,8 @@ final class UtilityEngine {
             'schemaPeak'=>max([0,...array_values($state['schemas'])]),'turn'=>min(100,$state['turn']??0),
             'paused'=>($state['event']??'')==='pause'?100:0,
             'pauseCount'=>min(100,$state['pauseCount']??0)];
+        $recent=array_count_values(array_column(array_slice($state['history']??[],-6),'strategy'));
+        $features['repetition']=min(100,max(0,max([1,...array_values($recent)])-1)*25);
         foreach($state['motives'] as $id=>$m){
             $features['motive.'.$id.'.activation']=$m['activation'];
             $features['motive.'.$id.'.satisfaction']=$m['satisfaction'];
@@ -36,7 +38,7 @@ final class UtilityEngine {
         if(isset($node['ending']))throw new \LogicException('Utility on terminal node');
         $default=$node['defaultStrategy'];$candidates=$u['candidates'];
         if(!isset($candidates[$default])||!empty($candidates[$default]['when']))throw new \LogicException('Unconditional utility fallback required');
-        $keys=['tension','frustration','pressure','credit','trust','reciprocity','schemaPeak','turn','paused','pauseCount'];
+        $keys=['tension','frustration','pressure','credit','trust','reciprocity','schemaPeak','turn','paused','pauseCount','repetition'];
         foreach(MotiveEngine::IDS as $id)foreach(['activation','satisfaction','need'] as $dim)$keys[]='motive.'.$id.'.'.$dim;
         foreach(['schemas'=>'schema','norms'=>'norm','rules'=>'rule'] as $group=>$prefix)foreach(array_keys($profile[$group]) as $id)$keys[]=$prefix.'.'.$id;
         $number=static fn($v,$min,$max)=>is_int($v)&&$v>=$min&&$v<=$max;

@@ -49,6 +49,7 @@ $legacy['clues']=['plan'];$upgraded=$engine->dispatch($legacy,'pause');
 verifyDynamic($upgraded['node']==='pressure'&&$upgraded['clues']===['plan']&&isset($upgraded['npc']['decision']),'old save survives');
 $x=$engine->start(0,null,'loop');
 for($i=0;$i<80;$i++){foreach(['no','ask'] as $id)$x=$engine->dispatch($x,'choose',$id);}
+verifyDynamic(UtilityEngine::features($x['npc'],$level['npc'])['repetition']>=25,'repetition detected');
 verifyDynamic(count($x['npc']['decisions'])===20&&count($x['npc']['history'])===50,'bounded logs');
 verifyDynamic(count($x['npc']['learning'])<=count($level['npc']['strategies']),'bounded memory');
 // Autonomous offers and pause behavior are available in all 25 live nodes.

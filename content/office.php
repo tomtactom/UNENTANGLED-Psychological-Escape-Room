@@ -303,13 +303,17 @@ return json_decode(<<<'DATA'
               },
               "schemaPeak": {
                 "min": 35
+              },
+              "repetition": {
+                "min": 25
               }
             },
             "weights": {
               "frustration": 14,
               "tension": 12,
               "trust": 8,
-              "motive.autonomy.need": 10
+              "motive.autonomy.need": 10,
+              "repetition": 8
             },
             "effects": {
               "tension": -5,
@@ -552,13 +556,17 @@ return json_decode(<<<'DATA'
               },
               "schemaPeak": {
                 "min": 35
+              },
+              "repetition": {
+                "min": 25
               }
             },
             "weights": {
               "frustration": 14,
               "tension": 12,
               "trust": 8,
-              "motive.autonomy.need": 10
+              "motive.autonomy.need": 10,
+              "repetition": 8
             },
             "effects": {
               "tension": -5,
@@ -740,13 +748,17 @@ return json_decode(<<<'DATA'
               },
               "schemaPeak": {
                 "min": 35
+              },
+              "repetition": {
+                "min": 25
               }
             },
             "weights": {
               "frustration": 14,
               "tension": 12,
               "trust": 8,
-              "motive.autonomy.need": 10
+              "motive.autonomy.need": 10,
+              "repetition": 8
             },
             "effects": {
               "tension": -5,
@@ -996,13 +1008,17 @@ return json_decode(<<<'DATA'
               },
               "schemaPeak": {
                 "min": 35
+              },
+              "repetition": {
+                "min": 25
               }
             },
             "weights": {
               "frustration": 14,
               "tension": 12,
               "trust": 8,
-              "motive.autonomy.need": 10
+              "motive.autonomy.need": 10,
+              "repetition": 8
             },
             "effects": {
               "tension": -5,
@@ -1218,13 +1234,17 @@ return json_decode(<<<'DATA'
               },
               "schemaPeak": {
                 "min": 35
+              },
+              "repetition": {
+                "min": 25
               }
             },
             "weights": {
               "frustration": 14,
               "tension": 12,
               "trust": 8,
-              "motive.autonomy.need": 10
+              "motive.autonomy.need": 10,
+              "repetition": 8
             },
             "effects": {
               "tension": -5,

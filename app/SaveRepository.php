@@ -41,7 +41,7 @@ final class SaveRepository {
     }
     private function write(string $path,array $state): void {
         $tmp=$this->directory.'/tmp-'.bin2hex(random_bytes(16)).'.php';
-        $bytes=self::PREFIX.json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
+        $bytes=self::PREFIX.json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_PRESERVE_ZERO_FRACTION);
         try{
             $previousMask=umask(0077);
             try{
