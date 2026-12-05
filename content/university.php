@@ -83,7 +83,7 @@ return json_decode(<<<'DATA'
     },
     "connection": {
       "title": "Entdeckter Zusammenhang",
-      "text": "Dokumentierte Beiträge und mündliche Darstellung unterscheiden sich. Eine sachliche Ergänzung ist möglich.",
+      "text": "Versionsverlauf und Aufgabenliste belegen Beiträge beider Beteiligten. Die mündliche Darstellung erwähnte vor allem Alex.",
       "detail": [
         {
           "label": "Verknüpfung",
@@ -299,7 +299,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche Beiträge waren im Vortrag sichtbar?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -359,7 +359,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Beiträge konkret besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -490,7 +490,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche Beiträge waren im Vortrag sichtbar?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -550,7 +550,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Beiträge konkret besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -652,6 +652,9 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Alex atmet aus und wendet sich dir zu."
+          },
+          "choiceLabels": {
+            "boundary": "Danke. Ich mache meinen Beitrag zusätzlich transparent."
           }
         },
         "reflect": {
@@ -736,7 +739,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche Beiträge waren im Vortrag sichtbar?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -796,7 +799,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Beiträge konkret besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -925,7 +928,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche Beiträge waren im Vortrag sichtbar?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -985,7 +988,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Beiträge konkret besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1166,7 +1169,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche Beiträge waren im Vortrag sichtbar?",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1226,7 +1229,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Beiträge konkret besprechen.",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1298,7 +1301,11 @@ return json_decode(<<<'DATA'
   },
   "comparisons": {
     "item0:item1": "Die dokumentierten Beiträge und die mündliche Darstellung sind nicht deckungsgleich.",
-    "item2:item3": "Die Aufgabenliste gibt konkrete Beiträge an; der Seminarhinweis eröffnet eine Ergänzung."
+    "item2:item3": "Die Aufgabenliste gibt konkrete Beiträge an; der Seminarhinweis eröffnet eine Ergänzung.",
+    "item0:item2": "Versionsverlauf und Aufgabenliste belegen übereinstimmende Beiträge.",
+    "item0:item3": "Die dokumentierten Arbeitsschritte bieten eine Grundlage für die angebotene Ergänzung.",
+    "item1:item2": "Die mündliche Darstellung nennt weniger Beiträge als die Aufgabenliste dokumentiert.",
+    "item1:item3": "Die bisherige Präsentation kann durch eine nachvollziehbare Ergänzung verändert werden."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

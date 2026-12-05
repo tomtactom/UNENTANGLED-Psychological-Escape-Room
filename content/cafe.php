@@ -83,7 +83,7 @@ return json_decode(<<<'DATA'
     },
     "connection": {
       "title": "Entdeckter Zusammenhang",
-      "text": "Ein freiwilliger Gefallen und eine neue Bitte sind verschiedene Ereignisse. Eine Gegenleistung kann frei ausgehandelt werden.",
+      "text": "Die Umzugshilfe vor drei Wochen war freiwillig. Die heutige Bitte um einen neuen Beitrag zum Aufbau ist eine separate Aushandlung.",
       "detail": [
         {
           "label": "Verknüpfung",
@@ -293,7 +293,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche konkrete Aufgabe ist noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -353,7 +353,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die aktuelle Bitte genauer ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -484,7 +484,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche konkrete Aufgabe ist noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -544,7 +544,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die aktuelle Bitte genauer ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -646,6 +646,9 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Noor atmet aus und wendet sich dir zu."
+          },
+          "choiceLabels": {
+            "boundary": "Danke. Dann wünsche ich dir gutes Gelingen beim Aufbau."
           }
         },
         "reflect": {
@@ -730,7 +733,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche konkrete Aufgabe ist noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -790,7 +793,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die aktuelle Bitte genauer ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -919,7 +922,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche konkrete Aufgabe ist noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -979,7 +982,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die aktuelle Bitte genauer ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1160,7 +1163,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Welche konkrete Aufgabe ist noch offen?",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1220,7 +1223,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die aktuelle Bitte genauer ansehen.",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1292,7 +1295,11 @@ return json_decode(<<<'DATA'
   },
   "comparisons": {
     "item0:item1": "Die alte freiwillige Hilfe und der zukünftige Aufbau sind getrennte Ereignisse.",
-    "item1:item2": "Der frühere Gefallen enthält keine spätere Zeitvereinbarung; der Samstagsplan entstand danach."
+    "item1:item2": "Der frühere Gefallen enthält keine spätere Zeitvereinbarung; der Samstagsplan entstand danach.",
+    "item0:item2": "Die Aufbauzeit überschneidet sich mit deinen eigenen Plänen. Eine begrenzte Hilfe wäre eine neue Zeitentscheidung.",
+    "item0:item3": "Der Kassenbon datiert das heutige Treffen; der Aufbau liegt noch in der Zukunft.",
+    "item1:item3": "Die Nachricht stammt von einem früheren Ereignis. Die Bitte beim Kaffee ist eine neue Situation.",
+    "item2:item3": "Dein Samstagsplan entstand vor der heutigen Bitte. Du kannst diese Information in die Aushandlung einbringen."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

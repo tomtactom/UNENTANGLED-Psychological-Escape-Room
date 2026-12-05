@@ -83,7 +83,7 @@ return json_decode(<<<'DATA'
     },
     "connection": {
       "title": "Entdeckter Zusammenhang",
-      "text": "Beide Hinweise sprechen für eine Einladung. Die Absicht hinter einem mehrdeutigen Blick bleibt offen.",
+      "text": "Die Einladung und der Ruhebereich sind überprüfbar. Die Interpretation von Noors Blick bleibt eine offene Vermutung.",
       "detail": [
         {
           "label": "Verknüpfung",
@@ -292,7 +292,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was hast du vorhin wahrgenommen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -352,7 +352,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Situation offen besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -483,7 +483,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was hast du vorhin wahrgenommen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -543,7 +543,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Situation offen besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -645,6 +645,9 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Noor atmet aus und wendet sich dir zu."
+          },
+          "choiceLabels": {
+            "boundary": "Danke. Ich gehe kurz in den Ruhebereich."
           }
         },
         "indirect_appeal": {
@@ -766,7 +769,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was hast du vorhin wahrgenommen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -826,7 +829,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Situation offen besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -955,7 +958,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was hast du vorhin wahrgenommen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1015,7 +1018,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Situation offen besprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1196,7 +1199,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was hast du vorhin wahrgenommen?",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1256,7 +1259,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Situation offen besprechen.",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1328,7 +1331,11 @@ return json_decode(<<<'DATA'
   },
   "comparisons": {
     "item0:item1": "Die Einladung und die Nachricht dokumentieren einen Wunsch nach Kontakt, keine eindeutige Absicht hinter Noors Blick.",
-    "item0:item2": "Offene Teilnahme und der Ruhebereich geben dir mehrere Handlungsmöglichkeiten."
+    "item0:item2": "Offene Teilnahme und der Ruhebereich geben dir mehrere Handlungsmöglichkeiten.",
+    "item0:item3": "Ein offenes Treffen und eine allgemein zugängliche Getränkekarte beschreiben Möglichkeiten für alle Gäste.",
+    "item1:item2": "Der Wunsch nach Kontakt und der zugängliche Ruhebereich können nebeneinander bestehen.",
+    "item1:item3": "Eine Nachricht und die Angebote für alle Gäste geben keine eindeutige Auskunft über Noors aktuelle Absicht.",
+    "item2:item3": "Der Raum bietet verschiedene Möglichkeiten, Zeit auf der Party zu verbringen."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

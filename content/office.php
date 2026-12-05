@@ -278,7 +278,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was ist bei der Präsentation noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -338,7 +338,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Schauen wir auf die konkrete Aufgabenverteilung.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -531,7 +531,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was ist bei der Präsentation noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -591,7 +591,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Schauen wir auf die konkrete Aufgabenverteilung.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -723,7 +723,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was ist bei der Präsentation noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -783,7 +783,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Schauen wir auf die konkrete Aufgabenverteilung.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -909,6 +909,9 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Alex atmet aus und nickt kurz."
+          },
+          "choiceLabels": {
+            "boundary": "Danke. Ich mache jetzt Feierabend."
           }
         },
         "reflect": {
@@ -983,7 +986,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was ist bei der Präsentation noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1043,7 +1046,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Schauen wir auf die konkrete Aufgabenverteilung.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1209,7 +1212,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was ist bei der Präsentation noch offen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1269,7 +1272,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Schauen wir auf die konkrete Aufgabenverteilung.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1404,7 +1407,10 @@ return json_decode(<<<'DATA'
   "comparisons": {
     "done:plan": "Die Zuteilung und der Abgabestatus ergänzen sich. Du kannst zwischen offener Arbeit und bereits erfüllten Aufgaben unterscheiden.",
     "agreement:time": "Dein Abendplan und die allgemeine Teamabsprache sind miteinander vereinbar. Freiwillige Unterstützung bleibt möglich.",
-    "plan:time": "Die Zuordnung der Arbeit und dein eigener Zeitplan geben unterschiedliche Informationen."
+    "plan:time": "Die Zuordnung der Arbeit und dein eigener Zeitplan geben unterschiedliche Informationen.",
+    "agreement:plan": "Der Projektplan regelt die konkreten Aufgaben. Die Teamabsprache beschreibt, wie Änderungen gemeinsam ausgehandelt werden können.",
+    "done:time": "Die abgegebenen Arbeitspakete und der eigene Abendplan geben Kontext für eine Entscheidung über weitere Arbeit.",
+    "agreement:done": "Der Ordner dokumentiert erledigte Aufgaben; zusätzliche Unterstützung kann freiwillig vereinbart werden."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

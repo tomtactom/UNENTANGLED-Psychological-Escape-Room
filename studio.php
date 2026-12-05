@@ -2,8 +2,8 @@
 declare(strict_types=1);
 require __DIR__.'/app/bootstrap.php';securityHeaders();
 ?>
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNENTANGLED · Level Studio</title><link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/game.css"><link rel="stylesheet" href="assets/css/studio.css?v=0.6.0"><script type="module" src="assets/js/studio.js?v=0.6.0"></script></head>
-<body><header class="studio-top"><a href="./" class="brand">UNENTANGLED <small>Level Studio 0.6</small></a><span id="draft-status" class="muted small"></span><button id="logout" type="button" hidden>Abmelden</button></header>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNENTANGLED · Level Studio</title><link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/css/game.css"><link rel="stylesheet" href="assets/css/studio.css?v=0.7.0"><script type="module" src="assets/js/studio.js?v=0.7.0"></script></head>
+<body><header class="studio-top"><a href="./" class="brand">UNENTANGLED <small>Level Studio 0.7</small></a><span id="draft-status" class="muted small"></span><button id="logout" type="button" hidden>Abmelden</button></header>
 <main class="studio-main"><h1>Level Studio</h1><p id="studio-status" role="status" aria-live="polite">Studio wird geladen …</p>
 <section id="login-panel" class="panel login-panel" hidden><h2>Entwicklungszugang</h2><p>Der Zugang ist für die Inhaltsentwicklung vorgesehen.</p><form id="login-form"><label>Studio-Passwort<input type="password" id="password" autocomplete="current-password" maxlength="1024" required></label><button class="primary" type="submit">Anmelden</button></form></section>
 <section id="editor" hidden>

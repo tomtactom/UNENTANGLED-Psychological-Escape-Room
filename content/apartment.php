@@ -83,7 +83,7 @@ return json_decode(<<<'DATA'
     },
     "connection": {
       "title": "Entdeckter Zusammenhang",
-      "text": "Die Nachricht enthielt eine Möglichkeit, keine feste Verabredung. Zwei subjektive Interpretationen können gleichzeitig existieren.",
+      "text": "„Vielleicht“ ist der dokumentierte Wortlaut. Sam interpretierte ihn als Zusage; der eigene Abendplan ist eine andere Perspektive.",
       "detail": [
         {
           "label": "Verknüpfung",
@@ -298,7 +298,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Wie hast du die Nachricht verstanden?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -358,7 +358,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Nachricht noch einmal ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -489,7 +489,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Wie hast du die Nachricht verstanden?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -549,7 +549,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Nachricht noch einmal ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -651,6 +651,9 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Sam atmet aus und wendet sich dir zu."
+          },
+          "choiceLabels": {
+            "boundary": "Danke. Dann bis ein anderes Mal."
           }
         },
         "reflect": {
@@ -735,7 +738,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Wie hast du die Nachricht verstanden?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -795,7 +798,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Nachricht noch einmal ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -924,7 +927,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Wie hast du die Nachricht verstanden?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -984,7 +987,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Nachricht noch einmal ansehen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1165,7 +1168,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Wie hast du die Nachricht verstanden?",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1225,7 +1228,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns die Nachricht noch einmal ansehen.",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1297,7 +1300,11 @@ return json_decode(<<<'DATA'
   },
   "comparisons": {
     "item0:item1": "Der Wortlaut lässt eine Möglichkeit offen; die Absprache sieht eine erneute Abstimmung vor.",
-    "item0:item2": "Eine mögliche Verabredung und dein heutiger Wunsch nach Ruhe sind unterschiedliche Informationen."
+    "item0:item2": "Eine mögliche Verabredung und dein heutiger Wunsch nach Ruhe sind unterschiedliche Informationen.",
+    "item0:item3": "Der Wortlaut beschreibt eine mögliche Begegnung. Dein eigener Zugang bleibt unabhängig davon verfügbar.",
+    "item1:item2": "Die offene Abstimmung lässt Raum für die aktuelle Planung, zu lesen und auszuruhen.",
+    "item1:item3": "Gemeinsame Zeit ist eine Absprache. Der Schlüssel steht für die praktisch verfügbare Möglichkeit zu gehen.",
+    "item2:item3": "Der Ruheplan ist eine eigene Präferenz. Der Zugang ermöglicht, ihn umzusetzen."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

@@ -83,7 +83,7 @@ return json_decode(<<<'DATA'
     },
     "connection": {
       "title": "Entdeckter Zusammenhang",
-      "text": "Eine Gewohnheit ist keine persönliche Zusage. Ein neuer Termin bleibt verhandelbar.",
+      "text": "Ein Kalendereintrag ist eine Gewohnheit; die Einladung enthält noch keine persönliche Zusage. Ein neuer Termin bleibt verhandelbar.",
       "detail": [
         {
           "label": "Verknüpfung",
@@ -299,7 +299,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was bedeutet dir das gemeinsame Essen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -359,7 +359,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns über gemeinsame Zeit sprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -490,7 +490,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was bedeutet dir das gemeinsame Essen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -550,7 +550,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns über gemeinsame Zeit sprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -652,6 +652,9 @@ return json_decode(<<<'DATA'
           "presentation": {
             "pose": "reflective",
             "description": "Sam atmet aus und wendet sich dir zu."
+          },
+          "choiceLabels": {
+            "boundary": "Danke. Dann bleibt es bei meinem Sonntagsplan."
           }
         },
         "reflect": {
@@ -736,7 +739,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was bedeutet dir das gemeinsame Essen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -796,7 +799,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns über gemeinsame Zeit sprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -925,7 +928,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was bedeutet dir das gemeinsame Essen?",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -985,7 +988,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns über gemeinsame Zeit sprechen.",
               "next": "clarify",
               "signal": {
                 "tags": [
@@ -1166,7 +1169,7 @@ return json_decode(<<<'DATA'
               "frustration": -5
             },
             "offer": {
-              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "label": "Was bedeutet dir das gemeinsame Essen?",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1226,7 +1229,7 @@ return json_decode(<<<'DATA'
               "frustration": -8
             },
             "offer": {
-              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "label": "Lass uns über gemeinsame Zeit sprechen.",
               "next": "evidence_review",
               "signal": {
                 "tags": [
@@ -1298,7 +1301,11 @@ return json_decode(<<<'DATA'
   },
   "comparisons": {
     "item0:item1": "Ein wiederkehrender Termin und eine Einladung zeigen eine Erwartung, keine persönliche Zusage.",
-    "item2:item3": "Ein eigener Plan und eine schöne gemeinsame Erinnerung können gleichzeitig bedeutsam sein."
+    "item2:item3": "Ein eigener Plan und eine schöne gemeinsame Erinnerung können gleichzeitig bedeutsam sein.",
+    "item0:item2": "Der wiederkehrende Termin kann mit deinem eigenen Sonntag kollidieren. Beide Planungen sind erkennbar.",
+    "item0:item3": "Das Foto zeigt frühere gemeinsame Zeit; der Kalender beschreibt zukünftige Wiederholung.",
+    "item1:item2": "Die Einladung und dein eigener Plan eröffnen eine Entscheidung über den Sonntag.",
+    "item1:item3": "Die Einladung knüpft an gemeinsame Erinnerungen an. Eine aktuelle Zusage ist darin nicht dokumentiert."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);
