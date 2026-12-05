@@ -19,10 +19,11 @@ function req(string $path, ?array $body=null, string $csrf=''): array {
     return [$status,$response];
 }
 function expect(bool $ok,string $label): void { if(!$ok)throw new RuntimeException($label); }
-[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.6 · DYNAMIC BEHAVIOUR'),'index');
+[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.7 · CORE GAMEPLAY'),'index');
 [$code,$raw]=req('/api/game.php');expect($code===200,'GET');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];$csrf=$d['csrf'];
 expect($d['state']['mode']==='lobby'&&count($d['state']['campaign']['rooms'])===6,'lobby');
+expect($d['state']['campaign']['archive']['found']===0&&!$d['state']['campaign']['archive']['available'],'archive locked');
 expect(isset($cookies['UNENTANGLED_SAVE']),'persistent cookie');
 [$code]=req('/api/game.php',['type'=>'enter','id'=>'party','revision'=>$revision],$csrf);expect($code===422,'locked room');
 [$code,$raw]=req('/api/game.php',['type'=>'enter','id'=>'office','revision'=>$revision],$csrf);expect($code===200,'enter');
@@ -38,6 +39,14 @@ expect($d['state']['debrief']===null && !isset($d['state']['npc']) && !isset($d[
 [$code,$raw]=req('/api/game.php',['type'=>'inspect','id'=>'computer','revision'=>$revision],$csrf);expect($code===200,'inspect');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);expect(count($d['state']['clues'][0]['detail'])===3,'detail');
 [$code]=req('/api/game.php',['type'=>'inspect','id'=>'folder','revision'=>$revision],$csrf);expect($code===409,'stale revision');
+foreach(['folder','calendar','note'] as $id){[$code,$raw]=req('/api/game.php',['type'=>'inspect','id'=>$id,'revision'=>$d['state']['revision']],$csrf);expect($code===200,'inspect '.$id);$d=json_decode($raw,true);}
+expect(isset($d['state']['puzzles'][0]['challenge'])&&!isset($d['state']['puzzles'][0]['challenge']['answer']),'public puzzle hides answer');
+[$code]=req('/api/game.php',['type'=>'combine','id'=>'responsibility','revision'=>$d['state']['revision']],$csrf);expect($code===422,'legacy bypass rejected');
+[$code,$raw]=req('/api/game.php',['type'=>'solve','id'=>json_encode(['puzzle'=>'responsibility','answer'=>['calendar','agreement']]),'revision'=>$d['state']['revision']],$csrf);expect($code===200,'wrong attempt');$d=json_decode($raw,true);
+expect(!$d['state']['investigation']['solved'],'wrong answer does not unlock');
+[$code,$raw]=req('/api/game.php',['type'=>'compare','id'=>'plan:done','revision'=>$d['state']['revision']],$csrf);expect($code===200,'compare');$d=json_decode($raw,true);
+[$code,$raw]=req('/api/game.php',['type'=>'solve','id'=>json_encode(['puzzle'=>'responsibility','answer'=>['plan','done']]),'revision'=>$d['state']['revision']],$csrf);expect($code===200,'correct answer');$d=json_decode($raw,true);
+expect($d['state']['investigation']['solved']&&$d['state']['campaign']['archive']['found']===1,'trace earned');
 [$code,$raw]=req('/api/game.php',['type'=>'leave','revision'=>$d['state']['revision']],$csrf);expect($code===200,'leave');
 $ended=json_decode($raw,true)['state'];expect($ended['ending']==='Unterbrechung','exit');expect(is_array($ended['debrief']) && !isset($ended['npc']),'debrief privacy');
 $save=$cookies['UNENTANGLED_SAVE'];$cookies=['UNENTANGLED_SAVE'=>$save];

@@ -45,7 +45,7 @@ $total=0;
 foreach($r->world() as $id=>$meta){
  $level=$r->level($id);$engine=new GameEngine($level);$initial=$engine->start();
  foreach($level['objects'] as $oid=>$o)$initial=$engine->dispatch($initial,'inspect',$oid);
- foreach($level['puzzles'] as $pid=>$p)$initial=$engine->dispatch($initial,'combine',$pid);
+ foreach($level['puzzles'] as $pid=>$p)$initial=isset($p['challenge'])?$engine->dispatch($initial,'solve',json_encode(['puzzle'=>$pid,'answer'=>$p['challenge']['answer']])):$engine->dispatch($initial,'combine',$pid);
  $queue=[$initial];$seen=[];$ends=[];
  while($queue){
   $x=array_shift($queue);$node=$x['node'];if(isset($seen[$node]))continue;$seen[$node]=true;

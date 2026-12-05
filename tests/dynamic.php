@@ -52,12 +52,12 @@ for($i=0;$i<80;$i++){foreach(['no','ask'] as $id)$x=$engine->dispatch($x,'choose
 verifyDynamic(UtilityEngine::features($x['npc'],$level['npc'])['repetition']>=25,'repetition detected');
 verifyDynamic(count($x['npc']['decisions'])===20&&count($x['npc']['history'])===50,'bounded logs');
 verifyDynamic(count($x['npc']['learning'])<=count($level['npc']['strategies']),'bounded memory');
-// Autonomous offers and pause behavior are available in all 25 live nodes.
+// Autonomous offers and pause behavior are available in all 30 live nodes.
 $count=0;
 foreach($r->world() as $id=>$w){
  $l=$r->level($id);$e=new GameEngine($l);$initial=$e->start(0,null,'all-nodes');
  foreach($l['objects'] as $oid=>$o)$initial=$e->dispatch($initial,'inspect',$oid);
- foreach($l['puzzles'] as $pid=>$p)$initial=$e->dispatch($initial,'combine',$pid);
+ foreach($l['puzzles'] as $pid=>$p)$initial=isset($p['challenge'])?$e->dispatch($initial,'solve',json_encode(['puzzle'=>$pid,'answer'=>$p['challenge']['answer']])):$e->dispatch($initial,'combine',$pid);
  $queue=[$initial];$seen=[];
  while($queue){
   $x=array_shift($queue);$nid=$x['node'];if(isset($seen[$nid]))continue;$seen[$nid]=true;
@@ -70,7 +70,7 @@ foreach($r->world() as $id=>$w){
   $queue[]=$e->dispatch($x,'leave');
  }
 }
-verifyDynamic($count===25,'all live nodes');
+verifyDynamic($count===30,'all live nodes');
 $c=new CampaignEngine($r);$cs=$c->start(0,'campaign-seed');
 $cs=$c->dispatch($cs,'enter','office');$cs=$c->dispatch($cs,'choose','ask');$cs=$c->dispatch($cs,'choose','help');
 $learn=$cs['relationships']['alex']['learning'];
@@ -89,4 +89,4 @@ foreach(['weight','offer','fallback','effect','terminal'] as $case){
  if($case==='terminal')$bad['levels']['office']['nodes']['left']['utility']=$n['utility'];
  unset($n);verifyDynamic(!$validator->validate($bad)['valid'],'invalid utility '.$case);
 }
-echo "Dynamic behaviour tests passed: 25 active nodes, deterministic scoring, memory and autonomous offers\n";
+echo "Dynamic behaviour tests passed: 30 active nodes, deterministic scoring, memory and autonomous offers\n";

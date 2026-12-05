@@ -13,14 +13,16 @@ try { $e->dispatch($s,'choose','evidence'); throw new RuntimeException('accepted
 try { $e->dispatch($s,'combine','responsibility'); throw new RuntimeException('accepted unavailable puzzle'); } catch (DomainException $expected) {}
 $s = $e->dispatch($s,'inspect','computer');
 $s = $e->dispatch($s,'inspect','folder');
-$s = $e->dispatch($s,'combine','responsibility');
+$s = $e->dispatch($s,'inspect','calendar');
+$s = $e->dispatch($s,'inspect','note');
+$s = $e->dispatch($s,'solve',json_encode(['puzzle'=>'responsibility','answer'=>['plan','done']]));
 check(count($e->view($s)['choices'])===4,'unlocked choice');
 $s = $e->dispatch($s,'choose','evidence');
 $s = $e->dispatch($s,'choose','no');
 check($e->view($s)['ending']==='Eigener Feierabend','ending');
 check(count($e->view($s)['objects'])===0,'finished scene');
 $s = $e->dispatch($s,'reset');
-check($s['clues']===[] && $s['revision']===6,'reset');
+check($s['clues']===[] && $s['revision']===8,'reset');
 check($e->view($e->dispatch($s,'leave'))['ending']==='Unterbrechung','exit');
 foreach ($l['nodes'] as $id => $n) {
     if (isset($n['ending'])) continue;
