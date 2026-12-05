@@ -18,9 +18,10 @@ jobs:
         run: |
           php tests/smoke.php
           php tests/psychology.php
+          php tests/campaign.php
       - name: HTTP smoke tests
         run: |
-          php -S 127.0.0.1:8080 dev-router.php >/tmp/unentangled-server.log 2>&1 &
+          UNENTANGLED_SAVE_DIR=$(mktemp -d) php -S 127.0.0.1:8080 dev-router.php >/tmp/unentangled-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
@@ -31,7 +32,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Browser smoke tests
         run: |
-          php -S 127.0.0.1:8080 dev-router.php >/tmp/unentangled-browser-server.log 2>&1 &
+          UNENTANGLED_SAVE_DIR=$(mktemp -d) php -S 127.0.0.1:8080 dev-router.php >/tmp/unentangled-browser-server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done

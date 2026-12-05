@@ -2,19 +2,19 @@
 
 ## Datenvertrag 1
 
-Ein Level hat eine eindeutige id, title, subtitle, scene, start, exit, npc, objects, clues, puzzles, nodes. Object verweist auf clue und enthält Prozentkoordinaten x/y. Puzzle verweist auf requires (Hinweis-IDs) und reward. Jeder Dialogknoten enthält speaker, line und choices als ID-Map. Choice hat label, next, optionale requires und effects. Endknoten enthalten ending, line und feedback. Die Engine akzeptiert nur im aktuellen Zustand verfügbare Aktionen.
+Ein Level hat eine eindeutige id, title, subtitle, scene, start, exit, npcId, objects, clues, puzzles, nodes. ContentRepository ergänzt npc aus dem gemeinsamen Figurenregister. Object verweist auf clue und enthält Prozentkoordinaten x/y. Puzzle verweist auf requires (Hinweis-IDs) und reward. Jeder Dialogknoten enthält speaker, line und choices als ID-Map. Choice hat label, next, optionale requires und signal (psychologische Signale). Endknoten enthalten ending, line und feedback. Die Engine akzeptiert nur im aktuellen Zustand verfügbare Aktionen.
 
 ## Zustandsmodell
 
-Session enthält schemaVersion, level, revision, node, clues, solved, npc, events, notice. Der Browser erhält nur die sichtbare Projektion, keine vollständigen Graphen oder NPC-Werte. Jede erfolgreiche Aktion erhöht revision; veraltete Anfragen liefern HTTP 409. PHP-Sitzung sperrt parallele Schreibzugriffe (Standard-Dateihandler). Events sind auf 100 Einträge je Sitzung begrenzt.
+Ein Raumzustand enthält schemaVersion, level, revision, node, clues, solved, npc, events, notice. Der Browser erhält nur die sichtbare Projektion, keine vollständigen Graphen oder NPC-Werte. Jede erfolgreiche Aktion erhöht revision; veraltete Anfragen liefern HTTP 409. CampaignEngine verwendet eine eigene globale Revision. SaveRepository sperrt parallele Schreibzugriffe zusätzlich auf Dateiebene. Events sind auf 100 Einträge je Sitzung begrenzt.
 
 ## Neue Inhalte
 
 1. Leveldaten als JSON in einem PHP-Wrapper anlegen.
-2. Level in ContentRepository registrieren.
+2. Level und Freischaltabhängigkeiten in content/world.php registrieren.
 3. SVG mit passenden Prozent-Hotspots erstellen.
 4. Szenario auf erreichbare Endings und plausible Konsequenzen prüfen.
-5. Levelauswahl und Zustandswechsel ergänzen (aktuell ist office im API-Einstieg fest gewählt).
+5. Passendes Figurenprofil in content/characters.php referenzieren. Die Lobby wird aus dem Register generiert.
 
 ## Präsentationsvertrag 0.2
 
@@ -24,11 +24,15 @@ Optionale level.presentation: chapter, location, time, description, ambience, ac
 
 Siehe [psychology-engine.md](psychology-engine.md). Der Sitzungsvertrag verwendet schemaVersion 2; v1 wird mit erhaltener Raumposition, Hinweisen und groben NPC-Werten migriert. Der öffentliche View enthält nur aktuelle Dialogvariante, Körpersprache, Raumklima und nach Abschluss eine redaktionelle Einordnung. Rohwerte und interne Historie bleiben serverseitig.
 
+## Kampagne 0.4
+
+Siehe [game-world.md](game-world.md). Kampagnenzustand umschließt mehrere Raumzustände; Beziehungen werden bei der ersten Beendigung pro Raum in ein gemeinsames Ledger übertragen. Replays werden isoliert. Die API projiziert Lobby-Metadaten oder den aktuellen Raum; private Zustände verbleiben im SaveRepository.
+
 ## Roadmap
 
 A. Immersion (0.2): Sound, Figurenanimation, visuelle Hinweise, überarbeitete Raumoberfläche. Browser- und menschliches Playtesting ergänzen.
 B. Graph-Validator: vollständige Erreichbarkeit, Zyklen, optionale Hinweise, Inhaltsversionierung.
-C. Multiroom: Lobby, Kampagnenzustand, Rückkehr und wiederkehrende Figuren, persistente Spielstände.
+C. Multiroom (0.4): Lobby, Kampagnenzustand, Rückkehr, wiederkehrende Figuren und persistente Spielstände implementiert.
 D. Psychologische Engine: Motiv- und Schemaaktivierung, Beziehungsspeicher, kontextabhängige Utility-Bewertung; authored events bleiben dramaturgischer Rahmen. Reproduzierbare Seeds und Debug-Trace ergänzen.
 E. Level Studio: visuelle Graphen, Szenen-Editor, sichere Import-/Exportformate, Authentifizierung.
 F. Optional: Multiplayer über PHP-Polling, Forschungsmodus mit expliziter Einwilligung und separatem Datenspeicher.

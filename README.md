@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.3.0: Psychological Engine + erster spielbarer Raum „Freitag, 16:45 Uhr“.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.4.0: Game World — sechs Räume, drei wiederkehrende Figuren und eine zusammenhängende Kampagne.
 
 ## Start
 
@@ -10,7 +10,7 @@ PHP 8.1+ (empfohlen: eine aktuell unterstützte PHP-Version), Apache 2.4, modern
 
 Lokal: PHP-Entwicklungsserver mit Router starten: php -S 127.0.0.1:8080 dev-router.php. Nur lokal verwenden. Anschließend http://127.0.0.1:8080 öffnen.
 
-Tests: php tests/smoke.php. GitHub Actions führt zusätzlich HTTP- und Chromium-Browsertests aus (Playwright/Node nur in der Testumgebung, keine Produktionsabhängigkeit). PHP-Syntaxprüfung für alle PHP-Dateien mit php -l. Zusätzlich Browser- und HTTP-Tests vor öffentlichem Betrieb.
+Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php. GitHub Actions führt zusätzlich HTTP- und Chromium-Browsertests aus (Playwright/Node nur in der Testumgebung, keine Produktionsabhängigkeit). PHP-Syntaxprüfung für alle PHP-Dateien mit php -l. Zusätzlich Browser- und HTTP-Tests vor öffentlichem Betrieb.
 
 ## Architektur
 
@@ -18,18 +18,38 @@ Tests: php tests/smoke.php. GitHub Actions führt zusätzlich HTTP- und Chromium
 - assets/js/scene.js: datengetriebenes Rendering, Hotspots und Figurenposen.
 - assets/js/audio.js: optionaler prozeduraler Raumklang und Interaktionssound (Web Audio API).
 - assets/js/preferences.js: lokale Anzeige- und Soundeinstellungen.
-- api/game.php: versionierte, CSRF-geschützte Spielaktionen; PHP-Sitzung.
+- api/game.php: versionierte, CSRF-geschützte Spielaktionen; PHP-Sitzung und persistenter Spielstand.
+- app/CampaignEngine.php: Lobby, Raumzustände, Freischaltungen, Fortschritt, Beziehungen.
+- app/SaveRepository.php: atomare Speicherung mit Sperren und pseudonymem Cookie.
+- assets/js/world.js: Lobby und Kampagnenchronik.
 - app/GameEngine.php: Zustandsübergänge, Hinweise, Rätsel, sichtbare Projektion.
 - app/PsychologyEngine.php: koordiniert Motiv-, Schema-, Beziehungs- und Regulationsmodelle.
 - app/MotiveEngine.php, SchemaEngine.php, RelationshipEngine.php, RegulationEngine.php: getrennte, testbare Domänenmodule.
 - app/ContentRepository.php: Level-Registry und Referenzvalidierung.
-- content/office.php: JSON-Leveldaten im PHP-Wrapper (kein statischer JSON-Download).
+- content/world.php: Raumregister und Freischaltgraph; content/characters.php: gemeinsame Figurenprofile; sechs Leveldateien mit JSON-Daten in PHP-Wrappern.
 - docs/architecture.md: Datenvertrag und Roadmap.
 - tests/smoke.php: grundlegende Domänentests.
 
 ## Gameplay
 
-Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. Sechs Ausgänge einschließlich jederzeit möglichem Verlassen. Spielstand bleibt während der PHP-Sitzung erhalten. Kein richtig/falsch-Score.
+Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. 31 Ausgänge in sechs Räumen einschließlich jederzeit möglichem Verlassen. Raumstände und Kampagne werden serverseitig automatisch gespeichert. Kein richtig/falsch-Score.
+
+## Game World (0.4)
+
+| Raum | Thema | Figur |
+|---|---|---|
+| Büro | Aufgaben und Verantwortung | Alex |
+| Familienessen | Normen und Autonomie | Sam |
+| Café | Reziprozität und Solidarität | Noor |
+| Wohnung | Schemata und Grenzen | Sam |
+| Universität | Anerkennung und Verantwortung | Alex |
+| Party | Mehrdeutige Signale und Störgefühle | Noor |
+
+Die erste abgeschlossene Begegnung verändert die Beziehung der Figur und öffnet weitere Türen. Das gilt auch beim Verlassen. Die Lobby erlaubt das Unterbrechen/Fortsetzen und zeigt Entdeckungen, Ausgänge und eine Chronik. Alternative Durchläufe können neue Endings entdecken, ändern die erste Geschichte jedoch nicht. Kein moralischer Punktwert.
+
+### Speicherbetrieb
+
+Das PHP-Konto benötigt Schreibzugriff auf app/storage/ (Standard). Empfohlen: UNENTANGLED_SAVE_DIR auf ein beschreibbares Verzeichnis außerhalb des Webroots setzen. App-Verzeichnis inklusive Speicher sowie .git/.github auch im nginx-Proxy sperren. Keine gespeicherten Dateien deployen oder in Git aufnehmen. Save-Dateien werden mit einem 256-Bit-Zufallstoken im HttpOnly-Cookie referenziert; Dateiname ist dessen Hash. Lokale Einstellungen bleiben unabhängig. Spielstand verfällt 90 Tage nach der letzten erfolgreichen Änderung; das Cookie läuft 90 Tage nach dem letzten Abruf ab. Der CLI-Befehl php tests/purge-saves.php entfernt abgelaufene Dateien, idealerweise täglich per Plesk-Aufgabe. Die Kampagnenrücksetzung überschreibt den gesamten Spielstand mit einem leeren Zustand. Kein Konto, keine Synchronisierung zwischen Geräten.
 
 ## Immersion (0.2)
 
@@ -47,4 +67,4 @@ Originale fiktionale Szenen und Grafiken; kein Buchtext übernommen. Die Simulat
 
 ## Status und Ausblick
 
-Die Grundversion nutzt redaktionell definierte Dialoggraphen und datengetriebene Zustandsänderungen. Vollständige Utility AI (0.6), mehrere Räume, dauerhaftes Speichern, Level-Editor, Multiplayer und Forschungsmodus sind geplant, nicht implementiert. Die bestehende LICENSE bleibt unverändert. Betreiberbezogene Rechtsinformationen und Hosting-Sicherheitsprüfung vor Veröffentlichung ergänzen.
+Die Grundversion nutzt redaktionell definierte Dialoggraphen und datengetriebene Zustandsänderungen. Vollständige Utility AI (0.6), Level-Editor, Multiplayer und Forschungsmodus sind geplant, nicht implementiert. Die bestehende LICENSE bleibt unverändert. Betreiberbezogene Rechtsinformationen und Hosting-Sicherheitsprüfung vor Veröffentlichung ergänzen.

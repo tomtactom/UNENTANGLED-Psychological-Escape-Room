@@ -19,8 +19,8 @@ npc.motives, initialActivation, initialSatisfaction: exakt sechs keys (recogniti
 
 ## Persistenz / Privacy
 
-schemaVersion 2: NPC-Rohdaten bleiben in PHP-Sitzung, Historie höchstens 50 Einträge. Migration von v1 behält Dialogposition und Hinweise und erhöht die Revision; neue Motive/Schemata starten mit authored Werten, alte Rohwerte tension/trust/frustration bleiben soweit vorhanden. Keine Rückrechnung früherer psychologischer Ereignisse. Kein Forschungsdatensatz. Die öffentliche API liefert keine Rohwerte, Profile, Regeln oder zukünftigen Reaktionen. Der öffentlich zugängliche GitHub-Quellcode enthält naturgemäß die fiktiven Inhalte.
+schemaVersion 2: NPC-Rohdaten bleiben im serverseitigen Raumzustand, Historie höchstens 50 Einträge. Migration von v1 behält Dialogposition und Hinweise und erhöht die Revision; neue Motive/Schemata starten mit authored Werten, alte Rohwerte tension/trust/frustration bleiben soweit vorhanden. Keine Rückrechnung früherer psychologischer Ereignisse. Kein Forschungsdatensatz. Die öffentliche API liefert keine Rohwerte, Profile, Regeln oder zukünftigen Reaktionen. Der öffentlich zugängliche GitHub-Quellcode enthält naturgemäß die fiktiven Inhalte.
 
 ## Teststrategie
 
-Deterministische Tests für Aktivierung, Sättigung, Puffer, Norm-Regel-Zuordnung, Komplementarität, Beziehungskredit, Reziprozität, kontextabhängige Strategien, gleiche Knoten mit unterschiedlichen Reaktionen, Migration, Zustandserhalt, alle sechs Ausgänge und öffentliches DTO. Browser-Test für optionales Debriefing nach Abschluss. 0.4 erweitert die Welt und persistente Beziehungen; 0.6 erweitert die Strategieentscheidung durch Utility AI.
+Deterministische Tests für Aktivierung, Sättigung, Puffer, Norm-Regel-Zuordnung, Komplementarität, Beziehungskredit, Reziprozität, kontextabhängige Strategien, gleiche Knoten mit unterschiedlichen Reaktionen, Migration, Zustandserhalt, alle sechs Ausgänge und öffentliches DTO. Browser-Test für optionales Debriefing nach Abschluss. 0.4 erweitert die Welt und persistente Beziehungen (siehe game-world.md); 0.6 erweitert die Strategieentscheidung durch Utility AI.

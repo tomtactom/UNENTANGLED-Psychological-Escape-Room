@@ -2,11 +2,11 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $base = $argv[1] ?? 'http://127.0.0.1:8080';
-$cookie = '';
+$cookies = [];
 function req(string $path, ?array $body=null, string $csrf=''): array {
-    global $base, $cookie;
+    global $base, $cookies;
     $headers = ['Accept: application/json'];
-    if ($cookie !== '') $headers[] = 'Cookie: '.$cookie;
+    if ($cookies) $headers[] = 'Cookie: '.implode('; ',array_map(fn($k,$v)=>$k.'='.$v,array_keys($cookies),array_values($cookies)));
     $opts = ['method'=>$body===null?'GET':'POST','ignore_errors'=>true,'timeout'=>5];
     if ($body!==null) {
         $headers[]='Content-Type: application/json'; $headers[]='X-CSRF-Token: '.$csrf;
@@ -15,13 +15,18 @@ function req(string $path, ?array $body=null, string $csrf=''): array {
     $opts['header']=implode("\r\n",$headers);
     $response=file_get_contents($base.$path,false,stream_context_create(['http'=>$opts]));
     $status=(int)explode(' ',$http_response_header[0] ?? 'HTTP/1.1 0')[1];
-    foreach($http_response_header ?? [] as $h) if (stripos($h,'Set-Cookie: ')===0) $cookie=explode(';',substr($h,12))[0];
+    foreach($http_response_header ?? [] as $h) if (stripos($h,'Set-Cookie: ')===0) {[$k,$v]=explode('=',explode(';',substr($h,12))[0],2);$cookies[$k]=$v;}
     return [$status,$response];
 }
 function expect(bool $ok,string $label): void { if(!$ok)throw new RuntimeException($label); }
-[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.3 · PSYCHOLOGICAL ENGINE'),'index');
+[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.4 · GAME WORLD'),'index');
 [$code,$raw]=req('/api/game.php');expect($code===200,'GET');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];$csrf=$d['csrf'];
+expect($d['state']['mode']==='lobby'&&count($d['state']['campaign']['rooms'])===6,'lobby');
+expect(isset($cookies['UNENTANGLED_SAVE']),'persistent cookie');
+[$code]=req('/api/game.php',['type'=>'enter','id'=>'party','revision'=>$revision],$csrf);expect($code===422,'locked room');
+[$code,$raw]=req('/api/game.php',['type'=>'enter','id'=>'office','revision'=>$revision],$csrf);expect($code===200,'enter');
+$d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];
 expect(count($d['state']['objects'])===4,'objects');
 expect($d['state']['debrief']===null && !isset($d['state']['npc']) && !isset($d['state']['history']),'privacy before ending');
 [$code]=req('/api/game.php',['type'=>'inspect','id'=>'computer','revision'=>$revision]);expect($code===403,'CSRF');
@@ -30,6 +35,15 @@ $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);expect(count($d['state']['clue
 [$code]=req('/api/game.php',['type'=>'inspect','id'=>'folder','revision'=>$revision],$csrf);expect($code===409,'stale revision');
 [$code,$raw]=req('/api/game.php',['type'=>'leave','revision'=>$d['state']['revision']],$csrf);expect($code===200,'leave');
 $ended=json_decode($raw,true)['state'];expect($ended['ending']==='Unterbrechung','exit');expect(is_array($ended['debrief']) && !isset($ended['npc']),'debrief privacy');
-foreach(['/app/GameEngine.php','/content/office.php','/tests/smoke.php','/.git/config','/docs/architecture.md'] as $path){[$code]=req($path);expect($code===404||$code===403,'private path '.$path);}
-foreach(['/assets/js/game.js','/assets/js/scene.js','/assets/js/audio.js','/assets/js/preferences.js','/assets/svg/office.svg','/assets/svg/alex.svg','/assets/svg/alex-reflective.svg','/assets/svg/alex-tense.svg'] as $path){[$code]=req($path);expect($code===200,'asset '.$path);}
+$save=$cookies['UNENTANGLED_SAVE'];$cookies=['UNENTANGLED_SAVE'=>$save];
+[$code,$raw]=req('/api/game.php');expect($code===200,'new session with save');
+$d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
+expect($d['state']['ending']==='Unterbrechung'&&$d['state']['campaign']['completed']===1,'restored across sessions');
+$csrf=$d['csrf'];$revision=$d['state']['revision'];
+[$code,$raw]=req('/api/game.php',['type'=>'lobby','revision'=>$revision],$csrf);expect($code===200,'lobby return');
+$d=json_decode($raw,true);expect($d['state']['campaign']['rooms'][1]['status']==='available','unlocked');
+[$code,$raw]=req('/api/game.php',['type'=>'restart_campaign','revision'=>$d['state']['revision']],$csrf);expect($code===200,'campaign reset');
+expect(json_decode($raw,true)['state']['campaign']['completed']===0,'reset persisted');
+foreach(['/app/storage/save-'.hash('sha256',$save).'.php','/content/characters.php','/app/GameEngine.php','/content/office.php','/tests/smoke.php','/.git/config','/docs/architecture.md'] as $path){[$code]=req($path);expect($code===404||$code===403,'private path '.$path);}
+foreach(['/assets/js/world.js','/assets/svg/lobby.svg','/assets/svg/family.svg','/assets/svg/cafe.svg','/assets/svg/apartment.svg','/assets/svg/university.svg','/assets/svg/party.svg','/assets/js/game.js','/assets/js/scene.js','/assets/js/audio.js','/assets/js/preferences.js','/assets/svg/office.svg','/assets/svg/alex.svg','/assets/svg/alex-reflective.svg','/assets/svg/alex-tense.svg'] as $path){[$code]=req($path);expect($code===200,'asset '.$path);}
 echo "HTTP smoke tests passed\n";

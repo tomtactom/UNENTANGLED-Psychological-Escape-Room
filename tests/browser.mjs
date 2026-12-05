@@ -10,7 +10,10 @@ try {
   const page=await context.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-  await page.goto(base);await wait(page);
+  await page.goto(base);await page.locator('#lobby-view').waitFor({state:'visible'});
+  assert.equal(await page.locator('#world-rooms article').count(),6);
+  assert.equal(await page.locator('[data-room="party"]').isDisabled(),true);
+  await page.locator('[data-room="office"]').click();await wait(page);
   assert.equal(await page.locator('#hotspots .hotspot:not(.scene-control)').count(),4);
   assert.equal(await page.locator('#hotspots .scene-control').count(),2);
   assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
@@ -61,6 +64,26 @@ try {
   await page.locator('#leave').click();await page.locator('#confirm-action').click();
   await page.locator('#ending-overlay').waitFor({state:'visible'});
   assert.match(await page.locator('#ending-title').textContent(),/Unterbrechung/);
+  await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
+  assert.equal(await page.locator('#world-completed').textContent(),'1 / 6');
+  assert.equal(await page.locator('[data-room="family"]').isEnabled(),true);
+  await page.locator('[data-room="family"]').click();await wait(page);
+  assert.match(await page.locator('#title').textContent(),/Ein Platz am Tisch/);
+  assert.match(await page.locator('.actor-image').getAttribute('src'),/sam\.svg/);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  await page.locator('#choices button').first().click();await wait(page);
+  const line=await page.locator('#line').textContent();
+  await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
+  await page.locator('[data-room="family"]').click();await wait(page);
+  assert.equal(await page.locator('#line').textContent(),line);
+  // New PHP session, same opaque persistent save cookie.
+  const cookies=await context.cookies();await context.clearCookies();await context.addCookies(cookies.filter(c=>c.name==='UNENTANGLED_SAVE'));
+  await page.reload();await wait(page);
+  assert.equal(await page.locator('#line').textContent(),line);
+  await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
+  await page.locator('#campaign-reset').click();await page.locator('#confirm-action').click();
+  await page.waitForFunction(()=>document.querySelector('#world-completed').textContent==='0 / 6');
+  assert.equal(await page.locator('[data-room="family"]').isDisabled(),true);
   assert.deepEqual(errors,[]);
   console.log('Browser smoke passed at '+viewport.width+'px');
   await context.close();
