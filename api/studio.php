@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/app/bootstrap.php';
-use Unentangled\{StudioStore,StudioValidator,ContentRepository,CampaignEngine};
+use Unentangled\{StudioStore,StudioValidator,ContentRepository,CampaignEngine,MysteryEngine};
 securityHeaders();header('Content-Type: application/json; charset=utf-8');
 function answer(array $data,int $code=200): never {http_response_code($code);echo json_encode($data,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;}
 try{
@@ -52,6 +52,10 @@ try{
         $seed=$body['seed']??null;
         if($seed!==null&&(!is_string($seed)||strlen($seed)>128))answer(['error'=>'Ungültiger Vorschau-Seed.'],400);
         if($seed==='')$seed=null;
+        if(($body['mode']??'')==='mystery'){
+            $engine=new MysteryEngine((new ContentRepository($bundle))->mystery());$state=$engine->start(0,$seed);
+            $_SESSION['studioPreview']=['bundle'=>$bundle,'kind'=>'mystery','state'=>$state];answer(['preview'=>$engine->view($state)]);
+        }
         $engine=new CampaignEngine(new ContentRepository($bundle));$s=$engine->start(0,$seed);
         $id=$body['room']??'';
         // Preview is a sandbox: optional direct room entry, no real campaign progress.
@@ -68,10 +72,10 @@ try{
         if(!$p||!is_string($body['type']??null)||!is_string($body['id']??'')||!is_int($body['revision']??null))answer(['error'=>'Vorschau neu starten.'],400);
         if($p['state']['revision']!==$body['revision'])answer(['error'=>'Vorschau veraltet. Neu starten.'],409);
         $repo=new ContentRepository($p['bundle']);
-        $engine=$p['kind']==='room'?new Unentangled\GameEngine($repo->level($p['room'])):new CampaignEngine($repo);
+        $engine=match($p['kind']){'room'=>new Unentangled\GameEngine($repo->level($p['room'])),'mystery'=>new MysteryEngine($repo->mystery()),default=>new CampaignEngine($repo)};
         $p['state']=$engine->dispatch($p['state'],$body['type'],$body['id']??'');
         $_SESSION['studioPreview']=$p;
-        answer(['preview'=>$engine->view($p['state']),'debug'=>$p['kind']==='room'?$p['state']['npc']:($p['state']['rooms'][$p['state']['active']]['state']['npc']??null)]);
+        answer(['preview'=>$engine->view($p['state']),'debug'=>$p['kind']==='room'?$p['state']['npc']:($p['kind']==='mystery'?array_map(fn($a)=>$a['psych'],$p['state']['actors']):($p['state']['rooms'][$p['state']['active']]['state']['npc']??null))]);
     }
     answer(['error'=>'Unbekannte Studio-Aktion.'],400);
 }catch(DomainException $e){answer(['error'=>$e->getMessage()],422);}

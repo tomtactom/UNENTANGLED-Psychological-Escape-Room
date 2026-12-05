@@ -21,7 +21,7 @@ securityHeaders();
   <div class="top-actions"><span class="version">0.9 · THE SEVENTH WINDOW</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
 </header>
 <main id="game">
-<section class="panel" aria-label="Neuer Spielmodus"><p class="eyebrow">NEU · MYSTERY ADVENTURE 0.13</p><h2>Das siebte Fenster – Die Lichtprobe</h2><p>Erkunde das Haus frei, verwende Gegenstände, verfolge dein eigenes Projekt und entdecke die Geschichte des verschwundenen Rahmens. Die klassische Kampagne bleibt darunter verfügbar.</p><a class="primary" href="mystery.php">Neues Mystery-Abenteuer spielen</a></section>
+<section class="panel" aria-label="Neuer Spielmodus"><p class="eyebrow">NEU · MYSTERY ADVENTURE 0.13</p><h2>Das siebte Fenster – Die Lichtprobe</h2><p>Erkunde das Haus frei, verwende Gegenstände, verfolge dein eigenes Projekt und entdecke die Geschichte des verschwundenen Rahmens. Die klassische Kampagne bleibt darunter verfügbar.</p><a class="primary mystery-start" href="mystery.php">Neues Mystery-Abenteuer spielen</a></section>
 <section class="intro"><p class="eyebrow" id="chapter-label">DAS HAUS DER BEGEGNUNGEN</p><h1 id="title" tabindex="-1">Das Haus der Begegnungen</h1><p id="subtitle">Wähle eine Tür und entdecke deinen eigenen Weg.</p></section>
 <noscript><p>Für das interaktive Spiel ist JavaScript erforderlich.</p></noscript>
 <div class="world-status"><p id="status" role="status" aria-live="polite">Spiel wird geladen …</p><button id="retry" type="button" hidden>Erneut verbinden</button><span id="save-status" class="muted small"></span></div>

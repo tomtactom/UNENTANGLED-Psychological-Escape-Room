@@ -7,7 +7,7 @@ function details(title,...children){const d=el('details');d.append(el('summary',
 const names={drawing:'Deine Zeichnung ausstellen',mystery:'Den Transport rekonstruieren',frame:'Den siebten Rahmen einsetzen'};
 export function renderMystery(root,s,action,ui={selected:'',target:'',actor:'',tab:'inventory',markers:true,option:'',proof:[]},busy=false,refresh=()=>{}){
  if(!s)return;
- if(!s.inventory.some(i=>i.id===ui.selected))ui.selected='';
+ if(!s.inventory.some(i=>i.id===ui.selected))ui.selected='';ui.proof=ui.proof.filter(id=>s.evidence.some(e=>e.id===id));
  if(!s.objects.some(o=>o.id===ui.target))ui.target='';
  if(!s.actors.some(a=>a.id===ui.actor))ui.actor='';
  const active=document.activeElement,focusKey=active?.dataset?.focus;
@@ -16,7 +16,7 @@ export function renderMystery(root,s,action,ui={selected:'',target:'',actor:'',t
  const header=el('section','','m-header');const title=el('div');title.append(el('p','DAS SIEBTE FENSTER · ABSCHNITT '+s.tick,'eyebrow'),el('h1',s.room));header.append(title);
  header.append(btn(ui.markers?'Markierungen aus':'Markierungen an',()=>{ui.markers=!ui.markers;refresh();},'quiet',busy),btn('Moment warten',()=>doAction('wait'),'quiet',busy||!!s.ending));root.append(header);
  const goals=el('div','','m-goals');for(const [id,value] of Object.entries(s.goals)){const p=el('span',(value?'✓ ':'○ ')+names[id],value?'m-goal done':'m-goal');goals.append(p);}root.append(goals);
- if(s.tick===0)root.append(el('p',s.intro,'m-intro'));
+ if(s.tick===0&&s.roomId==='hall')root.append(el('p',s.intro,'m-intro'));
  const layout=el('div','','m-layout'),stage=el('section','','m-stage'),scene=el('div','','m-scene');
  scene.dataset.markers=ui.markers?'on':'off';scene.dataset.light=s.softLight?'soft':'normal';
  const back=img(s.scene,s.description);back.className='m-scene-image';scene.append(back);
@@ -47,11 +47,15 @@ export function renderMystery(root,s,action,ui={selected:'',target:'',actor:'',t
    if(s.evidence.length){const d=details('Fundstück zeigen');for(const e of s.evidence)d.append(btn(e.name,()=>doAction('present',a.id+':'+e.id),'quiet',busy));panel.append(d);}
    stage.append(panel);}
   if(s.optics&&!s.optics.solved){
-   const optics=el('section','','m-optics');optics.append(el('p','OPTISCHE WERKBANK','eyebrow'),el('h2','Drehbare Glasscheiben'),el('p','Drehe die drei Glaselemente. Prüfe anschließend die Projektion.'));
-   const glass=el('div','','m-glass');for(const [i,angle] of s.optics.angles.entries()){
+   const optics=el('section','','m-optics');optics.append(el('p','OPTISCHE WERKBANK','eyebrow'),el('h2','Drehbare Glasscheiben'),el('p','Verbinde den Licht-Eintritt links oben mit dem Austritt rechts unten über alle sechs Glaselemente. Klicke ein Feld, um es zu drehen.'));
+   const glass=el('div','','m-glass');glass.setAttribute('aria-label','Lichtweg mit sechs Glasfeldern');for(const [i,angle] of s.optics.angles.entries()){
     const b=btn('',()=>doAction('rotate',String(i)),'m-pane',busy);b.dataset.focus='rotate:'+i;b.dataset.rotate=String(i);
-    const arrow=el('span','↑','m-arrow');arrow.style.transform='rotate('+(angle*90)+'deg)';b.setAttribute('aria-label','Glas '+(i+1)+' drehen, aktuelle Richtung '+['oben','rechts','unten','links'][angle]);b.append(arrow,el('span','Glas '+(i+1),'small'));glass.append(b);
-   }optics.append(glass);
+    b.dataset.lit=String(s.optics.lit.includes(i));
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('aria-hidden','true');
+    const g=document.createElementNS(svg.namespaceURI,'g');g.setAttribute('transform','rotate('+(angle*90)+' 50 50)');
+    const line=document.createElementNS(svg.namespaceURI,'path');line.setAttribute('d','M50 0V50H100');line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','12');line.setAttribute('stroke-linejoin','round');g.append(line);svg.append(g);
+    b.setAttribute('aria-label','Glas '+(i+1)+' drehen; Verbindung '+['oben–rechts','rechts–unten','unten–links','links–oben'][angle]+(s.optics.lit.includes(i)?'; beleuchtet':''));b.append(svg);glass.append(b);
+   }optics.append(el('p','Eintritt ↘ oben links · Austritt ↗ unten rechts','small muted'),glass);
    if(s.optics.hint)optics.append(details('Lichtprobe ansehen',el('p',s.optics.hint)));else optics.append(el('p','Eine frühere Lichtprobe könnte Hinweise liefern.','muted small'));
    optics.append(btn('Projektion prüfen',()=>doAction('test_optics'),'primary',busy));stage.append(optics);
   }

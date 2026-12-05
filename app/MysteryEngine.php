@@ -58,6 +58,7 @@ final class MysteryEngine {
             self::need(is_string($o['room']??null)&&isset($rooms[$o['room']])&&self::txt($o['label']??null)&&self::txt($o['text']??null),'invalid object');
             foreach(['x','y'] as $k)self::need(is_int($o[$k]??null)&&$o[$k]>=5&&$o[$k]<=95,'object coordinate');
             if(isset($o['take']))self::need(is_string($o['take'])&&isset($items[$o['take']]),'unknown take item');
+            if(isset($o['visibleWhen']))self::need(self::validId($o['visibleWhen']),'invalid visibility flag');
             if(isset($o['toggle']))self::need(self::validId($o['toggle']),'invalid toggle');
             if(isset($o['after']))self::need(is_array($o['after'])&&self::validId($o['after']['flag']??null)&&self::txt($o['after']['text']??null),'invalid changed object');
             self::flags($o['requires']['flagsAbsent']??[]);$effects($o);
@@ -76,7 +77,8 @@ final class MysteryEngine {
                 if(isset($task['once']))self::need(self::validId($task['once']),'task flag');else $fallback=true;
                 $ids[$task['id']]=true;
             }self::need($fallback,'actor needs an ongoing activity');
-            foreach(self::map($a['topics']??null,2,16) as $topic){
+            $topics=self::map($a['topics']??null,2,16);self::need(isset($topics['memory']['evidence']),'memory topic required');
+            foreach($topics as $topic){
                 self::need(self::txt($topic['label']??null)&&is_array($topic['lines']??null)&&count($topic['lines'])===2&&self::txt($topic['lines'][0]??null)&&self::txt($topic['lines'][1]??null),'invalid topic');
                 if(isset($topic['requiresItem']))self::need(is_string($topic['requiresItem'])&&isset($items[$topic['requiresItem']]),'topic item');
                 $effects($topic);
@@ -86,8 +88,7 @@ final class MysteryEngine {
                 foreach($signal as $k=>$v)if(!in_array($k,['tags','motives'],true))self::need(in_array($k,['tension','trust','frustration','credit','exchange'],true)&&is_int($v)&&abs($v)<=30,'invalid signal');
             }
         }
-        $o=$d['optics']??[];self::need(is_array($o['target']??null)&&array_is_list($o['target'])&&count($o['target'])===3&&self::txt($o['hint']??null)&&self::txt($o['text']??null),'invalid optics');
-        foreach($o['target'] as $v)self::need(is_int($v)&&$v>=0&&$v<=3,'invalid optics angle');
+        $o=$d['optics']??[];self::need(self::txt($o['hint']??null)&&self::txt($o['text']??null),'invalid optics');
         $h=$d['hypothesis']??[];self::need(self::txt($h['prompt']??null)&&self::txt($h['feedback']??null)&&is_array($h['options']??null)&&count($h['options'])>=2&&count($h['options'])<=6,'invalid hypothesis');
         foreach($h['options'] as $id=>$v)self::need(self::validId($id)&&self::txt($v),'invalid hypothesis option');
         self::need(is_string($h['answer']??null)&&isset($h['options'][$h['answer']]),'invalid hypothesis answer');
@@ -119,17 +120,17 @@ final class MysteryEngine {
     }
     public function start(int $revision=0,?string $seed=null): array {
         $seed??=bin2hex(random_bytes(16));
-        $s=['version'=>1,'mode'=>'mystery','revision'=>$revision,'seed'=>$seed,'room'=>'hall','tick'=>0,'inventory'=>[],'evidence'=>[],'flags'=>[],'seen'=>[],'taken'=>[],'actors'=>[],'angles'=>[0,0,0],'ending'=>null,'notice'=>$this->data['intro'],'events'=>[],'talk'=>null,'attempts'=>['optics'=>0,'hypothesis'=>0]];
-        foreach($this->data['actors'] as $id=>$a)$s['actors'][$id]=['room'=>$a['home'],'task'=>null,'since'=>0,'psych'=>$this->psychology->initial($this->profiles[$id],$this->node('','Noch einen Moment.'),null,hash('sha256',$seed.$id))];
+        $s=['version'=>1,'mode'=>'mystery','revision'=>$revision,'seed'=>$seed,'room'=>'hall','tick'=>0,'inventory'=>[],'evidence'=>[],'flags'=>[],'seen'=>[],'taken'=>[],'actors'=>[],'angles'=>[0,0,0,0,0,0],'peers'=>[],'ending'=>null,'notice'=>$this->data['intro'],'events'=>[],'talk'=>null,'attempts'=>['optics'=>0,'hypothesis'=>0]];
+        foreach($this->data['actors'] as $id=>$a)$s['actors'][$id]=['room'=>$a['home'],'task'=>null,'since'=>0,'lastTasks'=>[],'psych'=>$this->psychology->initial($this->profiles[$id],$this->node('','Noch einen Moment.'),null,hash('sha256',$seed.$id))];
         $this->advance($s,null,false);
         return $s;
     }
     public function migrate(?array $unused=null): array {return $this->start();}
     /** Own goals compete via the existing fictional motive/affect features. One logical turn, no wall clock. */
-    private function advance(array &$s,?string $hold=null,bool $tick=true): void {
+    private function advance(array &$s,string|array|null $hold=null,bool $tick=true): void {
         if($tick)$s['tick']++;
         foreach($this->data['actors'] as $id=>$a){
-            if($id===$hold)continue;
+            if($id===$hold||(is_array($hold)&&in_array($id,$hold,true)))continue;
             $state=&$s['actors'][$id];
             $previous=$state['task'];
             // Complete a task after two logical steps; world state changes, rather than only dialogue.
@@ -140,21 +141,34 @@ final class MysteryEngine {
             foreach($a['tasks'] as $task){
                 if(isset($task['once'])&&$this->flag($s,$task['once']))continue;
                 $score=$task['base'];foreach($task['weights']??[] as $key=>$w)$score+=$w*$features[$key]/100;
-                if($task['id']===$previous&&$s['tick']-$state['since']<2)$score+=35;
+                if($task['id']===$previous&&$s['tick']-$state['since']<2)$score+=1000;
+                elseif($task['id']===$previous)$score-=min(60,12*($s['tick']-$state['since']));
+                $recent=$state['lastTasks']??[];if($task['id']!==$previous&&isset($recent[$task['id']]))$score-=max(0,20-5*($s['tick']-$recent[$task['id']]));
                 $rank[$task['id']]=$score;
             }
             uksort($rank,fn($x,$y)=>($rank[$y]<=>$rank[$x])?:strcmp($x,$y));
             $winner=array_key_first($rank);
             foreach($a['tasks'] as $task)if($task['id']===$winner){
-                if($previous!==$winner){$state['task']=$winner;$state['since']=$s['tick'];$state['room']=$task['room'];if($tick)$this->log($s,$a['name'].' '.$task['label'].' ('.$this->data['rooms'][$task['room']]['name'].').');}
+                if($previous!==$winner){if($previous!==null)$state['lastTasks'][$previous]=$s['tick'];$state['task']=$winner;$state['since']=$s['tick'];$state['room']=$task['room'];if($tick)$this->log($s,$a['name'].' '.$task['label'].' ('.$this->data['rooms'][$task['room']]['name'].').');}
                 break;
             }
             unset($state);
         }
+        if($tick)$this->peerEvents($s);
     }
+    private function peerEvents(array &$s): void {
+        $ids=array_keys($s['actors']);for($i=0;$i<count($ids);$i++)for($j=$i+1;$j<count($ids);$j++){
+            $a=$ids[$i];$b=$ids[$j];$room=$s['actors'][$a]['room'];if($room!==$s['actors'][$b]['room'])continue;
+            $key=$a.':'.$b;$last=$s['peers'][$key]??['last'=>-10,'count'=>0];if($s['tick']-$last['last']<4)continue;
+            $s['peers'][$key]=['last'=>$s['tick'],'count'=>$last['count']+1];
+            $this->log($s,$this->data['actors'][$a]['name'].' und '.$this->data['actors'][$b]['name'].' tauschen sich in '.$this->data['rooms'][$room]['name'].' über die Vorbereitungen aus.');
+            if($room==='cafe'&&in_array('sam',[$a,$b],true)&&in_array('noor',[$a,$b],true)&&!$this->flag($s,'shared_cafe')){$s['flags']['shared_cafe']=true;$this->log($s,'Sam und Noor stellen zwei Tassen an den ruhigen Fensterplatz.');}
+        }
+    }
+    private function visible(array $s,array $o): bool {return !isset($o['visibleWhen'])||$this->flag($s,$o['visibleWhen']);}
     private function object(array $s,string $id): array {
         $o=$this->data['objects'][$id]??null;
-        if(!$o||$o['room']!==$s['room'])throw new \DomainException('Dieser Gegenstand ist hier nicht erreichbar.');
+        if(!$o||$o['room']!==$s['room']||!$this->visible($s,$o))throw new \DomainException('Dieser Gegenstand ist hier nicht erreichbar.');
         return $o;
     }
     private function person(array $s,string $id): array {
@@ -181,7 +195,7 @@ final class MysteryEngine {
             case 'continue':if($s['ending']===null)throw new \DomainException('Das Spiel ist bereits offen.');$s['ending']=null;$s['notice']='Du bist wieder im Haus.';break;
             case 'move':
                 if(!in_array($id,$this->data['rooms'][$s['room']]['links'],true))throw new \DomainException('Dieser Weg ist hier nicht erreichbar.');
-                $s['room']=$id;$s['notice']=$this->data['rooms'][$id]['description'];$this->advance($s);break;
+                $s['room']=$id;$s['notice']=$this->data['rooms'][$id]['description'];$hold=array_keys(array_filter($s['actors'],fn($a)=>$a['room']===$id));$this->advance($s,$hold);break;
             case 'inspect':
                 $o=$this->object($s,$id);if(!in_array($id,$s['seen'],true))$s['seen'][]=$id;
                 if(isset($o['evidence']))$this->evidence($s,$o['evidence']);
@@ -225,12 +239,12 @@ final class MysteryEngine {
             case 'wait':
                 $this->advance($s);$s['notice']='Ein Moment vergeht. Die Figuren gehen ihren eigenen Vorbereitungen nach.';break;
             case 'rotate':
-                if($s['room']!=='workshop'||!$this->flag($s,'optics_ready')||$this->flag($s,'optics_solved')||!in_array($id,['0','1','2'],true))throw new \DomainException('Der Lichttisch ist noch nicht bereit.');
+                if($s['room']!=='workshop'||!$this->flag($s,'optics_ready')||$this->flag($s,'optics_solved')||!in_array($id,['0','1','2','3','4','5'],true))throw new \DomainException('Der Lichttisch ist noch nicht bereit.');
                 $i=(int)$id;$s['angles'][$i]=($s['angles'][$i]+1)%4;$s['notice']='Das Glas dreht sich um 90 Grad.';break;
             case 'test_optics':
                 if($s['room']!=='workshop'||!$this->flag($s,'optics_ready')||$this->flag($s,'optics_solved'))throw new \DomainException('Der Lichttisch ist nicht verfügbar.');
                 $s['attempts']['optics']++;
-                if($s['angles']!==$this->data['optics']['target']){$s['notice']='Die Lichtlinien treffen noch nicht aufeinander. Die Fotospur enthält die Ausrichtung; du kannst weiter probieren.';break;}
+                if(!$this->beam($s['angles'])['complete']){$s['notice']='Der Lichtweg erreicht den Ausgang noch nicht über alle sechs Elemente. Die bereits verbundenen Felder leuchten auf.';break;}
                 $s['flags']['optics_solved']=true;$this->add($s,'frame');$this->evidence($s,'projection');$s['notice']=$this->data['optics']['text'];$this->advance($s);break;
             case 'hypothesis':
                 if($this->flag($s,'hypothesis_solved'))throw new \DomainException('Diese Erklärung ist bereits belegt.');
@@ -250,6 +264,19 @@ final class MysteryEngine {
         }
         $s['revision']++;return $s;
     }
+    /** Trace a ray through six elbow elements (N/E/S/W = 0/1/2/3). No authored answer sequence. */
+    public function beam(array $angles): array {
+        $ports=static fn(int $a)=>[$a%4,($a+1)%4];$i=0;$incoming=3;$seen=[];
+        for($step=0;$step<6;$step++){
+            if(isset($seen[$i])||!isset($angles[$i]))break;
+            $p=$ports($angles[$i]);if(!in_array($incoming,$p,true))break;
+            $seen[$i]=true;$out=$p[0]===$incoming?$p[1]:$p[0];$x=$i%3;$y=intdiv($i,3);
+            if($out===1&&$x===2&&$y===1)return ['lit'=>array_keys($seen),'complete'=>count($seen)===6];
+            $nx=$x+[0,1,0,-1][$out];$ny=$y+[-1,0,1,0][$out];if($nx<0||$nx>2||$ny<0||$ny>1)break;
+            $i=$ny*3+$nx;$incoming=($out+2)%4;
+        }
+        return ['lit'=>array_keys($seen),'complete'=>false];
+    }
     private function canTake(array $s,string $id,array $o): bool {
         if(!isset($o['take'])||in_array($id,$s['taken'],true)||in_array($o['take'],$s['inventory'],true))return false;
         foreach($o['requires']['flagsAbsent']??[] as $flag)if($this->flag($s,$flag))return false;
@@ -260,7 +287,7 @@ final class MysteryEngine {
         $r=$this->data['rooms'][$s['room']];$actors=[];$locations=[];$objects=[];$inventory=[];$evidence=[];
         foreach($s['inventory'] as $id)$inventory[]=['id'=>$id]+$this->data['items'][$id];
         foreach($s['evidence'] as $id)$evidence[]=['id'=>$id]+$this->data['evidence'][$id];
-        foreach($this->data['objects'] as $id=>$o)if($o['room']===$s['room']){
+        foreach($this->data['objects'] as $id=>$o)if($o['room']===$s['room']&&$this->visible($s,$o)){
             $objects[]=['id'=>$id,'label'=>$o['label'],'x'=>$o['x'],'y'=>$o['y'],'seen'=>in_array($id,$s['seen'],true),'canTake'=>$this->canTake($s,$id,$o),'canToggle'=>isset($o['toggle']),
                 'changed'=>isset($o['after'])&&$this->flag($s,$o['after']['flag']),'text'=>in_array($id,$s['seen'],true)?$this->objectText($s,$o):null];
         }
@@ -275,7 +302,7 @@ final class MysteryEngine {
         }
         $map=[];foreach($this->data['rooms'] as $id=>$room)$map[]=['id'=>$id,'name'=>$room['name'],'current'=>$id===$s['room'],'reachable'=>in_array($id,$r['links'],true)];
         $goals=['drawing'=>$this->flag($s,'art_installed'),'mystery'=>$this->flag($s,'hypothesis_solved'),'frame'=>$this->flag($s,'frame_installed')];
-        $optics=$s['room']==='workshop'&&$this->flag($s,'optics_ready')?['angles'=>$s['angles'],'solved'=>$this->flag($s,'optics_solved'),'hint'=>in_array('photo',$s['evidence'],true)?$this->data['optics']['hint']:null]:null;
+        $optics=$s['room']==='workshop'&&$this->flag($s,'optics_ready')?['angles'=>$s['angles'],'lit'=>$this->beam($s['angles'])['lit'],'solved'=>$this->flag($s,'optics_solved'),'hint'=>in_array('photo',$s['evidence'],true)?$this->data['optics']['hint']:null]:null;
         $h=$this->data['hypothesis'];$hyp=['prompt'=>$h['prompt'],'options'=>$h['options'],'solved'=>$goals['mystery']];
         return ['mode'=>'mystery','revision'=>$s['revision'],'title'=>$this->data['title'],'intro'=>$this->data['intro'],'roomId'=>$s['room'],'room'=>$r['name'],'description'=>$r['description'],'scene'=>$r['scene'],'tick'=>$s['tick'],'objects'=>$objects,'actors'=>$actors,'locations'=>$locations,'map'=>$map,'inventory'=>$inventory,'evidence'=>$evidence,'goals'=>$goals,'optics'=>$optics,'hypothesis'=>$hyp,'notice'=>$s['notice'],'talk'=>$s['talk'],'events'=>array_reverse($s['events']),'softLight'=>$this->flag($s,'soft_light'),'ending'=>$s['ending']!==null?$this->data['endings'][$s['ending']]:null,
             'finish'=>array_values(array_filter(array_map(fn($id)=>['id'=>$id,'label'=>$this->data['endings'][$id]['label']],array_keys($this->data['endings'])),fn($e)=>$e['id']==='leave'||($s['room']==='gallery'&&($e['id']==='observe'||!in_array(false,$goals,true)))))];

@@ -74,7 +74,7 @@ return json_decode(<<<'DATA'
     },
     "filter": {
       "name": "Glasfilter",
-      "description": "Drei drehbare Glasscheiben aus dem Transportkasten.",
+      "description": "Sechs drehbare Glaselemente aus dem Transportkasten.",
       "icon": "◈"
     },
     "frame": {
@@ -91,7 +91,7 @@ return json_decode(<<<'DATA'
     },
     "photo": {
       "name": "Lichtprobe",
-      "text": "Auf der Aufnahme um 16:15 überstrahlt ein heller Reflex das siebte Feld. Die anderen Bilder bleiben sichtbar. Die drei Markierungen zeigen von links nach rechts nach rechts, links und unten.",
+      "text": "Die Lichtprobe von 16:15 zeigt einen hellen Reflex am siebten Feld. Auf der Rückseite ist ein Lichtweg skizziert: Eintritt links oben, Austritt rechts unten; sechs Glaselemente.",
       "source": "Fotostreifen im Café"
     },
     "receipt": {
@@ -118,6 +118,11 @@ return json_decode(<<<'DATA'
       "name": "Verdeckte Projektion",
       "text": "Bei korrekt gedrehten Glasscheiben erscheint ein Satz: „Das siebte Bild entsteht erst, wenn jemand davorsteht.“",
       "source": "Optikversuch"
+    },
+    "artist_note": {
+      "name": "Notiz hinter dem Spiegel",
+      "text": "„Der Spiegel gibt jeder Person einen Platz, ohne einen Namen vorzugeben.“",
+      "source": "Geöffnete Rückwand"
     }
   },
   "objects": {
@@ -216,7 +221,7 @@ return json_decode(<<<'DATA'
       "label": "Transportkasten",
       "x": 40,
       "y": 73,
-      "text": "Der Verschluss ist offen. Drei Glasscheiben und ein Rahmen liegen darin.",
+      "text": "Im Transportkasten liegen sechs Glaselemente und ein Rahmen mit einer verdeckten Rückwand.",
       "take": "filter",
       "after": {
         "flag": "optics_solved",
@@ -228,10 +233,10 @@ return json_decode(<<<'DATA'
       "label": "Lichttisch",
       "x": 52,
       "y": 48,
-      "text": "Drei drehbare Glasfelder warten auf die Scheiben. Auf einer alten Lichtprobe ist ihre Ausrichtung zu sehen.",
+      "text": "Sechs drehbare Glaselemente werden in den Lichttisch eingesetzt. Die alte Lichtprobe kann einen Hinweis geben.",
       "use": {
         "filter": {
-          "text": "Du setzt die Glasscheiben in den Lichttisch. Drei drehbare Felder erscheinen.",
+          "text": "Du setzt die sechs Glaselemente ein. Der Lichttisch lässt sich jetzt ausprobieren.",
           "flags": [
             "optics_ready"
           ],
@@ -325,6 +330,23 @@ return json_decode(<<<'DATA'
       "x": 65,
       "y": 48,
       "text": "Alle Räume sind offen. Die Menschen bewegen sich zwischen ihnen. Du kannst jederzeit zurückkehren."
+    },
+    "secret": {
+      "room": "workshop",
+      "label": "Geöffnete Rückwand",
+      "x": 41,
+      "y": 55,
+      "text": "Hinter der Rückwand steckt eine kleine Karte: „Ich wollte kein Bild über die anderen hängen. Der Spiegel gibt jeder Person einen Platz, ohne einen Namen vorzugeben.“",
+      "visibleWhen": "optics_solved",
+      "evidence": "artist_note"
+    },
+    "shared_cup": {
+      "room": "cafe",
+      "label": "Zwei Tassen",
+      "x": 46,
+      "y": 34,
+      "text": "Sam und Noor haben einen ruhigen Platz für die Gäste eingerichtet. Zwei Tassen stehen am Fenster.",
+      "visibleWhen": "shared_cafe"
     }
   },
   "actors": {
@@ -375,6 +397,15 @@ return json_decode(<<<'DATA'
           "base": 36,
           "weights": {
             "tension": 32
+          }
+        },
+        {
+          "id": "check",
+          "room": "gallery",
+          "label": "prüft die Bildabstände",
+          "base": 33,
+          "weights": {
+            "motive.recognition.need": 18
           }
         }
       ],
@@ -513,6 +544,15 @@ return json_decode(<<<'DATA'
             "tension": -10,
             "motive.recognition.need": 22
           }
+        },
+        {
+          "id": "rest",
+          "room": "cafe",
+          "label": "trinkt in Ruhe einen Kaffee",
+          "base": 35,
+          "weights": {
+            "tension": 25
+          }
         }
       ],
       "topics": {
@@ -621,6 +661,15 @@ return json_decode(<<<'DATA'
             "motive.solidarity.need": 22,
             "tension": -10
           }
+        },
+        {
+          "id": "listen",
+          "room": "cafe",
+          "label": "hört in ein Musikstück hinein",
+          "base": 36,
+          "weights": {
+            "motive.autonomy.need": 20
+          }
         }
       ],
       "topics": {
@@ -658,13 +707,8 @@ return json_decode(<<<'DATA'
     }
   },
   "optics": {
-    "target": [
-      1,
-      3,
-      2
-    ],
-    "hint": "Auf der Lichtprobe zeigen die drei Markierungen nacheinander nach rechts, nach links und nach unten. Drehe die drei Glaselemente entsprechend.",
-    "text": "Die Markierungen stimmen überein. Das Licht fällt durch die alte Beschriftung. Der Rahmen ist kein vergessenes Bild: Er zeigt die Person davor. Du kannst ihn jetzt mitnehmen."
+    "hint": "Die alte Lichtprobe zeigt den Eintritt des Lichtstrahls am linken oberen Rand und den Austritt rechts unten. Alle sechs Glasfelder gehörten zum Lichtweg.",
+    "text": "Der Lichtweg erreicht den Ausgang. Auf der Rückwand erscheint eine bisher verdeckte Beschriftung: „Das siebte Bild entsteht erst, wenn jemand davorsteht.“ Du kannst den Rahmen jetzt mitnehmen."
   },
   "hypothesis": {
     "prompt": "Welche Erklärung wird durch die Spuren gestützt? Verbinde drei unterschiedliche Belege.",
