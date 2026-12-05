@@ -17,8 +17,9 @@ final class ContentRepository {
         if($this->bundle!==null)return $this->bundle;
         $world=array_values($this->world());$levels=[];
         foreach($world as $room)$levels[$room['id']]=require __DIR__.'/../content/'.$room['id'].'.php';
-        return ['version'=>1,'world'=>$world,'characters'=>require __DIR__.'/../content/characters.php','levels'=>$levels,'living'=>$this->living()];
+        return ['version'=>1,'world'=>$world,'characters'=>require __DIR__.'/../content/characters.php','levels'=>$levels,'living'=>$this->living(),'narrative'=>$this->narrative()];
     }
+    public function narrative(): array {return $this->bundle!==null?($this->bundle['narrative']??[]):require __DIR__.'/../content/narrative.php';}
     public function living(): array {return $this->bundle!==null?($this->bundle['living']??[]):require __DIR__.'/../content/living.php';}
     public function world(): array {
         if($this->manifest!==null)return $this->manifest;

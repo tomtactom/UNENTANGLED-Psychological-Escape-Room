@@ -5,7 +5,8 @@ namespace Unentangled;
 /** Owns global revision, room snapshots and first-completion relationship ledger. */
 final class CampaignEngine {
     private LivingWorldEngine $living;
-    public function __construct(private ContentRepository $content=new ContentRepository()) {$this->living=new LivingWorldEngine($content->living());}
+    private NarrativeEngine $narrative;
+    public function __construct(private ContentRepository $content=new ContentRepository()) {$this->living=new LivingWorldEngine($content->living());$this->narrative=new NarrativeEngine($content->narrative());}
     public function start(int $revision=0,?string $seed=null): array {
         return ['version'=>1,'seed'=>$seed??bin2hex(random_bytes(16)),'revision'=>$revision,'active'=>null,'rooms'=>[],'completed'=>[],'relationships'=>[],'discoveries'=>[],'endings'=>[]];
     }
@@ -33,6 +34,10 @@ final class CampaignEngine {
         $s['living']=$this->living->synchronize($s);
         $advance=false;
         switch($type){
+            case 'solve_finale':
+            case 'choose_epilogue':
+                $s['narrative']=$this->narrative->action($s,$type,$id);
+                break;
             case 'advance_world':
             case 'read_world':
             case 'reply_world':
@@ -135,7 +140,7 @@ final class CampaignEngine {
         foreach($s['relationships'] as $actor=>$ledger){
             $relationships[]=['name'=>ucfirst($actor),'encounters'=>array_map(fn($id)=>['room'=>$world[$id]['room'],'ending'=>$s['completed'][$id]['label']],$ledger['rooms'])];
         }
-        $campaign=['living'=>$living,'archive'=>$archive,'rooms'=>$rooms,'completed'=>count($s['completed']),'total'=>count($world),'discoveries'=>array_sum(array_map('count',$s['discoveries'])),
+        $campaign=['narrative'=>$this->narrative->view($s,$world),'living'=>$living,'archive'=>$archive,'rooms'=>$rooms,'completed'=>count($s['completed']),'total'=>count($world),'discoveries'=>array_sum(array_map('count',$s['discoveries'])),
             'endings'=>array_sum(array_map('count',$s['endings'])),'relationships'=>$relationships,'finished'=>count($s['completed'])===count($world)];
         $active=$s['active'];
         if($active===null)return ['mode'=>'lobby','revision'=>$s['revision'],'title'=>'Das Haus der Begegnungen','subtitle'=>'Wähle eine Tür und entdecke deinen eigenen Weg.','campaign'=>$campaign,'clues'=>[],'notice'=>''];
