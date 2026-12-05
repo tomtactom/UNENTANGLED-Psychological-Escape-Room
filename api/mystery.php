@@ -26,8 +26,8 @@ try{
     $legacy=null;
     $csrf=$_SESSION['csrf'];
     $store=new SaveRepository();$engine=new MysteryEngine((new ContentRepository())->mystery());
-    [$code,$payload]=$store->transact($token,function(?array $saved)use($engine,$legacy,$body,$csrf){
-        $state=$saved ?? $engine->migrate($legacy);
+    [$code,$payload]=$store->transact(hash('sha256','mystery:'.$token),function(?array $saved)use($engine,$legacy,$body,$csrf){
+        $state=($saved!==null&&($saved['mode']??null)==='mystery')?$saved:$engine->migrate($legacy);
         if($body===null)return [$saved===null?$state:null,[200,['state'=>$engine->view($state),'csrf'=>$csrf]]];
         if($body['revision']!==$state['revision'])return [$saved===null?$state:null,[409,['error'=>'Spielstand aktualisiert.','state'=>$engine->view($state),'csrf'=>$csrf]]];
         $state=$engine->dispatch($state,$body['type'],$body['id'] ?? '');

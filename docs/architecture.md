@@ -60,3 +60,7 @@ LivingWorldEngine schedules authored events on the logical campaign clock, manag
 ## Narrative & Playtesting 0.9
 
 NarrativeEngine projects evidence-gated story fragments, biographies and finale state. The browser renders narrative.js and uses the existing investigation component. playtest.js is a separate opt-in browser-only aggregation module; it has no server endpoint. See [narrative.md](narrative.md) and [playtesting.md](playtesting.md).
+
+## Mystery Adventure 0.13
+
+MysteryEngine provides a separate persistent adventure mode with authoritative action processing, inventory, movement, authored object effects, dynamic utility-based NPC tasks, evidence and a physical ray-routing puzzle. The shared mystery-ui.js renderer serves the public adventure and authenticated Studio preview. Existing campaign APIs and save state stay unchanged. See [mystery-adventure.md](mystery-adventure.md).

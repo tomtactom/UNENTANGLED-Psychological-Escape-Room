@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 let state=null,csrf='',busy=false;
 const ui={selected:'',target:'',actor:'',tab:'inventory',markers:true,option:'',proof:[]};
 const audio=new Soundscape();
-const draw=()=>renderMystery($('m-root'),state,request,ui,busy,draw);
+const draw=()=>{$('m-root').setAttribute('aria-busy',String(busy));renderMystery($('m-root'),state,request,ui,busy,draw);};
 const log=setupPlaytest($('m-playtest'),()=>state,{storageKey:'unentangled-mystery-playtest-v1',gameVersion:'0.13.0'});
 async function request(type='',id=''){
  if(busy)return;busy=true;const previous=state;let ok=false;draw();$('m-retry').hidden=true;

@@ -36,6 +36,8 @@ $b['levels']['office']['objects']['computer']['x']=31;
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_start','bundle'=>$b],$csrf);expectStudio($code===200&&$d['preview']['mode']==='lobby','campaign preview');expectStudio($d['preview']['campaign']['narrative']['title']==='Das siebte Fenster','story preview');
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_action','type'=>'advance_world','revision'=>$d['preview']['revision']],$csrf);expectStudio($code===200&&$d['preview']['campaign']['living']['unread']===1,'living preview');
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_action','type'=>'enter','id'=>'office','revision'=>$d['preview']['revision']],$csrf);expectStudio($code===200&&$d['preview']['mode']==='room','preview entry');
+[$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_start','bundle'=>$b,'mode'=>'mystery','seed'=>'mystery-studio'],$csrf);expectStudio($code===200&&$d['preview']['mode']==='mystery','mystery preview');
+[$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_action','type'=>'move','id'=>'office','revision'=>$d['preview']['revision']],$csrf);expectStudio($code===200&&$d['preview']['roomId']==='office'&&isset($d['debug']['alex']),'mystery preview action');
 [$code]=requestStudio('/app/storage/studio/draft.php');expectStudio(in_array($code,[403,404],true),'draft protected');
 [$code]=requestStudio('/api/studio.php',['action'=>'logout'],$csrf);expectStudio($code===200,'logout');
 [$code]=requestStudio('/api/studio.php',['action'=>'release','bundle'=>$b],$csrf);expectStudio($code===401,'logged out');

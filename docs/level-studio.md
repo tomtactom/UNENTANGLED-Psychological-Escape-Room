@@ -47,3 +47,7 @@ Edit the event catalog in the campaign tab (structured JSON). Each aftermath req
 ## 0.9 narrative
 
 The campaign tab exposes optional narrative JSON with biographies, historical fragments, finale challenge and epilogue choices. Preview a campaign to test narrative progression. Existing bundles and drafts without narrative remain valid. See narrative.md.
+
+## Mystery Adventure
+
+The campaign tab now offers a structured Mystery JSON editor and an isolated mystery preview. Contents include room links, coordinates, object interactions, evidence, actor tasks and topic effects. The fixed optical path mechanic and quest contract are implemented in MysteryEngine. This is not a visual general-purpose adventure scripting editor.

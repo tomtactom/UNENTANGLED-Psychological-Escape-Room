@@ -25,13 +25,14 @@ export function renderMystery(root,s,action,ui={selected:'',target:'',actor:'',t
   if(s.goals.frame){const mirror=img('assets/svg/mystery-mirror.svg','Eingesetzter siebter Rahmen');mirror.className='m-installed m-mirror';scene.append(mirror);}
   if(s.goals.drawing){const art=img('assets/svg/mystery-art.svg','Deine ausgestellte Zeichnung');art.className='m-installed m-art';scene.append(art);}
  }
- for(const a of s.actors){const person=btn('',()=>{ui.actor=a.id;ui.target='';refresh();},'m-actor',busy||!!s.ending);
-  person.style.left=a.x+'%';person.style.top=a.y+'%';person.setAttribute('aria-label','Mit '+a.name+' sprechen');person.dataset.focus='actor:'+a.id;person.append(img(a.asset),el('span',a.name));scene.append(person);
+ for(const [ai,a] of s.actors.entries()){const person=btn('',()=>{ui.actor=a.id;ui.target='';refresh();},'m-actor',busy||!!s.ending);
+  const overlap=s.actors.slice(0,ai).some(p=>Math.abs(p.x-a.x)<14);person.style.left=Math.max(9,Math.min(91,a.x-(overlap?17:0)))+'%';person.style.top=a.y+'%';person.setAttribute('aria-label','Mit '+a.name+' sprechen');person.dataset.focus='actor:'+a.id;person.append(img(a.asset),el('span',a.name));scene.append(person);
  }
  for(const o of s.objects){const b=btn('',()=>{if(ui.selected){ui.target=o.id;ui.actor='';doAction('use',ui.selected+':'+o.id);}else{ui.target=o.id;ui.actor='';doAction('inspect',o.id);}},'m-hotspot'+(o.seen?' seen':'')+(o.changed?' changed':''),busy||!!s.ending);
   b.style.left=o.x+'%';b.style.top=o.y+'%';b.dataset.focus='obj:'+o.id;b.title=o.label;b.setAttribute('aria-label',o.label+(ui.selected?' verwenden':' untersuchen'));b.append(el('span',o.changed?'◇':o.seen?'·':'+','m-marker'),el('span',o.label,'m-label'));scene.append(b);
  }
  stage.append(scene,el('p',s.description,'m-room-caption'));
+ if(s.inventory.length&&!s.ending){const belt=el('div','','m-belt');belt.setAttribute('aria-label','Schnellinventar');belt.append(el('strong','Inventar'));for(const item of s.inventory){const b=btn(item.icon+' '+item.name,()=>{ui.selected=ui.selected===item.id?'':item.id;refresh();},'quiet',busy);b.dataset.belt=item.id;b.dataset.focus='belt:'+item.id;b.setAttribute('aria-pressed',String(ui.selected===item.id));belt.append(b);}stage.append(belt);}
  const navigation=el('nav','','m-navigation');navigation.setAttribute('aria-label','Wege durch das Haus');
  for(const r of s.map.filter(x=>x.reachable)){const b=btn('↗ '+r.name,()=>{ui.actor='';ui.target='';ui.selected='';doAction('move',r.id);},'quiet',busy||!!s.ending);b.dataset.focus='move:'+r.id;b.dataset.room=r.id;navigation.append(b);}stage.append(navigation);
  const feedback=el('section','','m-feedback');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');feedback.append(el('p',s.notice));stage.append(feedback);
@@ -83,7 +84,7 @@ export function renderMystery(root,s,action,ui={selected:'',target:'',actor:'',t
   map.append(el('h3','Wo sind die Figuren?'));for(const a of s.locations)map.append(el('p',a.name+' · '+a.room+' · '+a.task,'small'));side.append(map);
  }
  // Keyboard/touch equivalent of visual hotspots.
- const objects=details('Gegenstände im Raum');objects.className='m-object-list';
+ const objects=details('Gegenstände im Raum');objects.open=!ui.markers;objects.className='m-object-list';
  for(const o of s.objects){const b=btn(o.label,()=>{ui.target=o.id;ui.actor='';doAction(ui.selected?'use':'inspect',ui.selected?ui.selected+':'+o.id:o.id);},'quiet',busy||!!s.ending);b.dataset.object=o.id;objects.append(b);}side.append(objects);
  const people=details('Menschen im Raum');for(const a of s.actors)people.append(btn(a.name+' · '+a.task,()=>{ui.actor=a.id;ui.target='';refresh();},'quiet',busy||!!s.ending));side.append(people);
  const history=details('Was im Haus passiert ist');for(const e of s.events.slice(0,12))history.append(el('p',e.text,'small'));side.append(history);

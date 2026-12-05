@@ -25,6 +25,7 @@ jobs:
           php tests/gameplay.php
           php tests/living.php
           php tests/narrative.php
+          php tests/mystery.php
           node tests/playtest.mjs
       - name: HTTP smoke tests
         run: |
@@ -54,6 +55,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           node tests/browser.mjs
+          node tests/mystery-browser.mjs
       - name: Studio browser tests
         run: |
           export UNENTANGLED_STUDIO_PASSWORD_HASH="$(php -r 'echo password_hash("studio-ci-test", PASSWORD_DEFAULT);')"

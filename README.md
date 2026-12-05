@@ -1,3 +1,9 @@
+## Neues Mystery-Abenteuer – 0.13
+
+Der neue Spielmodus **Die Lichtprobe** ist über die Startseite oder `mystery.php` erreichbar. Er integriert die Gameplay-Neugestaltung (0.10), die soziale Simulation (0.11), die subjektiven Perspektiven und das neue Geheimnis (0.12) sowie die frei begehbare Spielwelt (0.13). Die klassische Kampagne 0.9 bleibt vollständig erhalten. Eigenes Inventar und separater persistenter Spielstand, fünf Orte, drei autonome Figuren, ein physischer Lichtweg, ein Belegnetz und mehrere Abschlüsse. Spielbar ohne externe Dienste.
+
+Die optionale lokale Spielevaluation ist bereits integriert; menschliche Playtests und die darauf aufbauende Balancephase 0.14 bleiben offen. [Entwicklungsdokumentation](docs/mystery-adventure.md) · [Playtest-Protokoll](docs/mystery-playtest.md)
+
 # UNENTANGLED — Psychological Escape Room
 
 Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.9.0: Narrative & Playtesting — Das siebte Fenster, ein zusammenhängendes Geheimnis und freiwillige lokale Spielauswertung.

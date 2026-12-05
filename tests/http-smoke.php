@@ -71,4 +71,17 @@ expect($d['state']['campaign']['narrative']['found']===1&&$d['state']['campaign'
 expect(json_decode($raw,true)['state']['campaign']['completed']===0,'reset persisted');
 foreach(['/app/storage/save-'.hash('sha256',$save).'.php','/content/characters.php','/app/GameEngine.php','/content/office.php','/tests/smoke.php','/.git/config','/docs/architecture.md'] as $path){[$code]=req($path);expect($code===404||$code===403,'private path '.$path);}
 foreach(['/assets/js/world.js','/assets/svg/lobby.svg','/assets/svg/family.svg','/assets/svg/cafe.svg','/assets/svg/apartment.svg','/assets/svg/university.svg','/assets/svg/party.svg','/assets/js/game.js','/assets/js/scene.js','/assets/js/audio.js','/assets/js/preferences.js','/assets/svg/office.svg','/assets/svg/alex.svg','/assets/svg/alex-reflective.svg','/assets/svg/alex-tense.svg'] as $path){[$code]=req($path);expect($code===200,'asset '.$path);}
+[$code,$html]=req('/mystery.php');expect($code===200&&str_contains($html,'DIE LICHTPROBE'),'mystery page');
+[$code,$raw]=req('/api/mystery.php');expect($code===200,'mystery load');$m=json_decode($raw,true);
+expect($m['state']['mode']==='mystery'&&$m['state']['roomId']==='hall'&&isset($cookies['UNENTANGLED_MYSTERY_SAVE'],$cookies['UNENTANGLED_MYSTERY_SESSION']),'separate mystery session');
+[$code]=req('/api/mystery.php',['type'=>'move','id'=>'office','revision'=>$m['state']['revision']],$csrf);expect($code===403,'separate csrf');
+$mc=$m['csrf'];
+[$code,$raw]=req('/api/mystery.php',['type'=>'move','id'=>'office','revision'=>$m['state']['revision']],$mc);expect($code===200,'mystery move');$m=json_decode($raw,true);
+[$code]=req('/api/mystery.php',['type'=>'take','id'=>'crate','revision'=>$m['state']['revision']],$mc);expect($code===422,'remote object forbidden');
+[$code]=req('/api/mystery.php',['type'=>'take','id'=>'hook','revision'=>$m['state']['revision']-1],$mc);expect($code===409,'mystery stale');
+[$code,$raw]=req('/api/mystery.php',['type'=>'take','id'=>'hook','revision'=>$m['state']['revision']],$mc);expect($code===200,'take key');$m=json_decode($raw,true);
+unset($cookies['UNENTANGLED_MYSTERY_SESSION']);
+[$code,$raw]=req('/api/mystery.php');expect($code===200&&json_decode($raw,true)['state']===$m['state'],'mystery persists');
+[$code,$raw]=req('/api/game.php');expect(json_decode($raw,true)['state']['campaign']['completed']===0,'classic save unaffected');
+[$code]=req('/content/mystery.php');expect(in_array($code,[403,404],true),'mystery private content');
 echo "HTTP smoke tests passed\n";
