@@ -16,11 +16,12 @@ final class LivingWorldEngine {
             self::need(in_array($s['kind']??null,['note','document','schedule','object'],true),'invalid scene kind');
             foreach(['x','y'] as $k)self::need(is_int($s[$k]??null)&&$s[$k]>=8&&$s[$k]<=92,'invalid scene coordinate');
         };
-        $variant=function($v,$cast)use($scene){
+        $validateDelta=function($delta,$cast){self::need(is_array($delta)&&(!$delta||count($cast)===2),'peer effects need two actors');foreach($delta as $k=>$n)self::need(in_array($k,['rapport','coordination'],true)&&is_int($n)&&$n>=-20&&$n<=20,'invalid peer effect');};
+        $variant=function($v,$cast)use($scene,$validateDelta){
             self::need(is_array($v)&&self::text($v['message']??null),'missing message');
             self::need(is_array($v['dialogue']??null)&&array_is_list($v['dialogue'])&&count($v['dialogue'])>=1&&count($v['dialogue'])<=8,'invalid dialogue');
             foreach($v['dialogue'] as $line)self::need(is_array($line)&&in_array($line['actor']??null,$cast,true)&&self::text($line['text']??null),'invalid dialogue line');
-            $scene($v['scene']??null);
+            $scene($v['scene']??null);$validateDelta($v['linkDelta']??[],$cast);
             $choices=$v['choices']??[];
             self::need(is_array($choices)&&count($choices)<=4,'invalid follow-up choices');
             foreach($choices as $key=>$c){self::need(self::id($key)&&is_array($c)&&self::text($c['label']??null)&&self::text($c['reply']??null),'invalid follow-up choice');if(isset($c['scene']))$scene($c['scene']);}
@@ -71,7 +72,7 @@ final class LivingWorldEngine {
             unset($w['pending'][$id]);
             if(count($cast)===2){
                 $link=$w['links'][$pair]??['rapport'=>50,'coordination'=>50,'encounters'=>0];
-                foreach($event['linkDelta']??[] as $k=>$n)$link[$k]=MotiveEngine::clamp($link[$k]+$n);
+                foreach($event['variants'][$key]['linkDelta']??$event['linkDelta']??[] as $k=>$n)$link[$k]=MotiveEngine::clamp($link[$k]+$n);
                 $link['encounters']++;$w['links'][$pair]=$link;
             }
         }
@@ -93,7 +94,7 @@ final class LivingWorldEngine {
         $record=$w['occurred'][$id];
         if($type==='reply_world'){
             $choices=$this->catalog[$id]['variants'][$record['variant']]['choices']??[];
-            if($record['reply']!==null||!isset($choices[$reply]))throw new \DomainException('Diese Antwort ist nicht verfügbar.');
+            if(!$record['read']||$record['reply']!==null||!isset($choices[$reply]))throw new \DomainException('Diese Antwort ist nicht verfügbar.');
             $w['occurred'][$id]['reply']=$reply;
         }elseif($type!=='read_world')throw new \DomainException('Unbekannte Welthandlung.');
         $w['occurred'][$id]['read']=true;
