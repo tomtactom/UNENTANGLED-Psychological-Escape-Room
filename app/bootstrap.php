@@ -8,6 +8,8 @@ namespace {
     require_once __DIR__ . '/RegulationEngine.php';
     require_once __DIR__ . '/PsychologyEngine.php';
     require_once __DIR__ . '/GameEngine.php';
+    require_once __DIR__ . '/CampaignEngine.php';
+    require_once __DIR__ . '/SaveRepository.php';
     function securityHeaders(): void {
         header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
         header('X-Content-Type-Options: nosniff');

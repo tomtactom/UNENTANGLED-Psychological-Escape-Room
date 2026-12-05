@@ -3,11 +3,11 @@ declare(strict_types=1);
 namespace Unentangled;
 final class GameEngine {
     public function __construct(private array $level, private PsychologyEngine $psychology = new PsychologyEngine()) {}
-    public function start(int $revision = 0): array {
+    public function start(int $revision = 0, ?array $relationship = null): array {
         return [
             'schemaVersion'=>2, 'level'=>$this->level['id'], 'revision'=>$revision,
             'node'=>$this->level['start'], 'clues'=>[], 'solved'=>[],
-            'npc'=>$this->psychology->initial($this->level['npc'],$this->level['nodes'][$this->level['start']]), 'events'=>[],
+            'npc'=>$this->psychology->initial($this->level['npc'],$this->level['nodes'][$this->level['start']],$relationship), 'events'=>[],
             'notice'=>''
         ];
     }

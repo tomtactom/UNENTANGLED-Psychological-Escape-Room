@@ -2,13 +2,31 @@
 declare(strict_types=1);
 namespace Unentangled;
 final class ContentRepository {
+    private array $cache=[];
+    private ?array $manifest=null;
+    public function world(): array {
+        if($this->manifest!==null)return $this->manifest;
+        $list=require __DIR__.'/../content/world.php';
+        $seen=[];
+        foreach($list as $room){
+            $id=$room['id'];
+            if(!preg_match('/^[a-z_]+$/D',$id)||isset($seen[$id]))throw new \LogicException('Invalid campaign room');
+            foreach($room['requires'] as $required)if(!isset($seen[$required]))throw new \LogicException('Invalid campaign dependency');
+            $seen[$id]=$room;
+        }
+        return $this->manifest=$seen;
+    }
     public function level(string $id): array {
-        // Explicit registry avoids arbitrary file reads via user-controlled IDs.
-        $registry = ['office' => __DIR__ . '/../content/office.php'];
-        if (!isset($registry[$id])) { throw new \InvalidArgumentException('Unbekannter Raum'); }
-        $level = require $registry[$id];
+        if(isset($this->cache[$id]))return $this->cache[$id];
+        $world=$this->world();
+        if(!isset($world[$id]))throw new \DomainException('Unbekannter Raum.');
+        $level=require __DIR__.'/../content/'.$id.'.php';
+        $characters=require __DIR__.'/../content/characters.php';
+        $actor=$level['npcId'];
+        if($level['id']!==$id||$world[$id]['actor']!==$actor||!isset($characters[$actor])||$level['presentation']['actor']['id']!==$actor)throw new \LogicException('Invalid shared character reference');
+        $level['npc']=$characters[$actor];
         $this->validate($level);
-        return $level;
+        return $this->cache[$id]=$level;
     }
     public function validate(array $level): void {
         $this->validatePsychology($level);

@@ -7,11 +7,12 @@ final class PsychologyEngine {
     public function __construct(private MotiveEngine $motives=new MotiveEngine(),
         private SchemaEngine $schemas=new SchemaEngine(),private RelationshipEngine $relationships=new RelationshipEngine(),
         private RegulationEngine $regulation=new RegulationEngine()) {}
-    public function initial(array $profile,array $node): array {
+    public function initial(array $profile,array $node,?array $relationship=null): array {
         $s=$profile['initialState']+['motives'=>$this->motives->initial($profile),
             'schemas'=>$this->schemas->initial($profile),'norms'=>[],'rules'=>[],
             'pressure'=>0,'relationship'=>$this->relationships->initial($profile),
             'strategy'=>'none','history'=>[],'lastSignal'=>[]];
+        if($relationship!==null){$s['relationship']=$relationship;$s['trust']=$relationship['trust'];}
         $s['strategy']=$this->regulation->choose($s,$profile,$node);
         $s['history'][]=['strategy'=>$s['strategy'],'tags'=>[],'activated'=>[]];
         return $s;
