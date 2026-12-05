@@ -136,7 +136,7 @@ async function request(type,id='',trigger=null) {
   }catch(e){status(e.message||'Verbindung fehlgeschlagen.');$('retry').hidden=false;}
   finally{busy=false;$('game').removeAttribute('aria-busy');render();}
   if(success&&type) {
-    if(['advance_world','read_world','reply_world'].includes(type)){audio.play('inspect');const key=id.split(':')[0];const card=[...document.querySelectorAll('[data-event]')].find(x=>x.dataset.event===key);if(card)card.scrollIntoView({block:'nearest'});return;}
+    if(['advance_world','read_world','reply_world'].includes(type)){audio.play('inspect');const key=id.split(':')[0];const card=[...document.querySelectorAll('[data-event]')].find(x=>x.dataset.event===key);if(card){card.scrollIntoView({block:'nearest'});const heading=card.querySelector('h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}return;}
     if(type==='reset'||type==='restart_campaign'){for(const k of drafts.keys())if(type==='restart_campaign'||k.startsWith(state.roomId+':'))drafts.delete(k);render();}
     if(['enter','lobby','restart_campaign'].includes(type)){$('title').focus({preventScroll:true});window.scrollTo(0,0);audio.play('choose');return;}
     const newly=state.clues.find(c=>!previous?.clues.some(old=>old.id===c.id));

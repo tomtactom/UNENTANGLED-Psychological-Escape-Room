@@ -27,3 +27,5 @@ The campaign tab exposes a structured JSON editor for the event catalog. The cam
 ## Verification
 
 php tests/living.php checks all 31 consequences, repeated/replayed room isolation, stable reads, correct reply permissions, scene changes, both peer branches, legacy saves and bundles, invalid configuration and persistent storage. HTTP and browser tests cover game and Studio preview. No clinical inference, real-time background activity, free-text generative NPCs, or human playtest is implied.
+
+The HTTP regression suite checks delayed messages, unread reply rejection, stale world revisions, physical trace updates, and rejection of duplicate replies.

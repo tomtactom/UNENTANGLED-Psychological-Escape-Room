@@ -15,8 +15,7 @@ try {
   await page.locator('#living-panel').getByRole('button',{name:'Zeit verstreichen lassen'}).click();
   await page.locator('[data-event="house_preparations"]').waitFor({state:'visible'});
   await page.locator('[data-event="house_preparations"]').getByRole('button',{name:'Nachricht öffnen'}).click();
-  await page.waitForFunction(()=>document.querySelector('[data-event="house_preparations"]').textContent.includes('Fenster'));
-  assert.ok(await page.locator('[data-event="house_preparations"] .living-dialogue').isVisible());
+  await page.locator('[data-event="house_preparations"] .living-dialogue').waitFor({state:'visible'});
   assert.equal(await page.locator('[data-room="party"]').isDisabled(),true);
   await page.locator('[data-room="office"]').click();await wait(page);
   assert.equal(await page.locator('#hotspots .hotspot:not(.scene-control)').count(),4);

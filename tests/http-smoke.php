@@ -56,6 +56,15 @@ expect($d['state']['ending']==='Unterbrechung'&&$d['state']['campaign']['complet
 $csrf=$d['csrf'];$revision=$d['state']['revision'];
 [$code,$raw]=req('/api/game.php',['type'=>'lobby','revision'=>$revision],$csrf);expect($code===200,'lobby return');
 $d=json_decode($raw,true);expect($d['state']['campaign']['rooms'][1]['status']==='available','unlocked');
+$rev=$d['state']['revision'];
+[$code]=req('/api/game.php',['type'=>'reply_world','id'=>'office_aftermath:note','revision'=>$rev],$csrf);expect($code===422,'future or unread world reply rejected');
+[$code,$raw]=req('/api/game.php',['type'=>'advance_world','revision'=>$rev],$csrf);expect($code===200,'advance living clock');$d=json_decode($raw,true);$rev=$d['state']['revision'];
+$events=array_column($d['state']['campaign']['living']['events'],null,'id');expect(isset($events['office_aftermath'])&&$events['office_aftermath']['message']===null,'unread consequence');
+[$code]=req('/api/game.php',['type'=>'read_world','id'=>'office_aftermath','revision'=>$rev-1],$csrf);expect($code===409,'world stale revision');
+[$code,$raw]=req('/api/game.php',['type'=>'read_world','id'=>'office_aftermath','revision'=>$rev],$csrf);expect($code===200,'read world message');$d=json_decode($raw,true);$rev=$d['state']['revision'];
+[$code,$raw]=req('/api/game.php',['type'=>'reply_world','id'=>'office_aftermath:note','revision'=>$rev],$csrf);expect($code===200,'world reply');$d=json_decode($raw,true);
+expect($d['state']['campaign']['living']['updates']['office'][0]['label']==='Ergänzte Notiz','scene consequence');
+[$code]=req('/api/game.php',['type'=>'reply_world','id'=>'office_aftermath:quiet','revision'=>$d['state']['revision']],$csrf);expect($code===422,'duplicate reply');
 [$code,$raw]=req('/api/game.php',['type'=>'restart_campaign','revision'=>$d['state']['revision']],$csrf);expect($code===200,'campaign reset');
 expect(json_decode($raw,true)['state']['campaign']['completed']===0,'reset persisted');
 foreach(['/app/storage/save-'.hash('sha256',$save).'.php','/content/characters.php','/app/GameEngine.php','/content/office.php','/tests/smoke.php','/.git/config','/docs/architecture.md'] as $path){[$code]=req($path);expect($code===404||$code===403,'private path '.$path);}
