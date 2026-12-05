@@ -36,7 +36,7 @@ Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Ent
 
 ## Level Studio (0.5)
 
-Öffnen: studio.php. Der Zugang ist standardmäßig deaktiviert. Konfiguriere einen mit PHP password_hash erzeugten Hash als Server-Umgebungsvariable UNENTANGLED_STUDIO_PASSWORD_HASH (kein Klartextpasswort). Anleitung: docs/level-studio.md. Kein vorgegebenes Passwort. HTTPS im produktiven Betrieb.
+Öffnen: studio.php. Der Zugang ist standardmäßig deaktiviert. Konfiguriere einen mit PHP password_hash erzeugten Hash als Server-Umgebungsvariable UNENTANGLED_STUDIO_PASSWORD_HASH (kein Klartextpasswort). Alternativ app/studio-config.example.php als app/studio-config.php kopieren und den Hash eintragen. Anleitung: docs/level-studio.md. Kein vorgegebenes Passwort. HTTPS im produktiven Betrieb.
 
 Szenenmarker ziehen, Dialoggraphen bearbeiten, Räume und Figuren duplizieren, Hinweise, Rätsel, Ereignissignale, psychologische Profile und Freischaltungen bearbeiten. Entwürfe werden privat gespeichert und vor Speicherung validiert. Der JSON-Export dient als übertragbares Release; die Aktivierung erfolgt explizit durch die betreibende Person. Vorschau verwendet die echte PHP-Engine isoliert vom Spielstand. Keine Server-Code- oder SVG-Uploads.
 

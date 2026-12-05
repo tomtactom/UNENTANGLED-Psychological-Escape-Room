@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
 const labels={available:'Verfügbar',locked:'Verschlossen',in_progress:'Begonnen',completed:'Abgeschlossen'};
 export function renderWorld(campaign,busy,onEnter){
+  $('world-hero-total').textContent=campaign.total+' BEGEGNUNGEN';
   $('world-completed').textContent=campaign.completed+' / '+campaign.total;
   $('world-discoveries').textContent=campaign.discoveries;
   $('world-endings').textContent=campaign.endings;
@@ -12,7 +13,7 @@ export function renderWorld(campaign,busy,onEnter){
   $('world-rooms').replaceChildren(...campaign.rooms.map(room=>{
     const article=document.createElement('article');article.className='world-room';article.dataset.status=room.status;
     const image=document.createElement('img');image.alt='';image.loading='lazy';
-    if(/^assets\/svg\/[a-zA-Z0-9_-]+\.svg$/.test(room.scene))image.src=room.scene+'?v=0.4.0';
+    if(/^assets\/svg\/[a-zA-Z0-9_-]+\.svg$/.test(room.scene))image.src=room.scene+'?v=0.5.0';
     const body=document.createElement('div');body.className='world-room-body';
     const meta=el('p','TÜR '+room.chapter+' · '+labels[room.status],'eyebrow');
     body.append(meta,el('h3',room.room),el('p',room.title,'room-title'),el('p',room.summary,'muted small'),el('p',room.theme+' · '+room.actor,'room-theme'));

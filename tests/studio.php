@@ -10,6 +10,7 @@ checkStudio($report['stats']['rooms']===6&&$report['stats']['endings']===31,'ori
 $bad=$b;$bad['levels']['office']['nodes'][$bad['levels']['office']['start']]['choices']['ask']['next']='missing';
 checkStudio(!$v->validate($bad)['valid'],'missing target');
 $bad=$b;$bad['levels']['office']['scene']='https://example.com/image.svg';checkStudio(!$v->validate($bad)['valid'],'remote asset');
+$bad=$b;$bad['levels']['office']['nodes']['constructor']=$bad['levels']['office']['nodes'][$bad['levels']['office']['exit']];checkStudio(!$v->validate($bad)['valid'],'reserved node id');
 $bad=$b;$bad['world'][0]['requires']=['party'];checkStudio(!$v->validate($bad)['valid'],'unlock cycle');
 $bad=$b;$l=&$bad['levels']['office'];$l['clues']['loopa']=['title'=>'A','text'=>'A'];$l['clues']['loopb']=['title'=>'B','text'=>'B'];$l['puzzles']['loopa']=['label'=>'A','requires'=>['loopb'],'reward'=>'loopa'];$l['puzzles']['loopb']=['label'=>'B','requires'=>['loopa'],'reward'=>'loopb'];unset($l);
 checkStudio(!$v->validate($bad)['valid'],'cyclic clue dependencies');

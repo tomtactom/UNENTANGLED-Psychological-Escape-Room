@@ -6,6 +6,10 @@ securityHeaders();header('Content-Type: application/json; charset=utf-8');
 function answer(array $data,int $code=200): never {http_response_code($code);echo json_encode($data,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);exit;}
 try{
     $hash=getenv('UNENTANGLED_STUDIO_PASSWORD_HASH') ?: '';
+    if($hash===''&&is_file(dirname(__DIR__).'/app/studio-config.php')){
+        $config=require dirname(__DIR__).'/app/studio-config.php';
+        $hash=is_array($config)&&is_string($config['password_hash']??null)?$config['password_hash']:'';
+    }
     if($hash===''||password_get_info($hash)['algo']===null)answer(['error'=>'Level Studio ist serverseitig noch nicht eingerichtet.'],503);
     gameSession('UNENTANGLED_STUDIO');$method=$_SERVER['REQUEST_METHOD']??'';
     $auth=isset($_SESSION['studioAuth'])&&$_SESSION['studioAuth']['until']>=time()&&hash_equals($_SESSION['studioAuth']['config'],hash('sha256',$hash));

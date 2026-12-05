@@ -11,7 +11,7 @@ final class StudioValidator {
     private function need(bool $ok,string $message): void {if(!$ok)throw new \DomainException($message);}
     private function map(mixed $v,string $p,int $max=160): array {
         $this->need(is_array($v)&&count($v)<=$max,$p.': ungültige Sammlung');
-        foreach($v as $id=>$item)$this->need(is_string($id)&&preg_match('/^[a-z][a-z0-9_]{0,39}$/D',$id)===1,$p.': ungültige ID');
+        foreach($v as $id=>$item)$this->need(is_string($id)&&preg_match('/^[a-z][a-z0-9_]{0,39}$/D',$id)===1&&!in_array($id,['constructor','prototype'],true),$p.': ungültige ID');
         return $v;
     }
     private function str(mixed $v,string $p): void {$this->need(is_string($v)&&strlen($v)<=16000&&trim($v)!=='',$p.': Text fehlt oder ist zu lang');}

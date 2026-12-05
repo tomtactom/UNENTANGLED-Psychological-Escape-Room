@@ -9,3 +9,5 @@
 
 /app/storage/*
 !/app/storage/.htaccess
+
+/app/studio-config.php

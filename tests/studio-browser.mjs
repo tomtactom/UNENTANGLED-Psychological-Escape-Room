@@ -11,6 +11,7 @@ try{
  await page.locator('#login-form button').click();
  await page.locator('#editor').waitFor({state:'visible'});
  assert.equal(await page.locator('#room-list button').count(),6);
+ await page.waitForFunction(()=>{const a=document.querySelector('.scene-actor');return a?.complete&&a.naturalWidth>0;});
  assert.equal(await page.locator('#character-list button').count(),3);
  await page.locator('[data-marker="computer"]').click();
  const x=page.getByLabel('X (%)',{exact:true});await x.fill('33');await x.press('Tab');

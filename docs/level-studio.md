@@ -2,13 +2,13 @@
 
 ## Setup on Plesk
 
-PHP 8.1+, HTTPS, Apache/nginx private paths as in README. The editor is disabled unless UNENTANGLED_STUDIO_PASSWORD_HASH is configured in the PHP process environment. Generate a hash locally without placing the password in shell history, e.g.:
+PHP 8.1+, HTTPS, Apache/nginx private paths as in README. The editor is disabled unless UNENTANGLED_STUDIO_PASSWORD_HASH is configured in the PHP process environment or a local private app/studio-config.php provides a password hash. Generate a hash locally without placing the password in shell history, e.g.:
 
     read -rs -p "Studio password: " PASS; echo
     printf '%s' "$PASS" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT), PHP_EOL;'
     unset PASS
 
-Configure the printed hash in the PHP-FPM pool/environment through the hosting provider (literal dollar signs, no shell expansion). If the provider does not expose process environment settings, request that configuration from the host. Open studio.php and log in. No default credential. Session lifetime: one hour of activity, separate studio session cookie; CSRF and a shared 15-attempt/10-minute limit. This shared limit intentionally protects a single-admin installation and can temporarily block legitimate login attempts. For internet-facing use, add hosting-level access controls, e.g. IP allowlist or VPN.
+Configure the printed hash in the PHP-FPM pool/environment through the hosting provider (literal dollar signs, no shell expansion). Alternatively copy app/studio-config.example.php to app/studio-config.php and enter the generated hash in password_hash. This local file is ignored by Git; keep app/ inaccessible through Apache and nginx. The environment value takes precedence. Open studio.php and log in. No default credential. Session lifetime: one hour of activity, separate studio session cookie; CSRF and a shared 15-attempt/10-minute limit. This shared limit intentionally protects a single-admin installation and can temporarily block legitimate login attempts. For internet-facing use, add hosting-level access controls, e.g. IP allowlist or VPN.
 
 UNENTANGLED_STUDIO_DIR optionally points to a private, writable directory outside the document root; default app/storage/studio. The default inherits Apache deny rules. Protect app/ and storage with nginx rules as well. A shared draft is saved atomically with a revision; conflicts return 409. Invalid drafts can be downloaded locally, but server saves and release exports require validation. JSON imports are data only and validated before replacing the local editor state. No PHP, JS or SVG upload functionality.
 
