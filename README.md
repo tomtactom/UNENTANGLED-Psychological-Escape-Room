@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.6.0: Dynamic Behaviour — kontextabhängige Utility AI und eigenständige Figurenreaktionen.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.7.0: Core Gameplay — sechs interaktive Untersuchungen, freie Vergleiche und ein gemeinsames Archiv.
 
 ## Start
 
@@ -33,6 +33,12 @@ Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php, ph
 ## Gameplay
 
 Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. 31 Ausgänge in sechs Räumen einschließlich jederzeit möglichem Verlassen. Raumstände und Kampagne werden serverseitig automatisch gespeichert. Kein richtig/falsch-Score.
+
+## Core Gameplay (0.7)
+
+Sechs unterschiedliche Untersuchungen: Belegpaar, Einordnung, Zeitlinie, Perspektivwechsel, Beitragszuordnung und Hypothesenprüfung. Entdecke vier Fundstücke pro Raum, vergleiche beliebige Paare und beantworte die jeweilige Aufgabe. Eine gelöste Untersuchung öffnet einen konkreten Gesprächsweg und legt eine Spur im Archiv ab. Alle 36 Paare der ursprünglichen Fundstücke besitzen eigene Vergleichstexte. Das Archiv verbindet die sechs Spuren zu einer abschließenden Aufgabe. Der Ausstieg bleibt jederzeit möglich; die Fundstücke können danach ohne Änderung der ursprünglichen Begegnung weiter erkundet werden.
+
+Die psychologische Engine bleibt im Hintergrund. Alle Lösungsschlüssel liegen serverseitig. Bestehende Spielstände und ältere benutzerdefinierte Bundles bleiben kompatibel. Siehe [docs/core-gameplay.md](docs/core-gameplay.md).
 
 ## Dynamic Behaviour (0.6)
 

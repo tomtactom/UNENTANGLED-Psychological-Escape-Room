@@ -48,3 +48,7 @@ Nur öffentliche Assets ausliefern; interne Verzeichnisse auf Apache und nginx s
 ## Dynamisches Figurenverhalten 0.6
 
 UtilityEngine bewertet zugelassene Handlungsalternativen, BehaviourMemory verarbeitet Erfahrungen und protokolliert Entscheidungen. PsychologyEngine integriert beides; GameEngine erlaubt begrenzte Pausenschritte und bedingte NPC-Angebote. Details und Inhaltsvertrag: [dynamic-behaviour.md](dynamic-behaviour.md).
+
+## Core Gameplay 0.7
+
+InvestigationEngine validates and evaluates data-only puzzle challenges; GameEngine preserves independent exploration and dialogue states. CampaignEngine projects a separate archive goal. The browser shares investigation.js between game and Studio. See [core-gameplay.md](core-gameplay.md).

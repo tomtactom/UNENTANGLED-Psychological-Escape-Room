@@ -35,3 +35,7 @@ Each release content hash namespaces the normal file save backend, preventing ol
 ## Scope
 
 Version 0.5 provides a functional authoring and playtest tool with a reusable v1 bundle contract. It is not a full visual scripting engine: schema/reaction definitions and detail/debrief data use JSON, asset creation remains external, authored event tags feed the 0.3 engine, and automatic live publishing is intentionally excluded. Since 0.6 the dialog editor also exposes utility alternatives, weights, constraints, effects and optional NPC offers. A preview seed reproduces the same run with the same authored content and action history. The inspector displays candidate scores and private decision components. See dynamic-behaviour.md. No empirical validation of numerical profiles or simulated outcomes.
+
+## 0.7 investigations
+
+The puzzles tab supports authored challenge JSON, free comparisons and archive metadata; variant choiceLabels can be edited in dialog variant JSON. Preview uses the same puzzle component as the public game. See core-gameplay.md for the content contract. Existing drafts are not overwritten.
