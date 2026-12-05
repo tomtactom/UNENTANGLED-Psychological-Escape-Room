@@ -3,3 +3,5 @@
 @media(max-width:850px){.studio-workspace{grid-template-columns:1fr}.studio-sidebar{position:static}.studio-sidebar #room-list,.studio-sidebar #character-list{display:flex;flex-wrap:wrap;gap:.35rem}.studio-sidebar #room-list button,.studio-sidebar #character-list button{width:auto}.scene-editor{grid-template-columns:1fr}}@media(max-width:480px){.studio-main{padding:.75rem}.form-grid{grid-template-columns:1fr}.studio-toolbar{align-items:stretch}.studio-toolbar button{flex:1 1 43%}.debug-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .scene-canvas>img.scene-actor{position:absolute;height:auto;transform:translate(-50%,-88%);object-fit:contain;pointer-events:none}.scene-marker{z-index:2}.studio-main pre{overflow:auto;max-height:420px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+
+.utility-table{width:100%;border-collapse:collapse;font-size:.82rem;overflow-wrap:anywhere}.utility-table td,.utility-table th{border-bottom:1px solid var(--line);padding:.5rem;text-align:left}.seed-label{max-width:180px}.seed-label input{min-width:0}

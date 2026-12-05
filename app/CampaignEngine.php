@@ -5,15 +5,15 @@ namespace Unentangled;
 /** Owns global revision, room snapshots and first-completion relationship ledger. */
 final class CampaignEngine {
     public function __construct(private ContentRepository $content=new ContentRepository()) {}
-    public function start(int $revision=0): array {
-        return ['version'=>1,'revision'=>$revision,'active'=>null,'rooms'=>[],'completed'=>[],'relationships'=>[],'discoveries'=>[],'endings'=>[]];
+    public function start(int $revision=0,?string $seed=null): array {
+        return ['version'=>1,'seed'=>$seed??bin2hex(random_bytes(16)),'revision'=>$revision,'active'=>null,'rooms'=>[],'completed'=>[],'relationships'=>[],'discoveries'=>[],'endings'=>[]];
     }
     public function migrate(?array $legacy): array {
         $s=$this->start(($legacy['revision'] ?? -1)+1);
         if($legacy===null||($legacy['level'] ?? '')!=='office')return $s;
         $l=$this->content->level('office');$e=new GameEngine($l);
         $room=$e->migrate($legacy);
-        $s['active']='office';$s['rooms']['office']=['state'=>$room,'baseline'=>(new RelationshipEngine())->initial($l['npc'])];
+        $s['active']='office';$s['rooms']['office']=['state'=>$room,'baseline'=>(new RelationshipEngine())->initial($l['npc']),'learningBaseline'=>[]];
         $this->record($s,'office');
         return $s;
     }
@@ -24,7 +24,9 @@ final class CampaignEngine {
     private function createRoom(array $s,string $id): array {
         $l=$this->content->level($id);
         $rel=$s['relationships'][$l['npcId']]['state'] ?? (new RelationshipEngine())->initial($l['npc']);
-        return ['state'=>(new GameEngine($l))->start(0,$rel),'baseline'=>$rel];
+        $learn=$s['relationships'][$l['npcId']]['learning']??[];
+        $seed=hash('sha256',($s['seed']??'legacy').'|'.$id);
+        return ['state'=>(new GameEngine($l))->start(0,$rel,$seed,$learn),'baseline'=>$rel,'learningBaseline'=>$learn];
     }
     public function dispatch(array $s,string $type,string $id=''): array {
         switch($type){
@@ -67,6 +69,15 @@ final class CampaignEngine {
             $ledger['state'][$key]=MotiveEngine::clamp($ledger['state'][$key]+$after[$key]-$before[$key],$key==='reciprocity'?-100:0,100);
         }
         $ledger['state']['encounters']+=max(0,$after['encounters']-$before['encounters']);
+        // Merge only the learning gained during this encounter. Replays are excluded above.
+        $ledger['learning']??=[];
+        foreach($state['npc']['learning']??[] as $strategy=>$observed){
+            $baseline=$entry['learningBaseline'][$strategy]??['value'=>0,'uses'=>0];
+            $added=max(0,$observed['uses']-$baseline['uses']);
+            if(!$added)continue;
+            $prior=$ledger['learning'][$strategy]??['value'=>0,'uses'=>0];
+            $ledger['learning'][$strategy]=['value'=>MotiveEngine::clamp($prior['value']+$observed['value']-$baseline['value'],-100,100),'uses'=>min(1000,$prior['uses']+$added)];
+        }
         $ledger['rooms'][]=$id;$s['relationships'][$actor]=$ledger;
     }
     public function view(array $s): array {

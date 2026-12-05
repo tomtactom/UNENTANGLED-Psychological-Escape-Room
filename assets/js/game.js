@@ -1,7 +1,7 @@
-import {renderWorld} from './world.js?v=0.4.0';
-import {Soundscape} from './audio.js?v=0.4.0';
-import {SceneRenderer} from './scene.js?v=0.4.0';
-import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.4.0';
+import {renderWorld} from './world.js?v=0.6.0';
+import {Soundscape} from './audio.js?v=0.6.0';
+import {SceneRenderer} from './scene.js?v=0.6.0';
+import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.6.0';
 
 const $=id=>document.getElementById(id);
 const audio=new Soundscape(), prefs=loadPreferences();
@@ -44,6 +44,7 @@ function askConfirm(type) {
   openDialog('confirm');
 }
 $('confirm-action').addEventListener('click',()=>{const type=confirmType;closeDialog('confirm');if(type)request(type);});
+$('pause-conversation').addEventListener('click',()=>request('pause'));
 $('leave').addEventListener('click',()=>askConfirm('leave'));
 $('reset').addEventListener('click',()=>askConfirm('reset'));
 $('campaign-reset').addEventListener('click',()=>askConfirm('restart_campaign'));
@@ -76,6 +77,7 @@ function render() {
   $('dialogue-tag').textContent=state.ending?'Abschluss':'Dialog';
   $('line').textContent=state.line;
   $('feedback').textContent=state.feedback||'';$('feedback').hidden=!state.feedback;
+  $('pause-conversation').hidden=!state.canPause;$('pause-conversation').disabled=busy;$('pause-caption').hidden=!state.canPause;
   $('leave').disabled=busy||!!state.ending;$('reset').disabled=busy;
   $('choices').replaceChildren(...state.choices.map(c=>button(c.label,()=>request('choose',c.id),'choice')));
   if(state.ending)$('choices').append(button('Zur Lobby',()=>request('lobby'),'primary'),button('Anderen Weg erkunden',()=>askConfirm('reset'),'quiet'));
@@ -120,7 +122,7 @@ async function request(type,id='',trigger=null) {
       const clue=newly||state.clues.find(c=>c.text===state.notice);
       const target=objectId?[...document.querySelectorAll('[data-object]')].find(b=>b.dataset.object===objectId&&b.classList.contains('object-button')===fromList):$('speaker');
       showInspection(clue,type==='combine'?'connection':inspectionKind,target||$('speaker'));
-    }else if(type==='choose'||type==='reset') {
+    }else if(type==='choose'||type==='pause'||type==='reset') {
       $('dialogue').classList.remove('arrive');void $('dialogue').offsetWidth;$('dialogue').classList.add('arrive');
       $('speaker').focus({preventScroll:true});
     }

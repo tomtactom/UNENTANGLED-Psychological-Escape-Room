@@ -7,13 +7,14 @@ final class PsychologyEngine {
     public function __construct(private MotiveEngine $motives=new MotiveEngine(),
         private SchemaEngine $schemas=new SchemaEngine(),private RelationshipEngine $relationships=new RelationshipEngine(),
         private RegulationEngine $regulation=new RegulationEngine(),private BehaviourMemory $memory=new BehaviourMemory()) {}
-    public function initial(array $profile,array $node,?array $relationship=null,?string $seed=null): array {
+    public function initial(array $profile,array $node,?array $relationship=null,?string $seed=null,array $learning=[]): array {
         $s=$profile['initialState']+['motives'=>$this->motives->initial($profile),
             'schemas'=>$this->schemas->initial($profile),'norms'=>[],'rules'=>[],
             'pressure'=>0,'relationship'=>$this->relationships->initial($profile),
             'strategy'=>'none','history'=>[],'lastSignal'=>[]];
         if($relationship!==null){$s['relationship']=$relationship;$s['trust']=$relationship['trust'];}
         $s=$this->memory->initialize($s,$seed??bin2hex(random_bytes(16)));
+        $s['learning']=array_intersect_key($learning,$profile['strategies']);
         $s=$this->select($s,$profile,$node);
         $s['history'][]=['strategy'=>$s['strategy'],'tags'=>[],'activated'=>[]];
         return $s;

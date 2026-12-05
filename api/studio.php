@@ -49,13 +49,16 @@ try{
             answer(['revision'=>$draft['revision'],'validation'=>$validation]);
         }
         if($action==='release')answer(['bundle'=>$bundle,'validation'=>$validation]);
-        $engine=new CampaignEngine(new ContentRepository($bundle));$s=$engine->start();
+        $seed=$body['seed']??null;
+        if($seed!==null&&(!is_string($seed)||strlen($seed)>128))answer(['error'=>'Ungültiger Vorschau-Seed.'],400);
+        if($seed==='')$seed=null;
+        $engine=new CampaignEngine(new ContentRepository($bundle));$s=$engine->start(0,$seed);
         $id=$body['room']??'';
         // Preview is a sandbox: optional direct room entry, no real campaign progress.
         if(is_string($id)&&$id!==''){
             $repo=new ContentRepository($bundle);$level=$repo->level($id);
             $roomEngine=new Unentangled\GameEngine($level);
-            $_SESSION['studioPreview']=['bundle'=>$bundle,'kind'=>'room','room'=>$id,'state'=>$roomEngine->start()];
+            $_SESSION['studioPreview']=['bundle'=>$bundle,'kind'=>'room','room'=>$id,'state'=>$roomEngine->start(0,null,$seed)];
             answer(['preview'=>$roomEngine->view($_SESSION['studioPreview']['state']),'debug'=>$_SESSION['studioPreview']['state']['npc']]);
         }
         $_SESSION['studioPreview']=['bundle'=>$bundle,'kind'=>'campaign','state'=>$s];answer(['preview'=>$engine->view($s)]);
@@ -68,7 +71,7 @@ try{
         $engine=$p['kind']==='room'?new Unentangled\GameEngine($repo->level($p['room'])):new CampaignEngine($repo);
         $p['state']=$engine->dispatch($p['state'],$body['type'],$body['id']??'');
         $_SESSION['studioPreview']=$p;
-        answer(['preview'=>$engine->view($p['state']),'debug'=>$p['kind']==='room'?$p['state']['npc']:null]);
+        answer(['preview'=>$engine->view($p['state']),'debug'=>$p['kind']==='room'?$p['state']['npc']:($p['state']['rooms'][$p['state']['active']]['state']['npc']??null)]);
     }
     answer(['error'=>'Unbekannte Studio-Aktion.'],400);
 }catch(DomainException $e){answer(['error'=>$e->getMessage()],422);}
