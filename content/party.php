@@ -275,10 +275,10 @@ return json_decode(<<<'DATA'
       "speaker": "Noor",
       "line": "Ich hatte gehofft, dass du länger bei mir bleibst. Ich fühle mich gerade etwas allein.",
       "presentation": {
-        "pose": "tense",
-        "description": "Noor spricht nach einer kurzen Pause."
+        "pose": "reflective",
+        "description": "Noor spricht leise und schaut in Richtung der anderen Gäste."
       },
-      "defaultStrategy": "indirect_appeal",
+      "defaultStrategy": "direct_request",
       "choices": {
         "boundary": {
           "label": "Ich gehe jetzt in den Ruhebereich.",
@@ -356,9 +356,27 @@ return json_decode(<<<'DATA'
             "pose": "reflective",
             "description": "Noor atmet aus und wendet sich dir zu."
           }
+        },
+        "indirect_appeal": {
+          "line": "Wenn du jetzt gehst, fühlt es sich für mich an, als wäre ich dir nicht wichtig. Ich hätte wirklich gerne, dass du bleibst.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Noor spricht leiser und hält kurz inne."
+          }
         }
       },
       "reactions": [
+        {
+          "when": {
+            "tension": {
+              "min": 78
+            },
+            "schemaPeak": {
+              "min": 55
+            }
+          },
+          "strategy": "indirect_appeal"
+        },
         {
           "when": {
             "credit": {
@@ -520,7 +538,7 @@ return json_decode(<<<'DATA'
     "schemas": "Die Erwartung, übersehen zu werden, kann die Interpretation beeinflussen. Irritation ist kein Beweis für Manipulation.",
     "relationship": "Beziehungskredit bildet frühere Beziehungserfahrungen ab. Er erzeugt keinen Anspruch auf Hilfe.",
     "strategies": {
-      "direct_request": "Ein Anliegen wurde ausgesprochen.",
+      "direct_request": "Noor äußerte einen Wunsch oder beschrieb Einsamkeit. Das kann eine authentische Bitte sein; ein Störgefühl allein beweist keine verdeckte Absicht.",
       "clarify": "Eine Interpretation wurde genauer besprochen.",
       "negotiate": "Eine gemeinsame Aushandlung wurde angeboten.",
       "indirect_appeal": "Die Figur versuchte, über eine indirekte Erwartung Einfluss zu nehmen.",

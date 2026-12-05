@@ -22,4 +22,4 @@ Save data expires 90 days after the last successful change. The cleanup command 
 
 ## Verification
 
-Run php tests/campaign.php for campaign graph, all endings, recurring relationships, replay isolation, migration, persistence and expiry. HTTP tests cover locked entry, CSRF, global revision conflict, cookie restoration in a fresh session and private paths. Chromium tests cover lobby, room transition, mobile view, suspension/resume, persistent cookie and campaign reset. Human playtesting and Plesk configuration verification remain separate.
+Run php tests/campaign.php for campaign graph, all endings, recurring relationships, replay isolation, migration, persistence and expiry. HTTP tests cover locked entry, CSRF, global revision conflict, cookie restoration in a fresh session and private paths. Chromium tests cover lobby, all six rooms, their new clue combinations, mobile view, suspension/resume, persistent cookie, campaign completion and reset. The party explicitly distinguishes a direct expression of loneliness from an indirect appeal; feelings alone do not identify intent. Human playtesting and Plesk configuration verification remain separate.

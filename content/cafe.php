@@ -186,7 +186,7 @@ return json_decode(<<<'DATA'
       },
       "variants": {
         "negotiate": {
-          "line": "Schön, dich zu sehen. Ich würde dich gerne etwas fragen und dir die Entscheidung offenlassen.",
+          "line": "Schön, dich zu sehen. Für den Aufbau am Samstag suche ich Unterstützung. Ich würde dich gerne fragen und dir die Entscheidung offenlassen.",
           "presentation": {
             "pose": "reflective",
             "description": "Noor atmet aus und wendet sich dir zu."

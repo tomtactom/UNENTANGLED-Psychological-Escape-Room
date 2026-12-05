@@ -24,8 +24,8 @@ final class SaveRepository {
         }finally{flock($lock,LOCK_UN);fclose($lock);}
     }
     private function read(string $path): ?array {
-        if(!is_file($path))return null;
         clearstatcache(true,$path);
+        if(!is_file($path))return null;
         if(filemtime($path)<time()-self::TTL){if(!unlink($path))throw new \RuntimeException('Expired save cleanup failed');return null;}
         $raw=file_get_contents($path);
         if(!is_string($raw)||!str_starts_with($raw,self::PREFIX))throw new \RuntimeException('Save format invalid');
@@ -37,8 +37,10 @@ final class SaveRepository {
         $tmp=$this->directory.'/tmp-'.bin2hex(random_bytes(16)).'.php';
         $bytes=self::PREFIX.json_encode($state,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
         try{
-            if(file_put_contents($tmp,$bytes,LOCK_EX)!==strlen($bytes))throw new \RuntimeException('Save write failed');
-            @chmod($tmp,0600);
+            $previousMask=umask(0077);
+            try{
+                if(file_put_contents($tmp,$bytes,LOCK_EX)!==strlen($bytes))throw new \RuntimeException('Save write failed');
+            }finally{umask($previousMask);}
             if(!rename($tmp,$path))throw new \RuntimeException('Save replace failed');
         }finally{if(is_file($tmp))@unlink($tmp);}
     }

@@ -80,7 +80,30 @@ try {
   const cookies=await context.cookies();await context.clearCookies();await context.addCookies(cookies.filter(c=>c.name==='UNENTANGLED_SAVE'));
   await page.reload();await wait(page);
   assert.equal(await page.locator('#line').textContent(),line);
+  // Complete the suspended room, then traverse every remaining room with the
+  // alternative object list enabled. Each room has actual playable clues and assets.
+  await page.locator('#choices button').first().click();await page.locator('#ending-overlay').waitFor({state:'visible'});
   await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
+  for(const [id,actor] of [['cafe','noor'],['apartment','sam'],['university','alex'],['party','noor']]){
+    await page.locator('[data-room="'+id+'"]').click();await wait(page);
+    await page.waitForFunction(()=>{const e=document.querySelector('#scene-image');return e?.complete&&e.naturalWidth>0;});
+    assert.match(await page.locator('#scene-image').getAttribute('src'),new RegExp('/'+id+'\\.svg'));
+    assert.match(await page.locator('.actor-image').getAttribute('src'),new RegExp('/'+actor+'(?:-reflective|-tense)?\\.svg'));
+    assert.equal(await page.locator('#object-list button').count(),4);
+    for(const object of ['item0','item1']){
+      await page.locator('#object-list [data-object="'+object+'"]').click();await page.locator('#inspection').waitFor({state:'visible'});
+      await page.keyboard.press('Escape');await page.locator('#inspection').waitFor({state:'hidden'});
+    }
+    await page.locator('#puzzles button').click();await page.locator('#inspection').waitFor({state:'visible'});
+    await page.keyboard.press('Escape');await page.locator('#inspection').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#choices button').count(),4);
+    await page.locator('#leave').click();await page.locator('#confirm-action').click();
+    await page.locator('#ending-overlay').waitFor({state:'visible'});
+    await page.locator('#lobby-back').click();await page.locator('#lobby-view').waitFor({state:'visible'});
+  }
+  assert.equal(await page.locator('#world-completed').textContent(),'6 / 6');
+  assert.equal(await page.locator('#world-finished').isVisible(),true);
+  assert.equal(await page.locator('.chronicle-person').count(),3);
   await page.locator('#campaign-reset').click();await page.locator('#confirm-action').click();
   await page.waitForFunction(()=>document.querySelector('#world-completed').textContent==='0 / 6');
   assert.equal(await page.locator('[data-room="family"]').isDisabled(),true);

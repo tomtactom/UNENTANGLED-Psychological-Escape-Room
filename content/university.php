@@ -186,7 +186,7 @@ return json_decode(<<<'DATA'
       },
       "variants": {
         "negotiate": {
-          "line": "Wir haben schon zusammen gearbeitet. Ich möchte diesmal kurz abgleichen, wie wir unsere Beiträge vorstellen.",
+          "line": "Wir haben schon zusammen gearbeitet. Ich habe unsere Präsentation vorhin vorgestellt und möchte mit dir abgleichen, wie unsere Beiträge dabei sichtbar geworden sind.",
           "presentation": {
             "pose": "reflective",
             "description": "Alex atmet aus und wendet sich dir zu."
