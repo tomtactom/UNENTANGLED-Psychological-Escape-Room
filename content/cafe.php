@@ -430,6 +430,27 @@ return json_decode(<<<'DATA'
             "exchange": 10,
             "tension": -7
           }
+        },
+        "evidence": {
+          "label": "Ich erinnere mich an deine freiwillige Hilfe. Welche Unterstützung wünschst du dir jetzt?",
+          "next": "evidence_review",
+          "signal": {
+            "tags": [
+              "clear_information",
+              "acknowledgment",
+              "competence_exposed"
+            ],
+            "motives": {
+              "recognition": 4,
+              "reliability": 15,
+              "importance": 6
+            },
+            "trust": 4,
+            "tension": -4
+          },
+          "requires": [
+            "connection"
+          ]
         }
       },
       "variants": {
@@ -638,6 +659,27 @@ return json_decode(<<<'DATA'
             "exchange": 10,
             "tension": -7
           }
+        },
+        "evidence": {
+          "label": "Ich erinnere mich an deine freiwillige Hilfe. Welche Unterstützung wünschst du dir jetzt?",
+          "next": "evidence_review",
+          "signal": {
+            "tags": [
+              "clear_information",
+              "acknowledgment",
+              "competence_exposed"
+            ],
+            "motives": {
+              "recognition": 4,
+              "reliability": 15,
+              "importance": 6
+            },
+            "trust": 4,
+            "tension": -4
+          },
+          "requires": [
+            "connection"
+          ]
         }
       },
       "variants": {
@@ -868,6 +910,27 @@ return json_decode(<<<'DATA'
             },
             "tension": 8
           }
+        },
+        "evidence": {
+          "label": "Ich erinnere mich an deine freiwillige Hilfe. Welche Unterstützung wünschst du dir jetzt?",
+          "next": "evidence_review",
+          "signal": {
+            "tags": [
+              "clear_information",
+              "acknowledgment",
+              "competence_exposed"
+            ],
+            "motives": {
+              "recognition": 4,
+              "reliability": 15,
+              "importance": 6
+            },
+            "trust": 4,
+            "tension": -4
+          },
+          "requires": [
+            "connection"
+          ]
         }
       },
       "variants": {

@@ -428,6 +428,26 @@ return json_decode(<<<'DATA'
             "exchange": 15,
             "tension": -8
           }
+        },
+        "evidence": {
+          "label": "Laut Projektplan liegt die Präsentation bei dir. Möchtest du Hilfe oder eine Neuverteilung?",
+          "next": "transparent",
+          "requires": [
+            "responsibility"
+          ],
+          "signal": {
+            "tags": [
+              "competence_exposed",
+              "task_remains",
+              "acknowledgment"
+            ],
+            "motives": {
+              "recognition": -9,
+              "importance": 5,
+              "reliability": 10
+            },
+            "tension": 9
+          }
         }
       },
       "presentation": {
@@ -872,6 +892,26 @@ return json_decode(<<<'DATA'
             "trust": 4,
             "tension": -4
           }
+        },
+        "evidence": {
+          "label": "Laut Projektplan liegt die Präsentation bei dir. Möchtest du Hilfe oder eine Neuverteilung?",
+          "next": "transparent",
+          "requires": [
+            "responsibility"
+          ],
+          "signal": {
+            "tags": [
+              "competence_exposed",
+              "task_remains",
+              "acknowledgment"
+            ],
+            "motives": {
+              "recognition": -9,
+              "importance": 5,
+              "reliability": 10
+            },
+            "tension": 9
+          }
         }
       },
       "presentation": {
@@ -1114,6 +1154,26 @@ return json_decode(<<<'DATA'
             },
             "tension": 24,
             "frustration": 8
+          }
+        },
+        "evidence": {
+          "label": "Laut Projektplan liegt die Präsentation bei dir. Möchtest du Hilfe oder eine Neuverteilung?",
+          "next": "transparent",
+          "requires": [
+            "responsibility"
+          ],
+          "signal": {
+            "tags": [
+              "competence_exposed",
+              "task_remains",
+              "acknowledgment"
+            ],
+            "motives": {
+              "recognition": -9,
+              "importance": 5,
+              "reliability": 10
+            },
+            "tension": 9
           }
         }
       },

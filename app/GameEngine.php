@@ -53,6 +53,10 @@ final class GameEngine {
                 break;
             case 'compare':
                 $state['notice']=InvestigationEngine::comparison($this->level,$state,$id);
+                $pair=explode(':',$id);sort($pair);$key=implode(':',$pair);
+                $state['connections']??=[];
+                if(!in_array($key,$state['connections'],true))$state['connections'][]=$key;
+                $state['connections']=array_slice($state['connections'],-60);
                 break;
             case 'solve':
                 $input=InvestigationEngine::decode($id);
@@ -132,13 +136,19 @@ final class GameEngine {
                 }
             }
         }
+        $connections=[];
+        foreach($state['connections']??[] as $pair){
+            [$a,$b]=explode(':',$pair,2);
+            if(!isset($this->level['clues'][$a],$this->level['clues'][$b])||!$this->has($state,[$a,$b]))continue;
+            $connections[]=['id'=>$pair,'title'=>$this->level['clues'][$a]['title'].' ↔ '.$this->level['clues'][$b]['title'],'text'=>InvestigationEngine::comparison($this->level,$state,$pair)];
+        }
         $investigation=null;
         if(isset($this->level['investigation'])){
             $i=$this->level['investigation'];$p=$this->level['puzzles'][$i['puzzle']];
             $investigation=['objective'=>$i['objective'],'found'=>count(array_intersect($state['clues'],$p['requires'])),'total'=>count($p['requires']),'solved'=>in_array($i['puzzle'],$state['solved'],true)];
         }
         return [
-            'investigation'=>$investigation,'exploring'=>$exploring,'canExplore'=>$ended&&$investigation!==null,
+            'connections'=>$connections,'investigation'=>$investigation,'exploring'=>$exploring,'canExplore'=>$ended&&$investigation!==null,
             'revision'=>$state['revision'], 'title'=>$this->level['title'],
             'subtitle'=>$this->level['subtitle'], 'scene'=>$this->level['scene'],
             'speaker'=>$node['speaker'] ?? 'Ausgang', 'line'=>$render['line'],

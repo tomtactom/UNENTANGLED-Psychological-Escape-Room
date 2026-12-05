@@ -22,12 +22,17 @@ foreach($r->world() as $id=>$w){
   $x=$engine->dispatch($x,'compare',$pair);testGameplay($x['notice']===$l['comparisons'][$pair],'comparison '.$id.'/'.$pair);
  }
  testGameplay($x['clues']===$clues&&$x['npc']===$npc,'comparison neutral');
+ testGameplay(count($engine->view($x)['connections'])===6,'six saved comparisons');
+ $firstPair=array_key_first($l['comparisons']);$reverse=implode(':',array_reverse(explode(':',$firstPair)));$x=$engine->dispatch($x,'compare',$reverse);
+ testGameplay(count($engine->view($x)['connections'])===6,'comparison deduplicated');
  $x=$engine->dispatch($x,'solve',payload($pid,['bogus']));
  testGameplay(!$engine->view($x)['investigation']['solved']&&$x['clues']===$clues&&$x['npc']===$npc,'wrong answer neutral');
  $x=$engine->dispatch($x,'solve',payload($pid,$answer));
  testGameplay($engine->view($x)['investigation']['solved']&&in_array($p['reward'],$x['clues'],true),'correct answer '.$id);
  rejectGameplay(fn()=>$engine->dispatch($x,'solve',payload($pid,$answer)));
  testGameplay(in_array('evidence',array_column($engine->view($x)['choices'],'id'),true),'dialogue unlock');
+ $mid=$engine->dispatch($x,'choose','ask');
+ testGameplay(in_array('evidence',array_column($engine->view($mid)['choices'],'id'),true),'evidence accessible mid-conversation');
  $x=$engine->dispatch($x,'choose','evidence');testGameplay($x['node']===($id==='office'?'transparent':'evidence_review'),'unique evidence scene');
  $s=$c->dispatch($s,'enter',$id);$s=$c->dispatch($s,'leave');
  $first=$s['completed'][$id];$rel=$s['relationships'][$l['npcId']];

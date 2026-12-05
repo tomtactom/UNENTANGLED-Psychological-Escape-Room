@@ -93,6 +93,10 @@ function render() {
   if(i)goal.append(el('p',i.solved?'SPUR ENTDECKT':'OFFENE UNTERSUCHUNG','eyebrow'),el('p',i.objective),el('p',i.solved?'Die Spur liegt im Archiv.':i.found+' / '+i.total+' Belege entdeckt.','small muted'));
   const canResearch=!state.ending||state.exploring;
   $('compare').replaceChildren();if(canResearch&&state.clues.length>=2&&i)$('compare').append(comparisonCard(state.clues,id=>request('compare',id),busy));
+  const connections=state.connections||[];
+  $('connection-notebook').hidden=!connections.length;
+  $('connection-title').textContent='Entdeckte Zusammenhänge · '+connections.length;
+  $('connections').replaceChildren(...connections.map(c=>{const a=el('article','','clue');a.append(el('strong',c.title),el('p',c.text));return a;}));
   $('puzzles').replaceChildren(...state.puzzles.map(p=>p.challenge?challengeCard(p,id=>request('solve',id),{busy,draft:draftFor(state.roomId+':'+p.id)}):button(p.label,()=>request('combine',p.id),'combine')));
   const message=$('investigation-message');message.hidden=!state.notice;message.textContent=state.notice||'';
   $('debrief').hidden=!state.debrief;
@@ -134,6 +138,7 @@ async function request(type,id='',trigger=null) {
     const newly=state.clues.find(c=>!previous?.clues.some(old=>old.id===c.id));
     if(state.ending&&!previous?.ending){audio.play('ending');$('speaker').focus({preventScroll:true});}
     else audio.play(type);
+    if(type==='compare'){$('connection-notebook').open=true;}
     if(type==='solve'&&newly){audio.play('combine');showInspection(newly,'connection',$('speaker'));}
     if(type==='inspect'||type==='combine'){
       // Re-inspection uses the visible notice; the server does not reveal undiscovered data.

@@ -23,3 +23,5 @@ Existing IDs, clues and endings are preserved. Previously acquired reward clues 
 ## Verification
 
 Run php tests/gameplay.php for six types, all 36 pairs, correct/incorrect answers, no combine bypass, private solution data, post-ending exploration, archive unlocking and reset, old bundles and utility regression. Browser tests exercise each puzzle and the archive at desktop and mobile sizes. This release adds mechanical variety and an initial archive objective; deeper narrative continuity, multi-character world simulation, and human playtesting remain future work.
+
+Comparisons are saved in the current room snapshot (up to 60 unique pairs) and projected into the notebook; reversed pairs are deduplicated. Evidence-specific actions remain accessible from other non-terminal dialog nodes. Old saves lacking connections begin with an empty comparison notebook.

@@ -56,7 +56,7 @@ securityHeaders();
   <aside class="panel journal" aria-label="Entdeckungsbuch">
     <div class="journal-head"><h2>Entdeckungsbuch</h2><span class="counter" id="progress">0</span></div>
     <p class="muted small">Hinweise bleiben in diesem Raum verfügbar. Die Kampagne speichert deinen Fortschritt automatisch.</p>
-    <section id="investigation-goal" class="investigation-goal" hidden></section><div id="clues" class="clues"></div><div id="compare"></div><p id="investigation-message" role="status" aria-live="polite" hidden></p>
+    <section id="investigation-goal" class="investigation-goal" hidden></section><div id="clues" class="clues"></div><div id="compare"></div><details id="connection-notebook" hidden><summary id="connection-title">Entdeckte Zusammenhänge</summary><div id="connections"></div></details><p id="investigation-message" role="status" aria-live="polite" hidden></p>
     <div id="puzzles"></div><details id="debrief" hidden><summary>Psychologische Einordnung der Szene</summary><div id="debrief-content"></div></details>
     <details id="object-details"><summary>Gegenstände als Liste</summary><div id="object-list" class="object-list"></div></details>
     <details><summary>Spielprinzip</summary><p>Untersuche Gegenstände und vergleiche Fundstücke. Sind alle benötigten Belege entdeckt, kannst du eine Untersuchung lösen und neue Gesprächsmöglichkeiten entdecken. Du kannst jederzeit gehen oder später weiter erkunden.</p></details>
