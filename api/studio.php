@@ -7,7 +7,7 @@ function answer(array $data,int $code=200): never {http_response_code($code);ech
 try{
     $hash=getenv('UNENTANGLED_STUDIO_PASSWORD_HASH') ?: '';
     if($hash===''||password_get_info($hash)['algo']===null)answer(['error'=>'Level Studio ist serverseitig noch nicht eingerichtet.'],503);
-    gameSession();$method=$_SERVER['REQUEST_METHOD']??'';
+    gameSession('UNENTANGLED_STUDIO');$method=$_SERVER['REQUEST_METHOD']??'';
     $auth=isset($_SESSION['studioAuth'])&&$_SESSION['studioAuth']['until']>=time()&&hash_equals($_SESSION['studioAuth']['config'],hash('sha256',$hash));
     if($method==='GET'){
         $data=['authenticated'=>$auth,'csrf'=>$_SESSION['csrf']];

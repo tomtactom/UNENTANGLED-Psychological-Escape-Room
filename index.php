@@ -11,21 +11,21 @@ securityHeaders();
 <meta name="theme-color" content="#141821">
 <link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg">
 <title>UNENTANGLED · Psychological Escape Room</title>
-<link rel="stylesheet" href="assets/css/game.css?v=0.4.0">
-<script type="module" src="assets/js/game.js?v=0.4.0"></script>
+<link rel="stylesheet" href="assets/css/game.css?v=0.5.0">
+<script type="module" src="assets/js/game.js?v=0.5.0"></script>
 </head>
 <body>
 <a class="skip" href="#title">Zum Spiel</a>
 <header class="topbar">
   <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◫</span><span>UNENTANGLED<small>Psychological Escape Room</small></span></a>
-  <div class="top-actions"><span class="version">0.4 · GAME WORLD</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
+  <div class="top-actions"><span class="version">0.5 · LEVEL STUDIO</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
 </header>
 <main id="game">
 <section class="intro"><p class="eyebrow" id="chapter-label">DAS HAUS DER BEGEGNUNGEN</p><h1 id="title" tabindex="-1">Das Haus der Begegnungen</h1><p id="subtitle">Wähle eine Tür und entdecke deinen eigenen Weg.</p></section>
 <noscript><p>Für das interaktive Spiel ist JavaScript erforderlich.</p></noscript>
 <div class="world-status"><p id="status" role="status" aria-live="polite">Spiel wird geladen …</p><button id="retry" type="button" hidden>Erneut verbinden</button><span id="save-status" class="muted small"></span></div>
 <section id="lobby-view" aria-label="Kampagne" hidden>
-  <div class="lobby-hero"><img src="assets/svg/lobby.svg?v=0.4.0" alt="Das Haus der Begegnungen mit sechs erleuchteten Türen" width="1000" height="420"><div class="lobby-copy"><p class="eyebrow">EIN HAUS · SECHS BEGEGNUNGEN</p><h2>Jede Tür erzählt eine Geschichte.</h2><p>Beziehungen entwickeln sich von Raum zu Raum. Deine erste abgeschlossene Begegnung prägt die weitere Geschichte.</p></div></div>
+  <div class="lobby-hero"><img src="assets/svg/lobby.svg?v=0.5.0" alt="Das Haus der Begegnungen mit sechs erleuchteten Türen" width="1000" height="420"><div class="lobby-copy"><p class="eyebrow">EIN HAUS · SECHS BEGEGNUNGEN</p><h2>Jede Tür erzählt eine Geschichte.</h2><p>Beziehungen entwickeln sich von Raum zu Raum. Deine erste abgeschlossene Begegnung prägt die weitere Geschichte.</p></div></div>
   <section class="panel campaign-stats" aria-label="Kampagnenfortschritt"><div><strong id="world-completed">0 / 6</strong><span>Abgeschlossene Räume</span></div><div><strong id="world-discoveries">0</strong><span>Entdeckungen</span></div><div><strong id="world-endings">0</strong><span>Erlebte Ausgänge</span></div><progress id="world-progress" max="6" value="0" aria-label="Abgeschlossene Räume"></progress></section>
   <p id="world-finished" class="completion" hidden>Du hast alle sechs Begegnungen abgeschlossen. Die Türen bleiben für alternative Wege geöffnet.</p>
   <div id="world-rooms" class="world-rooms"></div>
@@ -35,7 +35,7 @@ securityHeaders();
 <section id="room-view" class="layout" aria-label="Spielraum" hidden>
   <div class="stage">
     <div class="scene" id="scene" data-atmosphere="neutral" data-pose="neutral">
-      <img id="scene-image" src="assets/svg/office.svg?v=0.4.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
+      <img id="scene-image" src="assets/svg/office.svg?v=0.5.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
       <div class="scene-light" aria-hidden="true"></div>
       <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div id="actor-layer" aria-hidden="true"></div>
@@ -64,7 +64,7 @@ securityHeaders();
   </aside>
 </section>
 </main>
-<footer>Ein fiktionales Lernspiel, keine psychologische Diagnostik. <a href="about.php">Über das Projekt</a></footer>
+<footer>Ein fiktionales Lernspiel, keine psychologische Diagnostik. <a href="about.php">Über das Projekt</a> · <a href="studio.php">Level Studio</a></footer>
 <dialog id="inspection" aria-labelledby="inspection-title"><div class="modal-head"><span class="eyebrow">FUNDSTÜCK</span><button class="quiet" type="button" data-close="inspection" aria-label="Fundstück schließen">Schließen</button></div><div id="inspection-art" class="inspection-art"></div><h2 id="inspection-title"></h2><p id="inspection-text"></p><dl id="inspection-detail"></dl><button class="primary full" type="button" data-close="inspection">Zurück zum Raum</button></dialog>
 <dialog id="settings" aria-labelledby="settings-title"><div class="modal-head"><h2 id="settings-title">Einstellungen</h2><button class="quiet" type="button" data-close="settings">Schließen</button></div><label class="setting"><span>Ton <small>Raumklang und Interaktionsklänge</small></span><input id="audio-enabled" type="checkbox"></label><label class="setting"><span>Lautstärke</span><input id="volume" type="range" min="0" max="100" step="5" value="35"></label><label class="setting"><span>Bewegung</span><select id="motion"><option value="system">Systemeinstellung</option><option value="reduced">Reduziert</option></select></label><label class="setting"><span>Objektmarkierungen <small>Die Objektliste bleibt verfügbar.</small></span><input id="markers" type="checkbox" checked></label><p class="muted small">Lautstärke und Anzeigeeinstellungen bleiben lokal gespeichert. Sound startet bei jedem Seitenaufruf erst nach einer aktiven Auswahl.</p><button class="primary full" type="button" data-close="settings">Fertig</button></dialog>
 <dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="modal-actions"><button type="button" data-close="confirm" class="quiet">Zurück</button><button id="confirm-action" class="primary" type="button">Bestätigen</button></div></dialog>

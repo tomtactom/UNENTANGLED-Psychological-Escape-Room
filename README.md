@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.4.0: Game World — sechs Räume, drei wiederkehrende Figuren und eine zusammenhängende Kampagne.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.5.0: Level Studio — visuelle Inhaltsentwicklung auf der bestehenden Kampagne.
 
 ## Start
 
@@ -33,6 +33,12 @@ Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php. Gi
 ## Gameplay
 
 Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. 31 Ausgänge in sechs Räumen einschließlich jederzeit möglichem Verlassen. Raumstände und Kampagne werden serverseitig automatisch gespeichert. Kein richtig/falsch-Score.
+
+## Level Studio (0.5)
+
+Öffnen: studio.php. Der Zugang ist standardmäßig deaktiviert. Konfiguriere einen mit PHP password_hash erzeugten Hash als Server-Umgebungsvariable UNENTANGLED_STUDIO_PASSWORD_HASH (kein Klartextpasswort). Anleitung: docs/level-studio.md. Kein vorgegebenes Passwort. HTTPS im produktiven Betrieb.
+
+Szenenmarker ziehen, Dialoggraphen bearbeiten, Räume und Figuren duplizieren, Hinweise, Rätsel, Ereignissignale, psychologische Profile und Freischaltungen bearbeiten. Entwürfe werden privat gespeichert und vor Speicherung validiert. Der JSON-Export dient als übertragbares Release; die Aktivierung erfolgt explizit durch die betreibende Person. Vorschau verwendet die echte PHP-Engine isoliert vom Spielstand. Keine Server-Code- oder SVG-Uploads.
 
 ## Game World (0.4)
 
@@ -67,4 +73,4 @@ Originale fiktionale Szenen und Grafiken; kein Buchtext übernommen. Die Simulat
 
 ## Status und Ausblick
 
-Die Grundversion nutzt redaktionell definierte Dialoggraphen und datengetriebene Zustandsänderungen. Vollständige Utility AI (0.6), Level-Editor, Multiplayer und Forschungsmodus sind geplant, nicht implementiert. Die bestehende LICENSE bleibt unverändert. Betreiberbezogene Rechtsinformationen und Hosting-Sicherheitsprüfung vor Veröffentlichung ergänzen.
+Die Grundversion nutzt redaktionell definierte Dialoggraphen und datengetriebene Zustandsänderungen. Vollständige Utility AI (0.6), Multiplayer und Forschungsmodus sind geplant, nicht implementiert. Die bestehende LICENSE bleibt unverändert. Betreiberbezogene Rechtsinformationen und Hosting-Sicherheitsprüfung vor Veröffentlichung ergänzen.

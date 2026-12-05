@@ -4,7 +4,15 @@ namespace Unentangled;
 final class ContentRepository {
     private array $cache=[];
     private ?array $manifest=null;
-    public function __construct(private ?array $bundle=null) {}
+    public function __construct(private ?array $bundle=null) {
+        $file=getenv('UNENTANGLED_CONTENT_BUNDLE');
+        if($this->bundle===null&&$file!==false&&$file!==''){
+            $raw=file_get_contents($file,false,null,0,1000001);
+            if(!is_string($raw)||strlen($raw)>1000000)throw new \RuntimeException('Content bundle unavailable or too large');
+            $this->bundle=json_decode($raw,true,128,JSON_THROW_ON_ERROR);
+            if(($this->bundle['version']??null)!==1)throw new \RuntimeException('Unsupported content bundle');
+        }
+    }
     public function bundle(): array {
         if($this->bundle!==null)return $this->bundle;
         $world=array_values($this->world());$levels=[];

@@ -11,6 +11,12 @@ final class SaveRepository {
     private string $directory;
     public function __construct(?string $directory=null){
         $this->directory=$directory ?? (getenv('UNENTANGLED_SAVE_DIR') ?: __DIR__.'/storage');
+        $release=getenv('UNENTANGLED_CONTENT_BUNDLE');
+        if($directory===null&&$release!==false&&$release!==''){
+            $digest=hash_file('sha256',$release);
+            if($digest===false)throw new \RuntimeException('Content release unavailable');
+            $this->directory.='/release-'.$digest;
+        }
         if(!is_dir($this->directory)&&!@mkdir($this->directory,0700,true)&&!is_dir($this->directory))throw new \RuntimeException('Save directory unavailable');
         if(!is_writable($this->directory))throw new \RuntimeException('Save directory not writable');
     }

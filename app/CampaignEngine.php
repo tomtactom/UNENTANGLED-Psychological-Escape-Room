@@ -78,7 +78,7 @@ final class CampaignEngine {
             $rooms[]=['id'=>$id,'title'=>$w['title'],'room'=>$w['room'],'chapter'=>$w['chapter'],'theme'=>$w['theme'],'summary'=>$w['summary'],
                 'actor'=>ucfirst($w['actor']),'status'=>$status,'requires'=>array_map(fn($r)=>$world[$r]['room'],$w['requires']),
                 'ending'=>$s['completed'][$id]['label'] ?? null,'endings'=>array_values($s['endings'][$id] ?? []),'discoveries'=>count($s['discoveries'][$id] ?? []),
-                'scene'=>'assets/svg/'.$id.'.svg'];
+                'scene'=>$this->content->level($id)['scene']];
         }
         $relationships=[];
         foreach($s['relationships'] as $actor=>$ledger){

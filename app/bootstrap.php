@@ -18,10 +18,10 @@ namespace {
         header('Referrer-Policy: no-referrer');
         header('Cache-Control: no-store');
     }
-    function gameSession(): void {
+    function gameSession(string $name='UNENTANGLED_SESSION'): void {
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
-        session_name('UNENTANGLED_SESSION');
+        session_name($name);
         session_set_cookie_params([
             'lifetime' => 0, 'path' => '/', 
             'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
