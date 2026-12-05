@@ -24,7 +24,7 @@ try{
  await page.locator('[data-tab="character"]').click();
  assert.ok(await page.getByLabel('recognition',{exact:true}).count()>=3);
  await page.locator('[data-tab="puzzles"]').click();assert.ok(await page.getByText('Rätsel: responsibility',{exact:true}).count());assert.ok(await page.getByText('Interaktive Aufgabe · responsibility',{exact:true}).count());
- await page.locator('[data-tab="world"]').click();assert.ok(await page.getByText('Voraussetzungen',{exact:true}).count()>=6);assert.ok(await page.getByText('Lebendige Welt · Ereignisse und Folgebegegnungen',{exact:true}).count());
+ await page.locator('[data-tab="world"]').click();assert.ok(await page.getByText('Voraussetzungen',{exact:true}).count()>=6);assert.ok(await page.getByText('Lebendige Welt · Ereignisse und Folgebegegnungen',{exact:true}).count());assert.ok(await page.getByText('Rahmenhandlung · Figurenbiografien und Finale',{exact:true}).count());
  await page.locator('#validate').click();await page.locator('.validation-ok').waitFor({state:'visible'});
  await page.locator('#save').click();await page.waitForFunction(()=>document.querySelector('#studio-status').textContent==='Entwurf gespeichert.');
  await page.reload();await page.locator('#editor').waitFor({state:'visible'});

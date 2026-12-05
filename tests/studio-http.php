@@ -33,7 +33,7 @@ $b['levels']['office']['objects']['computer']['x']=31;
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_action','type'=>'leave','revision'=>$d['preview']['revision']],$csrf);expectStudio($code===200&&$d['preview']['ending']!==null,'preview action');
 [$code,$d]=requestStudio('/api/game.php');expectStudio($d['state']===$game,'production unchanged');
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'release','bundle'=>$b],$csrf);expectStudio($code===200&&$d['bundle']===$b,'validated release');
-[$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_start','bundle'=>$b],$csrf);expectStudio($code===200&&$d['preview']['mode']==='lobby','campaign preview');
+[$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_start','bundle'=>$b],$csrf);expectStudio($code===200&&$d['preview']['mode']==='lobby','campaign preview');expectStudio($d['preview']['campaign']['narrative']['title']==='Das siebte Fenster','story preview');
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_action','type'=>'advance_world','revision'=>$d['preview']['revision']],$csrf);expectStudio($code===200&&$d['preview']['campaign']['living']['unread']===1,'living preview');
 [$code,$d]=requestStudio('/api/studio.php',['action'=>'preview_action','type'=>'enter','id'=>'office','revision'=>$d['preview']['revision']],$csrf);expectStudio($code===200&&$d['preview']['mode']==='room','preview entry');
 [$code]=requestStudio('/app/storage/studio/draft.php');expectStudio(in_array($code,[403,404],true),'draft protected');

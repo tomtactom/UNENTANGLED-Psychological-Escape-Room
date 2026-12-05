@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.8.0: Living World — persistente Figurenereignisse, Nachrichten, Folgen und veränderliche Räume.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.9.0: Narrative & Playtesting — Das siebte Fenster, ein zusammenhängendes Geheimnis und freiwillige lokale Spielauswertung.
 
 ## Start
 
@@ -33,6 +33,12 @@ Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php, ph
 ## Gameplay
 
 Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. 31 Ausgänge in sechs Räumen einschließlich jederzeit möglichem Verlassen. Raumstände und Kampagne werden serverseitig automatisch gespeichert. Kein richtig/falsch-Score.
+
+## Narrative & Playtesting (0.9)
+
+Die Rahmenhandlung „Das siebte Fenster“ verbindet alle sechs Räume. Figurenbiografien, historische Spuren, eine eigene Schlussillustration, ein Rekonstruktionsrätsel und drei frei wählbare Abschlüsse ergänzen die Kampagne. Die letzte Tür öffnet sich durch das Archiv und die historischen Spuren, unabhängig vom gewählten Gesprächsausgang.
+
+Der freiwillige Playtest erfasst ungefähre Vordergrundzeit, Aktionsanzahlen pro Raum, Fortschritt und sechs freiwillige Bewertungen ausschließlich lokal im Browser. JSON- und CSV-Export sowie Löschung sind verfügbar. Keine automatische Telemetrie. Siehe [docs/narrative.md](docs/narrative.md) und [docs/playtesting.md](docs/playtesting.md).
 
 ## Living World (0.8)
 

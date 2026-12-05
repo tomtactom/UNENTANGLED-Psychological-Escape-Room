@@ -43,3 +43,7 @@ The puzzles tab supports authored challenge JSON, free comparisons and archive m
 ## 0.8 living world
 
 Edit the event catalog in the campaign tab (structured JSON). Each aftermath requires a variant for every ending of its source room. Independent events may branch on peer coordination. The isolated campaign preview supports waiting, reading and replying; room-only preview has no world clock. See living-world.md. Existing drafts and older content bundles are preserved.
+
+## 0.9 narrative
+
+The campaign tab exposes optional narrative JSON with biographies, historical fragments, finale challenge and epilogue choices. Preview a campaign to test narrative progression. Existing bundles and drafts without narrative remain valid. See narrative.md.

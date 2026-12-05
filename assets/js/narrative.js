@@ -31,5 +31,5 @@ export function renderNarrative(root,n,busy,action,draft={}){
 export function renderStoryRoom(root,n,room){
  root.replaceChildren();root.hidden=!n?.arrival;if(!n?.arrival)return;
  root.append(el('p','EINE SPUR AUS DER VERGANGENHEIT','eyebrow'),el('p',n.arrival));
- for(const item of n.fragments.filter(f=>f.id===room)){const detail=el('details','','story-room-fragment');detail.append(el('summary','Entdecktes Fundstück: '+item.title),el('p',item.text));root.append(detail);}
+ for(const item of n.fragments.filter(f=>f.roomId===room)){const detail=el('details','','story-room-fragment');detail.append(el('summary','Entdecktes Fundstück: '+item.title),el('p',item.text));root.append(detail);}
 }

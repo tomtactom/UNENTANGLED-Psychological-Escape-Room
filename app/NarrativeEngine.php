@@ -63,7 +63,7 @@ final class NarrativeEngine {
         $fragments=[];$arrival=null;$bios=[];$active=$campaign['active'];
         foreach($this->story['fragments'] as $id=>$f){
             if($active===$f['room'])$arrival=$f['arrival'];
-            if(isset($found[$id]))$fragments[]=['id'=>$id,'room'=>$world[$f['room']]['room'],'title'=>$f['title'],'text'=>$f['text']];
+            if(isset($found[$id]))$fragments[]=['id'=>$id,'roomId'=>$f['room'],'room'=>$world[$f['room']]['room'],'title'=>$f['title'],'text'=>$f['text']];
         }
         foreach($this->story['characters'] as $id=>$bio){
             $visited=false;$detail=false;

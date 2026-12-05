@@ -1,0 +1,11 @@
+# Narrative 0.9 — Das siebte Fenster
+
+The fictional story connects the existing six rooms to a historical exhibition. A letter opens the mystery. Each investigation reward reveals one historical fragment; the current conversation and earlier historical documents are distinct. Character biographies become visible on first visit, with extra details after a fragment is discovered. The mystery advances with the number of discovered fragments, regardless of social choices.
+
+The finale is an independent story section in the lobby, not a seventh mandatory encounter. It opens after the existing archive puzzle and all story fragments. A chronological reconstruction unlocks the reveal and three equally available epilogue choices. The chosen epilogue is canonical and includes the actual first encounter outcomes. No clinical evaluation, moral rank or implicit obligation to continue. The six rooms remain replayable; first endings, living-world history and archive stay unchanged.
+
+## Bundle contract
+
+Optional narrative object: title, intro, question, reveal, epilogue; characters map (role, bio, detail); fragments map (room, clue, title, text, arrival); challenge (the existing InvestigationEngine contract, exactly the fragment keys and corresponding texts); choices map (label, text). Every fragment refers to a room's investigation reward. The validator rejects missing references and inconsistent puzzle items. Older bundles without narrative retain their original game. Existing drafts are not overwritten. The campaign tab in Studio exposes the narrative JSON and its campaign preview.
+
+The public view contains revealed fragments, discovered biographies, current room arrival text and gated finale content. The correct answer and the reveal remain private until the relevant stage. solve_finale uses the standard puzzle payload with puzzle ID finale; choose_epilogue accepts one legal choice after a successful reconstruction. Both actions are restricted to the lobby and existing CSRF/revision protections. Campaign reset removes narrative completion. Old saves derive unlocked fragments from already discovered clues and may begin the finale after an already solved archive without replaying rooms.

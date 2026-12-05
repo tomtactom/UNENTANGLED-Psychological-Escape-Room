@@ -19,7 +19,7 @@ function req(string $path, ?array $body=null, string $csrf=''): array {
     return [$status,$response];
 }
 function expect(bool $ok,string $label): void { if(!$ok)throw new RuntimeException($label); }
-[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.8 · LIVING WORLD'),'index');
+[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.9 · THE SEVENTH WINDOW'),'index');
 [$code,$raw]=req('/api/game.php');expect($code===200,'GET');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];$csrf=$d['csrf'];
 expect($d['state']['mode']==='lobby'&&count($d['state']['campaign']['rooms'])===6,'lobby');
@@ -64,6 +64,8 @@ $events=array_column($d['state']['campaign']['living']['events'],null,'id');expe
 [$code,$raw]=req('/api/game.php',['type'=>'read_world','id'=>'office_aftermath','revision'=>$rev],$csrf);expect($code===200,'read world message');$d=json_decode($raw,true);$rev=$d['state']['revision'];
 [$code,$raw]=req('/api/game.php',['type'=>'reply_world','id'=>'office_aftermath:note','revision'=>$rev],$csrf);expect($code===200,'world reply');$d=json_decode($raw,true);
 expect($d['state']['campaign']['living']['updates']['office'][0]['label']==='Ergänzte Notiz','scene consequence');
+expect($d['state']['campaign']['narrative']['found']===1&&$d['state']['campaign']['narrative']['reveal']===null,'story fragment and no spoiler');
+[$code]=req('/api/game.php',['type'=>'solve_finale','id'=>json_encode(['puzzle'=>'finale','answer'=>[]]),'revision'=>$d['state']['revision']],$csrf);expect($code===422,'premature finale');
 [$code]=req('/api/game.php',['type'=>'reply_world','id'=>'office_aftermath:quiet','revision'=>$d['state']['revision']],$csrf);expect($code===422,'duplicate reply');
 [$code,$raw]=req('/api/game.php',['type'=>'restart_campaign','revision'=>$d['state']['revision']],$csrf);expect($code===200,'campaign reset');
 expect(json_decode($raw,true)['state']['campaign']['completed']===0,'reset persisted');
