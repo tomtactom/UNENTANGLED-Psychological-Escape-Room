@@ -11,31 +11,31 @@ securityHeaders();
 <meta name="theme-color" content="#141821">
 <link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg">
 <title>UNENTANGLED · Psychological Escape Room</title>
-<link rel="stylesheet" href="assets/css/game.css?v=0.6.0">
-<script type="module" src="assets/js/game.js?v=0.6.0"></script>
+<link rel="stylesheet" href="assets/css/game.css?v=0.7.0">
+<script type="module" src="assets/js/game.js?v=0.7.0"></script>
 </head>
 <body>
 <a class="skip" href="#title">Zum Spiel</a>
 <header class="topbar">
   <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◫</span><span>UNENTANGLED<small>Psychological Escape Room</small></span></a>
-  <div class="top-actions"><span class="version">0.6 · DYNAMIC BEHAVIOUR</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
+  <div class="top-actions"><span class="version">0.7 · CORE GAMEPLAY</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
 </header>
 <main id="game">
 <section class="intro"><p class="eyebrow" id="chapter-label">DAS HAUS DER BEGEGNUNGEN</p><h1 id="title" tabindex="-1">Das Haus der Begegnungen</h1><p id="subtitle">Wähle eine Tür und entdecke deinen eigenen Weg.</p></section>
 <noscript><p>Für das interaktive Spiel ist JavaScript erforderlich.</p></noscript>
 <div class="world-status"><p id="status" role="status" aria-live="polite">Spiel wird geladen …</p><button id="retry" type="button" hidden>Erneut verbinden</button><span id="save-status" class="muted small"></span></div>
 <section id="lobby-view" aria-label="Kampagne" hidden>
-  <div class="lobby-hero"><img src="assets/svg/lobby.svg?v=0.6.0" alt="Das Haus der Begegnungen mit erleuchteten Türen" width="1000" height="420"><div class="lobby-copy"><p class="eyebrow">EIN HAUS · <span id="world-hero-total">BEGEGNUNGEN</span></p><h2>Jede Tür erzählt eine Geschichte.</h2><p>Beziehungen entwickeln sich von Raum zu Raum. Deine erste abgeschlossene Begegnung prägt die weitere Geschichte.</p></div></div>
+  <div class="lobby-hero"><img src="assets/svg/lobby.svg?v=0.7.0" alt="Das Haus der Begegnungen mit erleuchteten Türen" width="1000" height="420"><div class="lobby-copy"><p class="eyebrow">EIN HAUS · <span id="world-hero-total">BEGEGNUNGEN</span></p><h2>Jede Tür erzählt eine Geschichte.</h2><p>In diesem Haus hinterlassen Begegnungen Spuren. Erkunde die Zimmer, verknüpfe Fundstücke und entdecke, welche Fragen sie gemeinsam beantworten. Deine Gespräche bleiben deine Entscheidung.</p></div></div>
   <section class="panel campaign-stats" aria-label="Kampagnenfortschritt"><div><strong id="world-completed">–</strong><span>Abgeschlossene Räume</span></div><div><strong id="world-discoveries">0</strong><span>Entdeckungen</span></div><div><strong id="world-endings">0</strong><span>Erlebte Ausgänge</span></div><progress id="world-progress" max="1" value="0" aria-label="Abgeschlossene Räume"></progress></section>
   <p id="world-finished" class="completion" hidden>Du hast alle Begegnungen abgeschlossen. Die Türen bleiben für alternative Wege geöffnet.</p>
-  <div id="world-rooms" class="world-rooms"></div>
+  <div id="world-rooms" class="world-rooms"></div><section id="archive-panel" class="panel archive-panel" hidden><div id="archive-content"></div></section>
   <section class="panel chronicle"><h2>Chronik der Begegnungen</h2><p class="muted small">Die zuerst erlebten Ausgänge bleiben Teil deiner Geschichte.</p><div id="world-chronicle"></div></section>
   <button id="campaign-reset" class="quiet" type="button">Gesamte Kampagne zurücksetzen</button>
 </section>
 <section id="room-view" class="layout" aria-label="Spielraum" hidden>
   <div class="stage">
     <div class="scene" id="scene" data-atmosphere="neutral" data-pose="neutral">
-      <img id="scene-image" src="assets/svg/office.svg?v=0.6.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
+      <img id="scene-image" src="assets/svg/office.svg?v=0.7.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
       <div class="scene-light" aria-hidden="true"></div>
       <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div id="actor-layer" aria-hidden="true"></div>
@@ -56,10 +56,10 @@ securityHeaders();
   <aside class="panel journal" aria-label="Entdeckungsbuch">
     <div class="journal-head"><h2>Entdeckungsbuch</h2><span class="counter" id="progress">0</span></div>
     <p class="muted small">Hinweise bleiben in diesem Raum verfügbar. Die Kampagne speichert deinen Fortschritt automatisch.</p>
-    <div id="clues" class="clues"></div>
+    <section id="investigation-goal" class="investigation-goal" hidden></section><div id="clues" class="clues"></div><div id="compare"></div><p id="investigation-message" role="status" aria-live="polite" hidden></p>
     <div id="puzzles"></div><details id="debrief" hidden><summary>Psychologische Einordnung der Szene</summary><div id="debrief-content"></div></details>
     <details id="object-details"><summary>Gegenstände als Liste</summary><div id="object-list" class="object-list"></div></details>
-    <details><summary>Spielprinzip</summary><p>Untersuche Gegenstände, sprich mit der Figur und verbinde passende Hinweise. Mehrere Ausgänge sind möglich. Du kannst jederzeit gehen.</p></details>
+    <details><summary>Spielprinzip</summary><p>Untersuche Gegenstände und vergleiche Fundstücke. Sind alle benötigten Belege entdeckt, kannst du eine Untersuchung lösen und neue Gesprächsmöglichkeiten entdecken. Du kannst jederzeit gehen oder später weiter erkunden.</p></details>
     <button id="reset" type="button" class="quiet full" disabled>Raum neu starten</button>
   </aside>
 </section>

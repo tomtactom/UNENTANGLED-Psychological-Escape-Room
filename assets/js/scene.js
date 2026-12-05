@@ -1,6 +1,6 @@
 // Scene presentation consumes only the public view supplied by the PHP engine.
 const allowedAsset = path => typeof path==='string' && /^assets\/svg\/[a-zA-Z0-9_-]+\.svg$/.test(path);
-const versioned = path => path+'?v=0.4.0';
+const versioned = path => path+'?v=0.7.0';
 const $=id=>document.getElementById(id);
 export class SceneRenderer {
   constructor(onInspect,onLeave,onTalk) { this.onInspect=onInspect;this.onLeave=onLeave;this.onTalk=onTalk;this.actor=null;this.lastActor='';this.lastPose=''; }
@@ -8,7 +8,7 @@ export class SceneRenderer {
     const scene=$('scene'), p=state.presentation||{}, cue=p.cue||{};
     const pose=['open','reflective','tense','neutral'].includes(cue.pose)?cue.pose:'neutral';
     scene.dataset.atmosphere=['neutral','uncertain','tense'].includes(state.atmosphere)?state.atmosphere:'neutral';
-    scene.dataset.pose=pose;scene.dataset.ended=state.ending?'true':'false';
+    scene.dataset.pose=pose;scene.dataset.ended=state.ending&&!state.exploring?'true':'false';
     if(allowedAsset(state.scene)&&$('scene-image').getAttribute('src')!==versioned(state.scene)) $('scene-image').src=versioned(state.scene);
     $('scene-image').alt=p.alt||'Interaktiver Raum';
     $('location').textContent=p.location||'Raum';
@@ -16,7 +16,7 @@ export class SceneRenderer {
     $('room-label').textContent=(p.chapter||'01')+' / '+state.title;
     $('scene-description').textContent=p.description||'';
     $('cue').textContent=cue.description||'';
-    $('ending-overlay').hidden=!state.ending;
+    $('ending-overlay').hidden=!state.ending||state.exploring;
     $('ending-title').textContent=state.ending||'';
     this.renderActor(p.actor,pose);
     this.renderObjects(state.objects,busy);

@@ -28,6 +28,8 @@ final class GameEngine {
     }
     private function choices(array $state,array $node): array {
         $choices=$node['choices']??[];
+        $labels=$node['variants'][$state['npc']['strategy']??'']['choiceLabels']??[];
+        foreach($labels as $key=>$label)if(isset($choices[$key]))$choices[$key]['label']=$label;
         $offer=$node['utility']['candidates'][$state['npc']['strategy']??'']['offer']??null;
         if($offer!==null&&!isset($node['ending']))$choices['npc_offer']=$offer;
         return $choices;
@@ -35,9 +37,14 @@ final class GameEngine {
     public function dispatch(array $state, string $type, string $id = ''): array {
         if ($type === 'reset') { return $this->start($state['revision'] + 1,null,$state['npc']['seed']??null); }
         $node = $this->level['nodes'][$state['node']];
-        if (isset($node['ending'])) { throw new \DomainException('Der Raum ist abgeschlossen.'); }
+        $ended=isset($node['ending']);
+        if($type==='explore'){
+            if(!$ended||!isset($this->level['investigation']))throw new \DomainException('Die freie Erkundung ist hier nicht verfügbar.');
+            $state['exploring']=!($state['exploring']??false);
+        }elseif($ended&&(!($state['exploring']??false)||!in_array($type,['inspect','compare','solve','combine'],true)))throw new \DomainException('Der Raum ist abgeschlossen.');
         $state['notice'] = '';
         switch ($type) {
+            case 'explore': break;
             case 'inspect':
                 $obj = $this->level['objects'][$id] ?? null;
                 if (!$obj) { throw new \DomainException('Unbekannter Gegenstand.'); }
@@ -94,6 +101,7 @@ final class GameEngine {
     public function view(array $state): array {
         $node = $this->level['nodes'][$state['node']];
         $ended = isset($node['ending']);
+        $exploring=$ended&&($state['exploring']??false);
         $render=$this->psychology->presentation($state['npc'],$node);
         $debrief=null;
         if($ended) {
@@ -109,7 +117,7 @@ final class GameEngine {
             }
         }
         $objects = [];
-        if (!$ended) {
+        if (!$ended||$exploring) {
             foreach ($this->level['objects'] as $id => $o) {
                 $objects[] = ['id'=>$id, 'label'=>$o['label'], 'x'=>$o['x'], 'y'=>$o['y'], 'kind'=>$o['kind'] ?? 'document', 'found'=>in_array($o['clue'], $state['clues'], true)];
             }
@@ -117,7 +125,7 @@ final class GameEngine {
         $clues = [];
         foreach ($state['clues'] as $id) { $clues[] = ['id'=>$id] + $this->level['clues'][$id]; }
         $puzzles = [];
-        if (!$ended) {
+        if (!$ended||$exploring) {
             foreach ($this->level['puzzles'] as $id => $p) {
                 if ($this->has($state, $p['requires']) && !in_array($id, $state['solved'], true)) {
                     $puzzles[] = ['id'=>$id, 'label'=>$p['label']] + (isset($p['challenge'])?['challenge'=>InvestigationEngine::view($p['challenge'])]:[]);
@@ -130,7 +138,7 @@ final class GameEngine {
             $investigation=['objective'=>$i['objective'],'found'=>count(array_intersect($state['clues'],$p['requires'])),'total'=>count($p['requires']),'solved'=>in_array($i['puzzle'],$state['solved'],true)];
         }
         return [
-            'investigation'=>$investigation,
+            'investigation'=>$investigation,'exploring'=>$exploring,'canExplore'=>$ended&&$investigation!==null,
             'revision'=>$state['revision'], 'title'=>$this->level['title'],
             'subtitle'=>$this->level['subtitle'], 'scene'=>$this->level['scene'],
             'speaker'=>$node['speaker'] ?? 'Ausgang', 'line'=>$render['line'],

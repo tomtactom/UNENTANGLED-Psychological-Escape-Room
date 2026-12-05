@@ -1,10 +1,12 @@
-import {renderWorld} from './world.js?v=0.6.0';
-import {Soundscape} from './audio.js?v=0.6.0';
-import {SceneRenderer} from './scene.js?v=0.6.0';
-import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.6.0';
+import {challengeCard,comparisonCard} from './investigation.js?v=0.7.0';
+import {renderWorld} from './world.js?v=0.7.0';
+import {Soundscape} from './audio.js?v=0.7.0';
+import {SceneRenderer} from './scene.js?v=0.7.0';
+import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.7.0';
 
 const $=id=>document.getElementById(id);
-const audio=new Soundscape(), prefs=loadPreferences();
+const audio=new Soundscape(), prefs=loadPreferences(), drafts=new Map();
+const draftFor=key=>{if(!drafts.has(key))drafts.set(key,{});return drafts.get(key);};
 let state=null,csrf='',busy=false,confirmType='',inspectionKind='document',lastFocus=null,audioPending=false;
 const renderer=new SceneRenderer((id,kind,trigger)=>{inspectionKind=kind;request('inspect',id,trigger);},()=>askConfirm('leave'),()=>{$('speaker').focus();$('dialogue').scrollIntoView({block:'nearest'});});
 const button=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.disabled=busy;b.addEventListener('click',fn);return b;};
@@ -66,7 +68,7 @@ function render() {
   $('lobby-view').hidden=!lobby;$('room-view').hidden=lobby;
   $('chapter-label').textContent=lobby?'DAS HAUS DER BEGEGNUNGEN':'DAS HAUS DER BEGEGNUNGEN / KAPITEL '+(state.presentation?.chapter||'');
   $('save-status').textContent='Automatisch gespeichert · '+state.campaign.completed+' / '+state.campaign.total+' Räume';
-  if(lobby){renderWorld(state.campaign,busy,id=>request('enter',id));audio.setActive(false);return;}
+  if(lobby){renderWorld(state.campaign,busy,id=>request('enter',id));renderArchive();audio.setActive(false);return;}
   $('lobby-back').disabled=busy;
   const previous=state.previousEncounters||[];
   $('previous-encounters').hidden=previous.length===0;
@@ -80,14 +82,19 @@ function render() {
   $('pause-conversation').hidden=!state.canPause;$('pause-conversation').disabled=busy;$('pause-caption').hidden=!state.canPause;
   $('leave').disabled=busy||!!state.ending;$('reset').disabled=busy;
   $('choices').replaceChildren(...state.choices.map(c=>button(c.label,()=>request('choose',c.id),'choice')));
-  if(state.ending)$('choices').append(button('Zur Lobby',()=>request('lobby'),'primary'),button('Anderen Weg erkunden',()=>askConfirm('reset'),'quiet'));
+  if(state.ending){$('choices').append(button('Zur Lobby',()=>request('lobby'),'primary'),button('Anderen Weg erkunden',()=>askConfirm('reset'),'quiet'));if(state.canExplore)$('choices').append(button(state.exploring?'Erkundung beenden':'Fundstücke weiter erkunden',()=>request('explore'),'quiet'));}
   $('progress').textContent=String(state.clues.length);
   $('clues').replaceChildren(...state.clues.map(c=>{
     const d=document.createElement('article');d.className='clue';
     const b=button(c.title,()=>showInspection(c,'document'),'clue-open');d.append(b,el('p',c.text));return d;
   }));
   if(!state.clues.length)$('clues').append(el('p','Noch keine Fundstücke. Die Gegenstände im Raum bieten Hinweise.','empty'));
-  $('puzzles').replaceChildren(...state.puzzles.map(p=>button(p.label,()=>request('combine',p.id),'combine')));
+  const goal=$('investigation-goal'),i=state.investigation;goal.hidden=!i;goal.replaceChildren();
+  if(i)goal.append(el('p',i.solved?'SPUR ENTDECKT':'OFFENE UNTERSUCHUNG','eyebrow'),el('p',i.objective),el('p',i.solved?'Die Spur liegt im Archiv.':i.found+' / '+i.total+' Belege entdeckt.','small muted'));
+  const canResearch=!state.ending||state.exploring;
+  $('compare').replaceChildren();if(canResearch&&state.clues.length>=2&&i)$('compare').append(comparisonCard(state.clues,id=>request('compare',id),busy));
+  $('puzzles').replaceChildren(...state.puzzles.map(p=>p.challenge?challengeCard(p,id=>request('solve',id),{busy,draft:draftFor(state.roomId+':'+p.id)}):button(p.label,()=>request('combine',p.id),'combine')));
+  const message=$('investigation-message');message.hidden=!state.notice;message.textContent=state.notice||'';
   $('debrief').hidden=!state.debrief;
   const panel=$('debrief-content');panel.replaceChildren();
   if(state.debrief){
@@ -98,6 +105,15 @@ function render() {
     if(state.debrief.strategies.length){panel.append(el('h3','Erlebte Reaktionen'));const ul=document.createElement('ul');for(const line of state.debrief.strategies)ul.append(el('li',line));panel.append(ul);}
   }else $('debrief').open=false;
   audio.setScene(state.presentation?.ambience||'office');audio.setActive(!state.ending);
+}
+function renderArchive(){
+  const a=state.campaign.archive,panel=$('archive-panel'),d=$('archive-content');panel.hidden=!a;d.replaceChildren();if(!a)return;
+  d.append(el('p','DAS ARCHIV','eyebrow'),el('h2',a.solved?'Die Zusammenhänge des Hauses':'Spuren der Begegnungen'));
+  d.append(el('p',a.found+' / '+a.total+' Spuren entdeckt.','muted small'));
+  if(a.solved)d.append(el('p','Du hast dokumentierte Absprachen, tatsächliche Beiträge und subjektive Perspektiven miteinander verbunden. Die Begegnungen bleiben offen für weitere Wege.','archive-complete'));
+  else if(a.available)d.append(challengeCard({id:'archive',label:'Die Spuren des Hauses',challenge:a.challenge},id=>request('solve_archive',id),{busy,draft:draftFor('archive')}));
+  else d.append(el('p','Schließe die Begegnungen ab und sammle ihre Untersuchungsspuren. Auch abgeschlossene Zimmer lassen sich weiter erkunden.','small'));
+  if(a.notice)d.append(el('p',a.notice,'investigation-selection'));
 }
 async function request(type,id='',trigger=null) {
   if(busy||type&&!state)return;
@@ -113,16 +129,18 @@ async function request(type,id='',trigger=null) {
   }catch(e){status(e.message||'Verbindung fehlgeschlagen.');$('retry').hidden=false;}
   finally{busy=false;$('game').removeAttribute('aria-busy');render();}
   if(success&&type) {
+    if(type==='reset'||type==='restart_campaign'){for(const k of drafts.keys())if(type==='restart_campaign'||k.startsWith(state.roomId+':'))drafts.delete(k);render();}
     if(['enter','lobby','restart_campaign'].includes(type)){$('title').focus({preventScroll:true});window.scrollTo(0,0);audio.play('choose');return;}
     const newly=state.clues.find(c=>!previous?.clues.some(old=>old.id===c.id));
     if(state.ending&&!previous?.ending){audio.play('ending');$('speaker').focus({preventScroll:true});}
     else audio.play(type);
+    if(type==='solve'&&newly){audio.play('combine');showInspection(newly,'connection',$('speaker'));}
     if(type==='inspect'||type==='combine'){
       // Re-inspection uses the visible notice; the server does not reveal undiscovered data.
       const clue=newly||state.clues.find(c=>c.text===state.notice);
       const target=objectId?[...document.querySelectorAll('[data-object]')].find(b=>b.dataset.object===objectId&&b.classList.contains('object-button')===fromList):$('speaker');
       showInspection(clue,type==='combine'?'connection':inspectionKind,target||$('speaker'));
-    }else if(type==='choose'||type==='pause'||type==='reset') {
+    }else if(type==='choose'||type==='pause'||type==='reset'||type==='explore') {
       $('dialogue').classList.remove('arrive');void $('dialogue').offsetWidth;$('dialogue').classList.add('arrive');
       $('speaker').focus({preventScroll:true});
     }

@@ -116,6 +116,9 @@ final class ContentRepository {
                 }
             }
             foreach($node['variants'] ?? [] as $id=>$variant)if(!isset($p['strategies'][$id])||!is_string($variant['line'] ?? null))throw new \LogicException('Invalid variant');
+            foreach($node['variants']??[] as $variant)foreach($variant['choiceLabels']??[] as $key=>$label){
+                if(!isset($node['choices'][$key])||!is_string($label)||trim($label)==='')throw new \LogicException('Invalid contextual choice label');
+            }
             $choices=$node['choices']??[];
             if(isset($choices['npc_offer']))throw new \LogicException('Reserved NPC offer ID');
             foreach($node['utility']['candidates']??[] as $candidate)if(isset($candidate['offer'])){
