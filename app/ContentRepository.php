@@ -11,6 +11,7 @@ final class ContentRepository {
         return $level;
     }
     public function validate(array $level): void {
+        $this->validatePsychology($level);
         $nodes = $level['nodes'];
         if (!isset($nodes[$level['start']], $nodes[$level['exit']])) {
             throw new \LogicException('Invalid start or exit');
@@ -44,6 +45,45 @@ final class ContentRepository {
             if (!isset($level['clues'][$puzzle['reward']])) { throw new \LogicException('Unknown puzzle reward'); }
             foreach ($puzzle['requires'] as $clue) {
                 if (!isset($level['clues'][$clue])) { throw new \LogicException('Unknown puzzle requirement'); }
+            }
+        }
+    }
+    private function validatePsychology(array $level): void {
+        $p=$level['npc'];
+        $range=static function($v,int $min=0,int $max=100): void {
+            if(!is_int($v)||$v<$min||$v>$max)throw new \LogicException('Invalid psychological parameter');
+        };
+        foreach(['motives','initialActivation','initialSatisfaction'] as $key) {
+            if(count($p[$key])!==count(MotiveEngine::IDS))throw new \LogicException('Invalid motive map');
+            foreach(MotiveEngine::IDS as $id)$range($p[$key][$id] ?? null);
+        }
+        foreach(['tension','trust','frustration'] as $id)$range($p['initialState'][$id] ?? null);
+        $range($p['relationship']['credit'] ?? null);
+        foreach($p['schemas'] as $schema) {
+            if(!in_array($schema['type'],['self','relationship'],true)||!is_array($schema['triggers']))throw new \LogicException('Invalid schema');
+            $range($schema['sensitivity']);$range($schema['initial']);
+        }
+        foreach(['norms'=>'self','rules'=>'relationship'] as $key=>$type)foreach($p[$key] as $item) {
+            if(($p['schemas'][$item['schema']]['type'] ?? null)!==$type||!is_array($item['triggers']))throw new \LogicException('Invalid compensation link');
+            $range($item['rigidity']);
+        }
+        foreach($p['strategies'] as $item)if(!in_array($item['mode'],['authentic','compensatory'],true))throw new \LogicException('Invalid strategy mode');
+        foreach($level['nodes'] as $node) {
+            if(!isset($p['strategies'][$node['defaultStrategy'] ?? '']))throw new \LogicException('Invalid default strategy');
+            foreach($node['reactions'] ?? [] as $reaction) {
+                if(!isset($p['strategies'][$reaction['strategy']]))throw new \LogicException('Invalid reaction strategy');
+                foreach($reaction['when'] as $key=>$bounds) {
+                    if(!in_array($key,['tension','pressure','credit','trust','schemaPeak','reciprocity'],true))throw new \LogicException('Invalid reaction condition');
+                    foreach($bounds as $b=>$v){if(!in_array($b,['min','max'],true))throw new \LogicException('Invalid condition bound');$range($v,$key==='reciprocity'?-100:0);}
+                    if(($bounds['min'] ?? -100)>($bounds['max'] ?? 100))throw new \LogicException('Inverted bounds');
+                }
+            }
+            foreach($node['variants'] ?? [] as $id=>$variant)if(!isset($p['strategies'][$id])||!is_string($variant['line'] ?? null))throw new \LogicException('Invalid variant');
+            foreach($node['choices'] ?? [] as $choice) {
+                $sig=$choice['signal'] ?? null;
+                if(!is_array($sig)||!is_array($sig['tags'] ?? null))throw new \LogicException('Missing interaction signal');
+                foreach($sig['motives'] ?? [] as $id=>$v){if(!in_array($id,MotiveEngine::IDS,true))throw new \LogicException('Unknown motive');$range($v,-100,100);}
+                foreach(['credit','trust','exchange','tension','frustration'] as $key)if(isset($sig[$key]))$range($sig[$key],-100,100);
             }
         }
     }

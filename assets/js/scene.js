@@ -1,6 +1,6 @@
 // Scene presentation consumes only the public view supplied by the PHP engine.
 const allowedAsset = path => typeof path==='string' && /^assets\/svg\/[a-zA-Z0-9_-]+\.svg$/.test(path);
-const versioned = path => path+'?v=0.2.0';
+const versioned = path => path+'?v=0.3.0';
 const $=id=>document.getElementById(id);
 export class SceneRenderer {
   constructor(onInspect,onLeave,onTalk) { this.onInspect=onInspect;this.onLeave=onLeave;this.onTalk=onTalk;this.actor=null;this.lastActor='';this.lastPose=''; }
@@ -64,7 +64,7 @@ export class SceneRenderer {
         const label=document.createElement('span');label.className='marker-label';label.textContent=o.label;
         b.append(marker,label);b.style.left=o.x+'%';b.style.top=o.y+'%';
       }
-      b.addEventListener('click',()=>this.onInspect(o.id,o.kind));return b;
+      b.addEventListener('click',()=>this.onInspect(o.id,o.kind,b));return b;
     };
     $('hotspots').replaceChildren(...objects.map(o=>make(o)));
     $('object-list').replaceChildren(...objects.map(o=>make(o,true)));

@@ -2,6 +2,10 @@
 declare(strict_types=1);
 namespace { 
     require_once __DIR__ . '/ContentRepository.php';
+    require_once __DIR__ . '/MotiveEngine.php';
+    require_once __DIR__ . '/SchemaEngine.php';
+    require_once __DIR__ . '/RelationshipEngine.php';
+    require_once __DIR__ . '/RegulationEngine.php';
     require_once __DIR__ . '/PsychologyEngine.php';
     require_once __DIR__ . '/GameEngine.php';
     function securityHeaders(): void {

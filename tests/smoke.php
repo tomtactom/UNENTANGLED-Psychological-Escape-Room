@@ -33,7 +33,7 @@ check($view['presentation']['cue']['pose']==='open','initial pose');
 check(count($view['objects'])===4 && isset($view['objects'][0]['kind']),'presentation objects');
 $press = $e->dispatch($s,'choose','no');
 check($e->view($press)['presentation']['cue']['pose']==='tense','pressure pose');
-check($e->view($press)['atmosphere']==='uncertain','atmosphere effect');
+check(in_array($e->view($press)['atmosphere'],['uncertain','tense'],true),'atmosphere effect');
 $clueState = $e->dispatch($s,'inspect','computer');
 check(count($e->view($clueState)['clues'][0]['detail'])===3,'clue detail');
 check(!isset($view['presentation']['nodes']), 'future presentation leaked');

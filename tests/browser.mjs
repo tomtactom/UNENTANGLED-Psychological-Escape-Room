@@ -22,7 +22,7 @@ try {
    assert.ok(await page.locator('#inspection-detail dd').count());
    await page.locator('#inspection [data-close]').last().click();
    await page.locator('#inspection').waitFor({state:'hidden'});
-   assert.equal(await page.evaluate(()=>document.activeElement.dataset.object),object);
+   await page.waitForFunction(id=>document.activeElement.dataset.object===id,object);
   }
   await page.locator('#puzzles button').click();
   await page.locator('#inspection').waitFor({state:'visible'});
@@ -35,6 +35,8 @@ try {
   await page.locator('#choices button').filter({hasText:'Ich verstehe, dass du enttäuscht bist.'}).click();
   await page.locator('#ending-overlay').waitFor({state:'visible'});
   assert.match(await page.locator('#ending-title').textContent(),/Eigener Feierabend/);
+  await page.locator('#debrief summary').click();
+  assert.match(await page.locator('#debrief-content').innerText(),/Beziehungsmotive/);
   await page.reload();await wait(page);
   assert.equal(await page.locator('#ending-overlay').isVisible(),true);
   await page.locator('#reset').click();await page.locator('#confirm-action').click();await wait(page);

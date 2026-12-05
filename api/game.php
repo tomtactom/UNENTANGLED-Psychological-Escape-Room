@@ -15,7 +15,7 @@ try {
     if (!in_array($method, ['GET','POST'], true)) { header('Allow: GET, POST'); reply(['error'=>'Methode nicht verfügbar.'],405); }
     gameSession();
     $engine = new GameEngine((new ContentRepository())->level('office'));
-    if (!isset($_SESSION['game']) || ($_SESSION['game']['schemaVersion'] ?? 0) !== 1) { $_SESSION['game'] = $engine->start(); }
+    $_SESSION['game'] = isset($_SESSION['game']) && is_array($_SESSION['game']) ? $engine->migrate($_SESSION['game']) : $engine->start();
     $state = $_SESSION['game'];
     if ($method === 'POST') {
         if (!hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) { reply(['error'=>'Sitzung abgelaufen. Bitte neu laden.'],403); }

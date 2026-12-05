@@ -11,14 +11,14 @@ securityHeaders();
 <meta name="theme-color" content="#141821">
 <link rel="icon" type="image/svg+xml" href="assets/svg/favicon.svg">
 <title>UNENTANGLED · Psychological Escape Room</title>
-<link rel="stylesheet" href="assets/css/game.css?v=0.2.0">
-<script type="module" src="assets/js/game.js?v=0.2.0"></script>
+<link rel="stylesheet" href="assets/css/game.css?v=0.3.0">
+<script type="module" src="assets/js/game.js?v=0.3.0"></script>
 </head>
 <body>
 <a class="skip" href="#dialogue">Zum Gespräch</a>
 <header class="topbar">
   <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">◫</span><span>UNENTANGLED<small>Psychological Escape Room</small></span></a>
-  <div class="top-actions"><span class="version">0.2 · IMMERSION</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
+  <div class="top-actions"><span class="version">0.3 · PSYCHOLOGICAL ENGINE</span><button id="sound" type="button" class="quiet" aria-pressed="false">Ton aus</button><button id="settings-open" type="button" class="quiet" aria-haspopup="dialog">Einstellungen</button></div>
 </header>
 <main id="game">
 <section class="intro"><p class="eyebrow">DAS HAUS DER BEGEGNUNGEN <span aria-hidden="true">/</span> KAPITEL 01</p><h1 id="title">Freitag, 16:45 Uhr</h1><p id="subtitle">Erkunde den Raum und finde deinen eigenen Ausgang.</p></section>
@@ -26,7 +26,7 @@ securityHeaders();
 <section class="layout" aria-label="Spielraum">
   <div class="stage">
     <div class="scene" id="scene" data-atmosphere="neutral" data-pose="neutral">
-      <img id="scene-image" src="assets/svg/office.svg?v=0.2.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
+      <img id="scene-image" src="assets/svg/office.svg?v=0.3.0" alt="Büro am späten Nachmittag mit Schreibtisch, Kalender, Projektordner und Tür" width="1000" height="650">
       <div class="scene-light" aria-hidden="true"></div>
       <div class="dust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div id="actor-layer" aria-hidden="true"></div>
@@ -50,7 +50,7 @@ securityHeaders();
     <div class="journal-head"><h2>Entdeckungsbuch</h2><span class="counter" id="progress">0</span></div>
     <p class="muted small">Hinweise bleiben in diesem Raum verfügbar.</p>
     <div id="clues" class="clues"></div>
-    <div id="puzzles"></div>
+    <div id="puzzles"></div><details id="debrief" hidden><summary>Psychologische Einordnung der Szene</summary><div id="debrief-content"></div></details>
     <details id="object-details"><summary>Gegenstände als Liste</summary><div id="object-list" class="object-list"></div></details>
     <details><summary>Spielprinzip</summary><p>Untersuche Gegenstände, sprich mit Alex und verbinde passende Hinweise. Mehrere Ausgänge sind möglich. Du kannst jederzeit gehen.</p></details>
     <button id="reset" type="button" class="quiet full" disabled>Raum neu starten</button>

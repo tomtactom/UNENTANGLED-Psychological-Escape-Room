@@ -5,11 +5,21 @@ final class GameEngine {
     public function __construct(private array $level, private PsychologyEngine $psychology = new PsychologyEngine()) {}
     public function start(int $revision = 0): array {
         return [
-            'schemaVersion'=>1, 'level'=>$this->level['id'], 'revision'=>$revision,
+            'schemaVersion'=>2, 'level'=>$this->level['id'], 'revision'=>$revision,
             'node'=>$this->level['start'], 'clues'=>[], 'solved'=>[],
-            'npc'=>$this->level['npc']['initialState'], 'events'=>[],
+            'npc'=>$this->psychology->initial($this->level['npc'],$this->level['nodes'][$this->level['start']]), 'events'=>[],
             'notice'=>''
         ];
+    }
+    /** Preserve old room progress; prior psychological events cannot be inferred reliably. */
+    public function migrate(array $state): array {
+        if (($state['schemaVersion'] ?? 0) === 2) return $state;
+        if (($state['schemaVersion'] ?? 0) !== 1 || ($state['level'] ?? '') !== $this->level['id'] || !isset($this->level['nodes'][$state['node'] ?? ''])) return $this->start(($state['revision'] ?? 0)+1);
+        $fresh=$this->psychology->initial($this->level['npc'],$this->level['nodes'][$state['node']]);
+        foreach (['tension','trust','frustration'] as $key) $fresh[$key]=MotiveEngine::clamp($state['npc'][$key] ?? $fresh[$key]);
+        $fresh['relationship']['trust']=$fresh['trust'];
+        $state['npc']=$fresh; $state['schemaVersion']=2; $state['revision']++;
+        return $state;
     }
     private function has(array $state, array $requires): bool {
         return count(array_diff($requires, $state['clues'])) === 0;
@@ -36,10 +46,11 @@ final class GameEngine {
             case 'choose':
                 $choice = $node['choices'][$id] ?? null;
                 if (!$choice || !$this->has($state, $choice['requires'] ?? [])) { throw new \DomainException('Diese Handlung ist nicht verfügbar.'); }
-                $state['npc'] = $this->psychology->apply($state['npc'], $choice['effects'] ?? []);
+                $state['npc'] = $this->psychology->transition($state['npc'], $this->level['npc'], $choice['signal'] ?? [], $this->level['nodes'][$choice['next']]);
                 $state['node'] = $choice['next'];
                 break;
             case 'leave':
+                $state['npc']=$this->psychology->transition($state['npc'],$this->level['npc'],['tags'=>['interaction_ended']],$this->level['nodes'][$this->level['exit']]);
                 $state['node'] = $this->level['exit'];
                 break;
             default:
@@ -56,6 +67,14 @@ final class GameEngine {
     public function view(array $state): array {
         $node = $this->level['nodes'][$state['node']];
         $ended = isset($node['ending']);
+        $render=$this->psychology->presentation($state['npc'],$node);
+        $debrief=null;
+        if($ended) {
+            $source=$this->level['debrief'];
+            $history=array_unique(array_column($state['npc']['history'],'strategy'));
+            $debrief=['intro'=>$source['intro'],'motives'=>$source['motives'],'schemas'=>$source['schemas'],'relationship'=>$source['relationship'],'strategies'=>[]];
+            foreach($history as $id) if(isset($source['strategies'][$id])) $debrief['strategies'][]=$source['strategies'][$id];
+        }
         $choices = [];
         foreach ($node['choices'] ?? [] as $id => $choice) {
             if ($this->has($state, $choice['requires'] ?? [])) {
@@ -81,11 +100,11 @@ final class GameEngine {
         return [
             'revision'=>$state['revision'], 'title'=>$this->level['title'],
             'subtitle'=>$this->level['subtitle'], 'scene'=>$this->level['scene'],
-            'speaker'=>$node['speaker'] ?? 'Ausgang', 'line'=>$node['line'],
+            'speaker'=>$node['speaker'] ?? 'Ausgang', 'line'=>$render['line'],
             'ending'=>$node['ending'] ?? null, 'feedback'=>$node['feedback'] ?? '',
             'choices'=>$choices, 'objects'=>$objects, 'clues'=>$clues, 'puzzles'=>$puzzles,
-            'presentation'=>array_merge($this->level['presentation'] ?? [], ['cue'=>$node['presentation'] ?? ['pose'=>'neutral','description'=>'']]),
-            'notice'=>$state['notice'], 'atmosphere'=>$this->psychology->atmosphere($state['npc'])
+            'presentation'=>array_merge($this->level['presentation'] ?? [], ['cue'=>$render['cue']]),
+            'debrief'=>$debrief, 'notice'=>$state['notice'], 'atmosphere'=>$this->psychology->atmosphere($state['npc'])
         ];
     }
 }

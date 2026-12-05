@@ -15,3 +15,5 @@ dialog{color:var(--text);background:var(--panel);border:1px solid #657089;border
 html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion=reduced] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 
 .scene-control .marker{border-color:#e4c49d;color:#e4c49d;background:#332e2bea;animation:none!important;box-shadow:none}.scene-control:hover .marker,.scene-control:focus-visible .marker{box-shadow:0 0 0 5px #e4c49d33}
+
+#debrief-content h3{margin:.85rem 0 .25rem;font-size:.92rem;color:var(--text)}#debrief-content p,#debrief-content li{font-size:.82rem}#debrief-content ul{padding-left:1.1rem}

@@ -1,11 +1,11 @@
-import {Soundscape} from './audio.js?v=0.2.0';
-import {SceneRenderer} from './scene.js?v=0.2.0';
-import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.2.0';
+import {Soundscape} from './audio.js?v=0.3.0';
+import {SceneRenderer} from './scene.js?v=0.3.0';
+import {loadPreferences,savePreferences,applyPreferences} from './preferences.js?v=0.3.0';
 
 const $=id=>document.getElementById(id);
 const audio=new Soundscape(), prefs=loadPreferences();
 let state=null,csrf='',busy=false,confirmType='',inspectionKind='document',lastFocus=null,audioPending=false;
-const renderer=new SceneRenderer((id,kind)=>{inspectionKind=kind;request('inspect',id);},()=>askConfirm('leave'),()=>{$('speaker').focus();$('dialogue').scrollIntoView({block:'nearest'});});
+const renderer=new SceneRenderer((id,kind,trigger)=>{inspectionKind=kind;request('inspect',id,trigger);},()=>askConfirm('leave'),()=>{$('speaker').focus();$('dialogue').scrollIntoView({block:'nearest'});});
 const button=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.disabled=busy;b.addEventListener('click',fn);return b;};
 const el=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
 const status=message=>{$('status').textContent=message;};
@@ -31,9 +31,9 @@ $('markers').addEventListener('change',e=>{prefs.markers=e.target.checked;savePr
 if(!prefs.markers)$('object-details').open=true;
 document.addEventListener('visibilitychange',()=>audio.update());
 function openDialog(id,origin=document.activeElement){const d=$(id);if(!d.open){lastFocus=origin;d.showModal();}}
-function closeDialog(id){const d=$(id);if(d.open)d.close();}
+function closeDialog(id){const d=$(id);if(d.open){const target=lastFocus;d.close();if(target?.isConnected&&!target.disabled)target.focus({preventScroll:true});}}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeDialog(b.dataset.close)));
-document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(lastFocus?.isConnected&&!lastFocus.disabled)lastFocus.focus({preventScroll:true});else if(d.id==='inspection')$('speaker').focus({preventScroll:true});lastFocus=null;}));
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{const target=lastFocus;lastFocus=null;if(target?.isConnected&&!target.disabled)target.focus({preventScroll:true});else if(d.id==='inspection')$('speaker').focus({preventScroll:true});}));
 $('settings-open').addEventListener('click',()=>openDialog('settings'));
 function askConfirm(type) {
   if(busy||!state)return;confirmType=type;
@@ -73,11 +73,20 @@ function render() {
   }));
   if(!state.clues.length)$('clues').append(el('p','Noch keine Fundstücke. Die Gegenstände im Raum bieten Hinweise.','empty'));
   $('puzzles').replaceChildren(...state.puzzles.map(p=>button(p.label,()=>request('combine',p.id),'combine')));
+  $('debrief').hidden=!state.debrief;
+  const panel=$('debrief-content');panel.replaceChildren();
+  if(state.debrief){
+    panel.append(el('p',state.debrief.intro,'small'));
+    for(const [key,label] of [['motives','Beziehungsmotive'],['schemas','Schemata und Kompensation'],['relationship','Beziehungskredit']]){
+      panel.append(el('h3',label),el('p',state.debrief[key]));
+    }
+    if(state.debrief.strategies.length){panel.append(el('h3','Erlebte Reaktionen'));const ul=document.createElement('ul');for(const line of state.debrief.strategies)ul.append(el('li',line));panel.append(ul);}
+  }else $('debrief').open=false;
   audio.setActive(!state.ending);
 }
-async function request(type,id='') {
+async function request(type,id='',trigger=null) {
   if(busy||type&&!state)return;
-  const previous=state, origin=document.activeElement, objectId=origin?.dataset?.object, fromList=origin?.classList.contains('object-button');busy=true;$('game').setAttribute('aria-busy','true');render();$('retry').hidden=true;status('…');
+  const previous=state, origin=trigger||document.activeElement, objectId=origin?.dataset?.object, fromList=origin?.classList.contains('object-button');busy=true;$('game').setAttribute('aria-busy','true');render();$('retry').hidden=true;status('…');
   let success=false;
   try {
     const options=type?{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({type,id,revision:state.revision})}:{};
