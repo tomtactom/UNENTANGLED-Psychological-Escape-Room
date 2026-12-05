@@ -1,6 +1,6 @@
 // Scene presentation consumes only the public view supplied by the PHP engine.
 const allowedAsset = path => typeof path==='string' && /^assets\/svg\/[a-zA-Z0-9_-]+\.svg$/.test(path);
-const versioned = path => path+'?v=0.7.0';
+const versioned = path => path+'?v=0.8.0';
 const $=id=>document.getElementById(id);
 export class SceneRenderer {
   constructor(onInspect,onLeave,onTalk) { this.onInspect=onInspect;this.onLeave=onLeave;this.onTalk=onTalk;this.actor=null;this.lastActor='';this.lastPose=''; }
