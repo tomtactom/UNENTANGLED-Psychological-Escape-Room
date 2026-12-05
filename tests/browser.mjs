@@ -44,6 +44,11 @@ try {
   assert.equal(await page.locator('#ending-overlay').isVisible(),true);
   await page.locator('#reset').click();await page.locator('#confirm-action').click();await wait(page);
   assert.equal(await page.locator('#progress').textContent(),'0');
+  await page.locator('#pause-conversation').click();await wait(page);
+  assert.match(await page.locator('#line').textContent(),/Nimm dir ruhig einen Moment/);
+  assert.equal(await page.locator('#choices button').count(),4);
+  await page.locator('#pause-conversation').click();await wait(page);
+  assert.equal(await page.locator('#pause-conversation').isVisible(),false);
   await page.locator('#settings-open').click();
   await page.locator('#markers').uncheck();
   await page.locator('#motion').selectOption('reduced');

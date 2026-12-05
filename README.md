@@ -1,6 +1,6 @@
 # UNENTANGLED — Psychological Escape Room
 
-Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.5.0: Level Studio — visuelle Inhaltsentwicklung auf der bestehenden Kampagne.
+Ein atmosphärisches, datengetriebenes Browser-Adventure über zwischenmenschliche Dynamiken. Version 0.6.0: Dynamic Behaviour — kontextabhängige Utility AI und eigenständige Figurenreaktionen.
 
 ## Start
 
@@ -10,7 +10,7 @@ PHP 8.1+ (empfohlen: eine aktuell unterstützte PHP-Version), Apache 2.4, modern
 
 Lokal: PHP-Entwicklungsserver mit Router starten: php -S 127.0.0.1:8080 dev-router.php. Nur lokal verwenden. Anschließend http://127.0.0.1:8080 öffnen.
 
-Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php. GitHub Actions führt zusätzlich HTTP- und Chromium-Browsertests aus (Playwright/Node nur in der Testumgebung, keine Produktionsabhängigkeit). PHP-Syntaxprüfung für alle PHP-Dateien mit php -l. Zusätzlich Browser- und HTTP-Tests vor öffentlichem Betrieb.
+Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php, php tests/dynamic.php. GitHub Actions führt zusätzlich HTTP- und Chromium-Browsertests aus (Playwright/Node nur in der Testumgebung, keine Produktionsabhängigkeit). PHP-Syntaxprüfung für alle PHP-Dateien mit php -l. Zusätzlich Browser- und HTTP-Tests vor öffentlichem Betrieb.
 
 ## Architektur
 
@@ -33,6 +33,10 @@ Tests: php tests/smoke.php, php tests/psychology.php, php tests/campaign.php. Gi
 ## Gameplay
 
 Gegenstände untersuchen, Hinweise kombinieren, Dialogoptionen freischalten, Entscheidungen treffen. 31 Ausgänge in sechs Räumen einschließlich jederzeit möglichem Verlassen. Raumstände und Kampagne werden serverseitig automatisch gespeichert. Kein richtig/falsch-Score.
+
+## Dynamic Behaviour (0.6)
+
+Alle 25 aktiven Dialogknoten der sechs Räume verfügen über Utility-Kandidaten. Die Figuren wählen aus redaktionell definierten Strategien anhand von gewichteten Motiven, Affekt, Schemata, Normen, Regeln, Beziehung und Erfahrungen. Eine freiwillige Gesprächspause ermöglicht eigenständige Reaktionen und zusätzliche Gesprächsangebote. Wiederkehrende Figuren übernehmen Erfahrungen aus der ersten abgeschlossenen Begegnung; Replays bleiben isoliert. Die Studio-Vorschau enthält Utility-Rangliste, Entscheidungskomponenten und optionalen Seed. Bestehende Bundles ohne Utility-Daten behalten die bisherige Logik. Details: [docs/dynamic-behaviour.md](docs/dynamic-behaviour.md).
 
 ## Level Studio (0.5)
 
@@ -73,4 +77,4 @@ Originale fiktionale Szenen und Grafiken; kein Buchtext übernommen. Die Simulat
 
 ## Status und Ausblick
 
-Die Grundversion nutzt redaktionell definierte Dialoggraphen und datengetriebene Zustandsänderungen. Vollständige Utility AI (0.6), Multiplayer und Forschungsmodus sind geplant, nicht implementiert. Die bestehende LICENSE bleibt unverändert. Betreiberbezogene Rechtsinformationen und Hosting-Sicherheitsprüfung vor Veröffentlichung ergänzen.
+Die Grundversion nutzt redaktionell definierte Dialoggraphen und datengetriebene Zustandsänderungen. Multiplayer und Forschungsmodus sind geplant, nicht implementiert. Die bestehende LICENSE bleibt unverändert. Betreiberbezogene Rechtsinformationen und Hosting-Sicherheitsprüfung vor Veröffentlichung ergänzen.

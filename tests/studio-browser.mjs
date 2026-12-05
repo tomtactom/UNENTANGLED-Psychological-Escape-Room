@@ -19,6 +19,7 @@ try{
  await page.locator('[data-tab="dialogue"]').click();
  assert.ok(await page.locator('[data-node]').count()>5);
  await page.locator('[data-node="start"]').click();
+ assert.ok(await page.getByText('Handlungsalternative: reflect',{exact:true}).count());
  await page.getByLabel('Text',{exact:true}).fill('Studio-Testdialog');await page.getByLabel('Text',{exact:true}).press('Tab');
  await page.locator('[data-tab="character"]').click();
  assert.ok(await page.getByLabel('recognition',{exact:true}).count()>=3);
@@ -29,8 +30,13 @@ try{
  await page.reload();await page.locator('#editor').waitFor({state:'visible'});
  await page.locator('[data-tab="dialogue"]').click();
  assert.equal(await page.getByLabel('Text',{exact:true}).inputValue(),'Studio-Testdialog');
- await page.locator('#preview-room').click();await page.locator('#preview').waitFor({state:'visible'});
+ await page.locator('#preview-seed').fill('browser-seed');await page.locator('#preview-room').click();await page.locator('#preview').waitFor({state:'visible'});
  assert.match(await page.locator('#preview-content').innerText(),/Studio-Testdialog/);
+ await page.locator('#preview-content').getByRole('button',{name:'Moment innehalten',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#preview-content').textContent.includes('Nimm dir ruhig einen Moment'));
+ await page.locator('#preview-content details summary').click();
+ assert.match(await page.locator('.utility-table').innerText(),/reflect/);
+ assert.match(await page.locator('#preview-content').innerText(),/browser-seed/);
  await page.locator('#preview-content').getByRole('button',{name:'Raum verlassen',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#preview-content').textContent.includes('Unterbrechung'));
  const download=page.waitForEvent('download');await page.locator('#release').click();assert.equal((await download).suggestedFilename(),'unentangled-release.json');

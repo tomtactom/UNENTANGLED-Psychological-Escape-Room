@@ -19,7 +19,7 @@ function req(string $path, ?array $body=null, string $csrf=''): array {
     return [$status,$response];
 }
 function expect(bool $ok,string $label): void { if(!$ok)throw new RuntimeException($label); }
-[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.5 · LEVEL STUDIO'),'index');
+[$code,$html]=req('/');expect($code===200 && str_contains($html,'0.6 · DYNAMIC BEHAVIOUR'),'index');
 [$code,$raw]=req('/api/game.php');expect($code===200,'GET');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];$csrf=$d['csrf'];
 expect($d['state']['mode']==='lobby'&&count($d['state']['campaign']['rooms'])===6,'lobby');
@@ -28,6 +28,11 @@ expect(isset($cookies['UNENTANGLED_SAVE']),'persistent cookie');
 [$code,$raw]=req('/api/game.php',['type'=>'enter','id'=>'office','revision'=>$revision],$csrf);expect($code===200,'enter');
 $d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];
 expect(count($d['state']['objects'])===4,'objects');
+expect($d['state']['canPause'],'pause available');
+[$code,$raw]=req('/api/game.php',['type'=>'pause','revision'=>$revision],$csrf);expect($code===200,'pause');
+$d=json_decode($raw,true,512,JSON_THROW_ON_ERROR);$revision=$d['state']['revision'];
+expect(in_array('npc_offer',array_column($d['state']['choices'],'id'),true),'autonomous offer');
+expect(!isset($d['state']['decision'])&&!isset($d['state']['seed'])&&!isset($d['state']['learning']),'utility privacy');
 expect($d['state']['debrief']===null && !isset($d['state']['npc']) && !isset($d['state']['history']),'privacy before ending');
 [$code]=req('/api/game.php',['type'=>'inspect','id'=>'computer','revision'=>$revision]);expect($code===403,'CSRF');
 [$code,$raw]=req('/api/game.php',['type'=>'inspect','id'=>'computer','revision'=>$revision],$csrf);expect($code===200,'inspect');

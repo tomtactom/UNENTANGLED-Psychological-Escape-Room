@@ -44,3 +44,7 @@ Erleben vor Erklärung, mehrere legitime Ausgänge, jederzeitiges Verlassen, kei
 ## Betrieb
 
 Nur öffentliche Assets ausliefern; interne Verzeichnisse auf Apache und nginx sperren. PHP-Fehler nicht öffentlich anzeigen. Keine produktiven Sitzungen oder Secrets in Git. Vor öffentlichem Betrieb rechtliche Angaben, Serverkonfiguration, CSRF- und Zugriffstests, Session-Lebensdauer und Last prüfen.
+
+## Dynamisches Figurenverhalten 0.6
+
+UtilityEngine bewertet zugelassene Handlungsalternativen, BehaviourMemory verarbeitet Erfahrungen und protokolliert Entscheidungen. PsychologyEngine integriert beides; GameEngine erlaubt begrenzte Pausenschritte und bedingte NPC-Angebote. Details und Inhaltsvertrag: [dynamic-behaviour.md](dynamic-behaviour.md).
