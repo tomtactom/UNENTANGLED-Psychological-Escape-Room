@@ -14,7 +14,7 @@ return json_decode(<<<'DATA'
     "item0": {
       "label": "Veranstaltungsplan",
       "kind": "board",
-      "x": 18,
+      "x": 57,
       "y": 24,
       "clue": "item0"
     },
@@ -22,28 +22,28 @@ return json_decode(<<<'DATA'
       "label": "Alte Nachricht",
       "kind": "screen",
       "x": 38,
-      "y": 48,
+      "y": 72,
       "clue": "item1"
     },
     "item2": {
       "label": "Dein Kalender",
       "kind": "folder",
-      "x": 48,
-      "y": 70,
+      "x": 63,
+      "y": 68,
       "clue": "item2"
     },
     "item3": {
       "label": "Kassenbon",
       "kind": "document",
-      "x": 64,
-      "y": 23,
+      "x": 18,
+      "y": 39,
       "clue": "item3"
     }
   },
   "clues": {
     "item0": {
       "title": "Veranstaltungsplan",
-      "text": "Die Veranstaltung umfasst mehrere Aufgaben und mögliche Helfende.",
+      "text": "Aufbau am kommenden Samstag, 09–15 Uhr. Aufgaben: Tische, Technik und Dekoration.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -53,7 +53,7 @@ return json_decode(<<<'DATA'
     },
     "item1": {
       "title": "Alte Nachricht",
-      "text": "Noor hatte die Umzugshilfe freiwillig angeboten, ohne spätere Gegenleistung.",
+      "text": "Nachricht vor drei Wochen: „Ich helfe gerne beim Umzug.“ Eine spätere Gegenleistung wurde nicht vereinbart.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -63,7 +63,7 @@ return json_decode(<<<'DATA'
     },
     "item2": {
       "title": "Dein Kalender",
-      "text": "Am Samstag sind bereits eigene Aktivitäten geplant.",
+      "text": "Gestern eingetragen: Samstag ist bereits für eigene Aktivitäten geplant.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -73,7 +73,7 @@ return json_decode(<<<'DATA'
     },
     "item3": {
       "title": "Kassenbon",
-      "text": "Der Bon enthält die heute bestellten Getränke. Keine weiteren Vereinbarungen.",
+      "text": "Heutiger Kassenbon, Montag 15:20 Uhr. Beim Kaffee fragt Noor nach Unterstützung für kommenden Samstag.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -94,12 +94,32 @@ return json_decode(<<<'DATA'
   },
   "puzzles": {
     "connection": {
-      "label": "Veranstaltungsplan und Alte Nachricht verbinden",
+      "label": "Zeitlinie rekonstruieren",
       "requires": [
         "item0",
-        "item1"
+        "item1",
+        "item2",
+        "item3"
       ],
-      "reward": "connection"
+      "reward": "connection",
+      "challenge": {
+        "type": "sequence",
+        "prompt": "Bringe die vier Ereignisse von früh nach spät in eine Reihenfolge.",
+        "hint": "Die alte Nachricht stammt vor dem eigenen Samstagsplan; die neue Bitte kommt beim heutigen Kaffee. Der Aufbau liegt noch in der Zukunft.",
+        "feedback": "Mindestens ein Ereignis steht an der falschen Stelle. Achte auf die Zeitangaben in Nachricht, Kalender und Veranstaltungsplan.",
+        "items": {
+          "setup": "Aufbau am kommenden Samstag",
+          "request": "Heutige Bitte im Café",
+          "move": "Umzugshilfe vor drei Wochen",
+          "plans": "Deine gestern eingetragenen Samstagspläne"
+        },
+        "answer": [
+          "move",
+          "plans",
+          "request",
+          "setup"
+        ]
+      }
     }
   },
   "nodes": {
@@ -164,7 +184,7 @@ return json_decode(<<<'DATA'
         },
         "evidence": {
           "label": "Ich erinnere mich an deine freiwillige Hilfe. Welche Unterstützung wünschst du dir jetzt?",
-          "next": "clarify",
+          "next": "evidence_review",
           "signal": {
             "tags": [
               "clear_information",
@@ -1026,6 +1046,197 @@ return json_decode(<<<'DATA'
         "pose": "neutral",
         "description": "Du verlässt den Raum."
       }
+    },
+    "evidence_review": {
+      "speaker": "Noor",
+      "line": "Ja, beim Umzug habe ich damals einfach gerne geholfen. Für Samstag fehlt mir noch jemand für die Tische. Es wäre auch möglich, nur dafür zu kommen.",
+      "presentation": {
+        "pose": "reflective",
+        "description": "Noor sieht sich die Fundstücke an."
+      },
+      "defaultStrategy": "clarify",
+      "choices": {
+        "negotiate": {
+          "label": "Für die Tische kann ich zwei Stunden einplanen.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "boundary": {
+          "label": "Danke für damals. Samstag bleibt bei meinem Plan.",
+          "next": "bounded",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "importance": 8,
+              "solidarity": -7,
+              "boundaries": 9
+            },
+            "tension": 3
+          }
+        },
+        "yes": {
+          "label": "Ich kann mir vorstellen, zu helfen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {
+        "reflect": {
+          "line": "Ja, beim Umzug habe ich damals einfach gerne geholfen. Für Samstag fehlt mir noch jemand für die Tische. Es wäre auch möglich, nur dafür zu kommen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Noor hält inne."
+          }
+        },
+        "restate": {
+          "line": "Ja, beim Umzug habe ich damals einfach gerne geholfen. Für Samstag fehlt mir noch jemand für die Tische. Es wäre auch möglich, nur dafür zu kommen.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Noor spricht zögernd weiter."
+          }
+        },
+        "repair": {
+          "line": "Ja, beim Umzug habe ich damals einfach gerne geholfen. Für Samstag fehlt mir noch jemand für die Tische. Es wäre auch möglich, nur dafür zu kommen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Noor betrachtet die Fundstücke erneut."
+          }
+        }
+      },
+      "reactions": [],
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "clarify": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              },
+              "repetition": {
+                "min": 25
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10,
+              "repetition": 8
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     }
   },
   "presentation": {
@@ -1073,6 +1284,15 @@ return json_decode(<<<'DATA'
       "restate": "Die Figur benannte ihr eigenes Anliegen noch einmal direkt.",
       "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
+  },
+  "investigation": {
+    "objective": "Rekonstruiere die zeitliche Reihenfolge von Gefallen, eigener Planung und neuer Bitte.",
+    "puzzle": "connection",
+    "category": "exchange"
+  },
+  "comparisons": {
+    "item0:item1": "Die alte freiwillige Hilfe und der zukünftige Aufbau sind getrennte Ereignisse.",
+    "item1:item2": "Der frühere Gefallen enthält keine spätere Zeitvereinbarung; der Samstagsplan entstand danach."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

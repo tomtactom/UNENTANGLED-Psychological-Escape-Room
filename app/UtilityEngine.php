@@ -68,7 +68,7 @@ final class UtilityEngine {
             // Learned outcome is the NPC's own estimated relief, not a judgment of the player.
             $parts['experience']=round(($state['learning'][$id]['value']??0)*.05,3);
             $last=array_slice($state['history']??[],-4);
-            $parts['repetition']=-min(4,count(array_filter($last,fn($e)=>$e['strategy']===$id)));
+            $parts['repeatPenalty']=-min(4,count(array_filter($last,fn($e)=>$e['strategy']===$id)));
             // Seeded, order-independent noise; no random redraw on reload.
             $hash=hash('sha256',($state['seed']??'legacy').'|'.($state['turn']??0).'|'.$id.'|'.($node['line']??''));
             $parts['variation']=round(((hexdec(substr($hash,0,6))/16777215)*2-1)*($u['noise']??0),3);

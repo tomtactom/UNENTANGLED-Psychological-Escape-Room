@@ -38,6 +38,14 @@ final class CampaignEngine {
             case 'lobby':
                 $s['active']=null;
                 break;
+            case 'solve_archive':
+                $archive=$this->archive($s);
+                if($s['active']!==null||!($archive['available']??false)||($s['archiveSolved']??false))throw new \DomainException('Das Archiv ist noch nicht verfügbar.');
+                $input=InvestigationEngine::decode($id);
+                if($input['puzzle']!=='archive')throw new \DomainException('Unbekannte Untersuchung.');
+                $s['archiveSolved']=InvestigationEngine::matches($archive['challenge'],$input['answer']);
+                $s['archiveNotice']=$s['archiveSolved']?'Die drei Zusammenhänge sind verbunden. Das Archiv ist entschlüsselt.':'Einige Spuren passen noch nicht zu den Fragen. Lies die Fundstücke erneut.';
+                break;
             case 'restart_campaign':
                 return $this->start($s['revision']+1);
             default:
@@ -80,13 +88,32 @@ final class CampaignEngine {
         }
         $ledger['rooms'][]=$id;$s['relationships'][$actor]=$ledger;
     }
+    private function archive(array $s): ?array {
+        $items=[];$answer=[];$found=0;$total=0;$finished=true;
+        foreach($this->content->world() as $id=>$w){
+            $l=$this->content->level($id);$i=$l['investigation']??null;
+            if(!$i)continue;
+            $total++;$reward=$l['puzzles'][$i['puzzle']]['reward'];
+            if(!isset($s['completed'][$id]))$finished=false;
+            if(!in_array($reward,$s['discoveries'][$id]??[],true))continue;
+            $found++;$items[$id]=$w['room'].': '.$l['clues'][$reward]['text'];$answer[$id]=$i['category'];
+        }
+        if(!$total)return null;
+        return ['found'=>$found,'total'=>$total,'available'=>$found===$total&&$finished,'solved'=>$s['archiveSolved']??false,
+            'notice'=>$s['archiveNotice']??'',
+            'challenge'=>['type'=>'classify','prompt'=>'Ordne die Spuren der Frage zu, die sie am direktesten beantworten.','hint'=>'Vereinbarungen, Beiträge und Sichtweisen sind drei unterschiedliche Informationsarten.','items'=>$items,'options'=>InvestigationEngine::CATEGORIES,'answer'=>$answer]];
+    }
     public function view(array $s): array {
         $rooms=[];$world=$this->content->world();
+        $archive=$this->archive($s);
+        if($archive!==null)$archive['challenge']=$archive['available']&&!$archive['solved']?InvestigationEngine::view($archive['challenge']):null;
         foreach($world as $id=>$w){
             $entry=$s['rooms'][$id]['state'] ?? null;
             $unlocked=$this->unlocked($s,$id);
             $status=!$unlocked?'locked':(isset($s['completed'][$id])?'completed':($entry!==null?'in_progress':'available'));
-            $rooms[]=['id'=>$id,'title'=>$w['title'],'room'=>$w['room'],'chapter'=>$w['chapter'],'theme'=>$w['theme'],'summary'=>$w['summary'],
+            $level=$this->content->level($id);$i=$level['investigation']??null;
+            $trace=$i?in_array($level['puzzles'][$i['puzzle']]['reward'],$s['discoveries'][$id]??[],true):null;
+            $rooms[]=['trace'=>$trace,'id'=>$id,'title'=>$w['title'],'room'=>$w['room'],'chapter'=>$w['chapter'],'theme'=>$w['theme'],'summary'=>$w['summary'],
                 'actor'=>ucfirst($w['actor']),'status'=>$status,'requires'=>array_map(fn($r)=>$world[$r]['room'],$w['requires']),
                 'ending'=>$s['completed'][$id]['label'] ?? null,'endings'=>array_values($s['endings'][$id] ?? []),'discoveries'=>count($s['discoveries'][$id] ?? []),
                 'scene'=>$this->content->level($id)['scene']];
@@ -95,7 +122,7 @@ final class CampaignEngine {
         foreach($s['relationships'] as $actor=>$ledger){
             $relationships[]=['name'=>ucfirst($actor),'encounters'=>array_map(fn($id)=>['room'=>$world[$id]['room'],'ending'=>$s['completed'][$id]['label']],$ledger['rooms'])];
         }
-        $campaign=['rooms'=>$rooms,'completed'=>count($s['completed']),'total'=>count($world),'discoveries'=>array_sum(array_map('count',$s['discoveries'])),
+        $campaign=['archive'=>$archive,'rooms'=>$rooms,'completed'=>count($s['completed']),'total'=>count($world),'discoveries'=>array_sum(array_map('count',$s['discoveries'])),
             'endings'=>array_sum(array_map('count',$s['endings'])),'relationships'=>$relationships,'finished'=>count($s['completed'])===count($world)];
         $active=$s['active'];
         if($active===null)return ['mode'=>'lobby','revision'=>$s['revision'],'title'=>'Das Haus der Begegnungen','subtitle'=>'Wähle eine Tür und entdecke deinen eigenen Weg.','campaign'=>$campaign,'clues'=>[],'notice'=>''];

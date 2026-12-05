@@ -45,6 +45,7 @@ final class ContentRepository {
     }
     public function validate(array $level): void {
         $this->validatePsychology($level);
+        InvestigationEngine::validateLevel($level);
         $nodes = $level['nodes'];
         if (!isset($nodes[$level['start']], $nodes[$level['exit']])) {
             throw new \LogicException('Invalid start or exit');

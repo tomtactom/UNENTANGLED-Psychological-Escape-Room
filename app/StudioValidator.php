@@ -84,7 +84,7 @@ final class StudioValidator {
                     $level=$repo->level($id);$engine=new GameEngine($level);
                     $state=$engine->start();$engine->view($state);
                     foreach($objects as $oid=>$o)$state=$engine->dispatch($state,'inspect',$oid);
-                    do{$before=count($state['solved']);foreach($engine->view($state)['puzzles'] as $puzzle)$state=$engine->dispatch($state,'combine',$puzzle['id']);}while(count($state['solved'])>$before);
+                    do{$before=count($state['solved']);foreach($engine->view($state)['puzzles'] as $puzzle)$state=isset($puzzle['challenge'])?$engine->dispatch($state,'solve',json_encode(['puzzle'=>$puzzle['id'],'answer'=>$level['puzzles'][$puzzle['id']]['challenge']['answer']],JSON_THROW_ON_ERROR)):$engine->dispatch($state,'combine',$puzzle['id']);}while(count($state['solved'])>$before);
                     $queue=[$state];$tested=[];
                     while($queue){$s=array_shift($queue);if(isset($tested[$s['node']]))continue;$tested[$s['node']]=true;$view=$engine->view($s);foreach($view['choices'] as $c)$queue[]=$engine->dispatch($s,'choose',$c['id']);if($view['ending']===null)$queue[]=$engine->dispatch($s,'leave');}
                     $this->need(count($tested)===count($nodes),$id.': nicht alle Dialoge im Spiel erreichbar');

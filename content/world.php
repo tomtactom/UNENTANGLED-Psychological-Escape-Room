@@ -7,7 +7,7 @@ return json_decode(<<<'DATA'
     "id": "office",
     "title": "Freitag, 16:45 Uhr",
     "room": "Das Büro",
-    "theme": "Aufgaben und Verantwortung",
+    "theme": "Eine offene Aufgabe",
     "summary": "Ein Feierabend, eine offene Präsentation und eine Bitte.",
     "actor": "alex",
     "requires": [],
@@ -17,7 +17,7 @@ return json_decode(<<<'DATA'
     "id": "family",
     "title": "Ein Platz am Tisch",
     "room": "Das Familienessen",
-    "theme": "Normen und Autonomie",
+    "theme": "Ein wiederkehrender Termin",
     "summary": "Ein gemeinsamer Sonntag trifft auf eigene Pläne.",
     "actor": "sam",
     "requires": [
@@ -29,7 +29,7 @@ return json_decode(<<<'DATA'
     "id": "cafe",
     "title": "Eine offene Rechnung",
     "room": "Das Café",
-    "theme": "Reziprozität und Solidarität",
+    "theme": "Eine Erinnerung",
     "summary": "Ein früherer Gefallen steht plötzlich im Raum.",
     "actor": "noor",
     "requires": [
@@ -41,7 +41,7 @@ return json_decode(<<<'DATA'
     "id": "apartment",
     "title": "Hinter der Tür",
     "room": "Die Wohnung",
-    "theme": "Schemata und Grenzen",
+    "theme": "Eine missverständliche Nachricht",
     "summary": "Eine Abmachung über Nähe wird unterschiedlich verstanden.",
     "actor": "sam",
     "requires": [
@@ -53,7 +53,7 @@ return json_decode(<<<'DATA'
     "id": "university",
     "title": "Unser gemeinsames Ergebnis",
     "room": "Die Universität",
-    "theme": "Anerkennung und Verantwortung",
+    "theme": "Ein fehlender Beitrag",
     "summary": "Ein gemeinsames Projekt und verschiedene Perspektiven auf Beiträge.",
     "actor": "alex",
     "requires": [
@@ -65,7 +65,7 @@ return json_decode(<<<'DATA'
     "id": "party",
     "title": "Zwischen den Stimmen",
     "room": "Die Party",
-    "theme": "Mehrdeutige Signale und Störgefühle",
+    "theme": "Ein unerwarteter Blick",
     "summary": "Eine Einladung, widersprüchliche Eindrücke und eigene Entscheidungen.",
     "actor": "noor",
     "requires": [

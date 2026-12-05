@@ -14,28 +14,28 @@ return json_decode(<<<'DATA'
     "item0": {
       "label": "Kalender",
       "kind": "board",
-      "x": 18,
+      "x": 17,
       "y": 24,
       "clue": "item0"
     },
     "item1": {
       "label": "Einladung",
       "kind": "screen",
-      "x": 38,
-      "y": 48,
+      "x": 47,
+      "y": 51,
       "clue": "item1"
     },
     "item2": {
       "label": "Notizzettel",
       "kind": "folder",
-      "x": 48,
-      "y": 70,
+      "x": 34,
+      "y": 68,
       "clue": "item2"
     },
     "item3": {
       "label": "Foto",
       "kind": "document",
-      "x": 64,
+      "x": 65,
       "y": 23,
       "clue": "item3"
     }
@@ -94,12 +94,38 @@ return json_decode(<<<'DATA'
   },
   "puzzles": {
     "connection": {
-      "label": "Kalender und Einladung verbinden",
+      "label": "Einladungen einordnen",
       "requires": [
         "item0",
-        "item1"
+        "item1",
+        "item2",
+        "item3"
       ],
-      "reward": "connection"
+      "reward": "connection",
+      "challenge": {
+        "type": "classify",
+        "prompt": "Ordne die vier Fundstücke ihrer konkreten Funktion zu.",
+        "hint": "Ein Foto dokumentiert Vergangenes. Ein Kalender wiederholt einen Termin; eine Einladung ist noch keine Rückmeldung.",
+        "feedback": "Mindestens eine Zuordnung vermischt eine Gewohnheit mit einer Entscheidung. Prüfe die Fundstücke.",
+        "items": {
+          "item1": "Einladung zum nächsten Essen",
+          "item3": "Foto des letzten Treffens",
+          "item0": "Wiederkehrender Kalendereintrag",
+          "item2": "Dein eigener Sonntagsplan"
+        },
+        "options": {
+          "memory": "Erinnerung",
+          "choice": "Eigene Planung",
+          "habit": "Gewohnheit",
+          "invitation": "Einladung"
+        },
+        "answer": {
+          "item0": "habit",
+          "item1": "invitation",
+          "item2": "choice",
+          "item3": "memory"
+        }
+      }
     }
   },
   "nodes": {
@@ -164,7 +190,7 @@ return json_decode(<<<'DATA'
         },
         "evidence": {
           "label": "Wir haben noch keinen Termin vereinbart. Was wünschst du dir?",
-          "next": "clarify",
+          "next": "evidence_review",
           "signal": {
             "tags": [
               "clear_information",
@@ -1026,6 +1052,197 @@ return json_decode(<<<'DATA'
         "pose": "neutral",
         "description": "Du verlässt den Raum."
       }
+    },
+    "evidence_review": {
+      "speaker": "Sam",
+      "line": "Stimmt, du hast für Sonntag noch nicht zugesagt. Ich habe einfach so geplant wie sonst. Ich könnte auch fragen, wann es dir passt.",
+      "presentation": {
+        "pose": "reflective",
+        "description": "Sam sieht sich die Fundstücke an."
+      },
+      "defaultStrategy": "clarify",
+      "choices": {
+        "negotiate": {
+          "label": "Schauen wir gemeinsam in den Kalender.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "boundary": {
+          "label": "Ich möchte die Einladung für mich entscheiden lassen.",
+          "next": "bounded",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "importance": 8,
+              "solidarity": -7,
+              "boundaries": 9
+            },
+            "tension": 3
+          }
+        },
+        "yes": {
+          "label": "Ich komme gerne zum Essen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {
+        "reflect": {
+          "line": "Stimmt, du hast für Sonntag noch nicht zugesagt. Ich habe einfach so geplant wie sonst. Ich könnte auch fragen, wann es dir passt.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Sam hält inne."
+          }
+        },
+        "restate": {
+          "line": "Stimmt, du hast für Sonntag noch nicht zugesagt. Ich habe einfach so geplant wie sonst. Ich könnte auch fragen, wann es dir passt.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Sam spricht zögernd weiter."
+          }
+        },
+        "repair": {
+          "line": "Stimmt, du hast für Sonntag noch nicht zugesagt. Ich habe einfach so geplant wie sonst. Ich könnte auch fragen, wann es dir passt.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Sam betrachtet die Fundstücke erneut."
+          }
+        }
+      },
+      "reactions": [],
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "clarify": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              },
+              "repetition": {
+                "min": 25
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10,
+              "repetition": 8
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     }
   },
   "presentation": {
@@ -1073,6 +1290,15 @@ return json_decode(<<<'DATA'
       "restate": "Die Figur benannte ihr eigenes Anliegen noch einmal direkt.",
       "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
+  },
+  "investigation": {
+    "objective": "Entwirre, was eine Tradition, eine Einladung und eine persönliche Zusage unterscheidet.",
+    "puzzle": "connection",
+    "category": "agreement"
+  },
+  "comparisons": {
+    "item0:item1": "Ein wiederkehrender Termin und eine Einladung zeigen eine Erwartung, keine persönliche Zusage.",
+    "item2:item3": "Ein eigener Plan und eine schöne gemeinsame Erinnerung können gleichzeitig bedeutsam sein."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

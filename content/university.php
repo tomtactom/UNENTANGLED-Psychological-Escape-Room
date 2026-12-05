@@ -14,36 +14,36 @@ return json_decode(<<<'DATA'
     "item0": {
       "label": "Versionsverlauf",
       "kind": "board",
-      "x": 18,
-      "y": 24,
+      "x": 30,
+      "y": 55,
       "clue": "item0"
     },
     "item1": {
       "label": "Foliensatz",
       "kind": "screen",
-      "x": 38,
-      "y": 48,
+      "x": 47,
+      "y": 26,
       "clue": "item1"
     },
     "item2": {
       "label": "Aufgabenliste",
       "kind": "folder",
-      "x": 48,
-      "y": 70,
+      "x": 17,
+      "y": 61,
       "clue": "item2"
     },
     "item3": {
       "label": "Seminarhinweis",
       "kind": "document",
-      "x": 64,
-      "y": 23,
+      "x": 66,
+      "y": 51,
       "clue": "item3"
     }
   },
   "clues": {
     "item0": {
       "title": "Versionsverlauf",
-      "text": "Die Versionen zeigen Beiträge von dir und Alex.",
+      "text": "Versionsverlauf: Du hast Rechercheprotokoll und Literaturmatrix erstellt; Alex hat die Auswertungstabelle ergänzt.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -53,7 +53,7 @@ return json_decode(<<<'DATA'
     },
     "item1": {
       "title": "Foliensatz",
-      "text": "Die mündliche Darstellung nennt hauptsächlich Alex.",
+      "text": "Die Titelfolie nennt euch beide. Die Vortragsnotiz nennt vor allem Alex' Arbeit.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -63,7 +63,7 @@ return json_decode(<<<'DATA'
     },
     "item2": {
       "title": "Aufgabenliste",
-      "text": "Recherche und Auswertung stammen aus unterschiedlichen Arbeitsbereichen.",
+      "text": "Aufgabenliste: Recherche und Literaturmatrix – du; Auswertung – Alex.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -73,7 +73,7 @@ return json_decode(<<<'DATA'
     },
     "item3": {
       "title": "Seminarhinweis",
-      "text": "Die Lehrperson bietet Raum für ergänzende Informationen.",
+      "text": "Die Lehrperson bietet Raum für eine schriftliche Ergänzung der tatsächlichen Projektbeiträge.",
       "detail": [
         {
           "label": "Beobachtung",
@@ -94,12 +94,38 @@ return json_decode(<<<'DATA'
   },
   "puzzles": {
     "connection": {
-      "label": "Versionsverlauf und Foliensatz verbinden",
+      "label": "Beiträge zuordnen",
       "requires": [
         "item0",
-        "item1"
+        "item1",
+        "item2",
+        "item3"
       ],
-      "reward": "connection"
+      "reward": "connection",
+      "challenge": {
+        "type": "match",
+        "prompt": "Verbinde jeden Beleg mit dem Beitrag, den er dokumentiert.",
+        "hint": "Im Versionsverlauf stehen konkrete Abschnitte und Namen; die Titelfolie allein belegt nicht, was im Vortrag gesagt wurde.",
+        "feedback": "Eine Zuordnung passt noch nicht zu den dokumentierten Beiträgen. Vergleiche Versionen und Aufgabenliste.",
+        "items": {
+          "research": "Rechercheprotokoll und Literaturmatrix",
+          "analysis": "Auswertungstabelle",
+          "slides": "Gemeinsame Titelfolie",
+          "speech": "Notiz zum mündlichen Vortrag"
+        },
+        "options": {
+          "self": "Dein Beitrag",
+          "alex": "Alex' Beitrag",
+          "both": "Beide genannt",
+          "gap": "Vor allem Alex genannt"
+        },
+        "answer": {
+          "research": "self",
+          "analysis": "alex",
+          "slides": "both",
+          "speech": "gap"
+        }
+      }
     }
   },
   "nodes": {
@@ -164,7 +190,7 @@ return json_decode(<<<'DATA'
         },
         "evidence": {
           "label": "Die Versionen zeigen unsere unterschiedlichen Beiträge. Lass uns das darstellen.",
-          "next": "clarify",
+          "next": "evidence_review",
           "signal": {
             "tags": [
               "clear_information",
@@ -1026,6 +1052,197 @@ return json_decode(<<<'DATA'
         "pose": "neutral",
         "description": "Du verlässt den Raum."
       }
+    },
+    "evidence_review": {
+      "speaker": "Alex",
+      "line": "Die Recherche und Literaturmatrix sind von dir, die Auswertung von mir. In der Vorstellung habe ich hauptsächlich über meinen Teil gesprochen. Wir können das konkret ergänzen.",
+      "presentation": {
+        "pose": "reflective",
+        "description": "Alex sieht sich die Fundstücke an."
+      },
+      "defaultStrategy": "clarify",
+      "choices": {
+        "negotiate": {
+          "label": "Ergänzen wir die Beiträge anhand der Versionen.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "boundary": {
+          "label": "Ich sende die dokumentierten Beiträge selbst an die Lehrperson.",
+          "next": "bounded",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "importance": 8,
+              "solidarity": -7,
+              "boundaries": 9
+            },
+            "tension": 3
+          }
+        },
+        "yes": {
+          "label": "Ich möchte zunächst mit dir zusammen ergänzen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {
+        "reflect": {
+          "line": "Die Recherche und Literaturmatrix sind von dir, die Auswertung von mir. In der Vorstellung habe ich hauptsächlich über meinen Teil gesprochen. Wir können das konkret ergänzen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex hält inne."
+          }
+        },
+        "restate": {
+          "line": "Die Recherche und Literaturmatrix sind von dir, die Auswertung von mir. In der Vorstellung habe ich hauptsächlich über meinen Teil gesprochen. Wir können das konkret ergänzen.",
+          "presentation": {
+            "pose": "tense",
+            "description": "Alex spricht zögernd weiter."
+          }
+        },
+        "repair": {
+          "line": "Die Recherche und Literaturmatrix sind von dir, die Auswertung von mir. In der Vorstellung habe ich hauptsächlich über meinen Teil gesprochen. Wir können das konkret ergänzen.",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Alex betrachtet die Fundstücke erneut."
+          }
+        }
+      },
+      "reactions": [],
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "clarify": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              },
+              "repetition": {
+                "min": 25
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10,
+              "repetition": 8
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     }
   },
   "presentation": {
@@ -1073,6 +1290,15 @@ return json_decode(<<<'DATA'
       "restate": "Die Figur benannte ihr eigenes Anliegen noch einmal direkt.",
       "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
+  },
+  "investigation": {
+    "objective": "Rekonstruiere die tatsächlichen Projektbeiträge und die Lücke in der Darstellung.",
+    "puzzle": "connection",
+    "category": "exchange"
+  },
+  "comparisons": {
+    "item0:item1": "Die dokumentierten Beiträge und die mündliche Darstellung sind nicht deckungsgleich.",
+    "item2:item3": "Die Aufgabenliste gibt konkrete Beiträge an; der Seminarhinweis eröffnet eine Ergänzung."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

@@ -14,29 +14,29 @@ return json_decode(<<<'DATA'
     "item0": {
       "label": "Nachricht",
       "kind": "board",
-      "x": 18,
-      "y": 24,
+      "x": 39,
+      "y": 73,
       "clue": "item0"
     },
     "item1": {
       "label": "Notiz",
       "kind": "screen",
-      "x": 38,
-      "y": 48,
+      "x": 16,
+      "y": 26,
       "clue": "item1"
     },
     "item2": {
       "label": "Buch",
       "kind": "folder",
-      "x": 48,
-      "y": 70,
+      "x": 52,
+      "y": 68,
       "clue": "item2"
     },
     "item3": {
       "label": "Schlüssel",
       "kind": "document",
-      "x": 64,
-      "y": 23,
+      "x": 65,
+      "y": 27,
       "clue": "item3"
     }
   },
@@ -94,12 +94,37 @@ return json_decode(<<<'DATA'
   },
   "puzzles": {
     "connection": {
-      "label": "Nachricht und Notiz verbinden",
+      "label": "Perspektiven trennen",
       "requires": [
         "item0",
-        "item1"
+        "item1",
+        "item2",
+        "item3"
       ],
-      "reward": "connection"
+      "reward": "connection",
+      "challenge": {
+        "type": "perspective",
+        "prompt": "Welche Information ist dokumentiert, welche gehört zu Sams Interpretation und welche zu deiner aktuellen Planung?",
+        "hint": "Die Nachricht enthält das Wort Vielleicht. Eine Interpretation kann nachvollziehbar sein, ohne eine Vereinbarung zu belegen.",
+        "feedback": "Prüfe, welche Aussagen tatsächlich im Text stehen und welche eine Perspektive beschreiben.",
+        "items": {
+          "sam": "Sam ging von einem gemeinsamen Abend aus.",
+          "message": "„Vielleicht sehen wir uns später, ich melde mich noch.“",
+          "own": "Du möchtest lesen und dich ausruhen.",
+          "rule": "Gemeinsame Zeit wird jeweils neu abgestimmt."
+        },
+        "options": {
+          "record": "Dokumentierter Wortlaut / Absprache",
+          "other": "Sams Interpretation",
+          "self": "Eigene aktuelle Planung"
+        },
+        "answer": {
+          "sam": "other",
+          "message": "record",
+          "own": "self",
+          "rule": "record"
+        }
+      }
     }
   },
   "nodes": {
@@ -164,7 +189,7 @@ return json_decode(<<<'DATA'
         },
         "evidence": {
           "label": "Wir haben die Nachricht verschieden verstanden.",
-          "next": "clarify",
+          "next": "evidence_review",
           "signal": {
             "tags": [
               "clear_information",
@@ -1026,6 +1051,197 @@ return json_decode(<<<'DATA'
         "pose": "neutral",
         "description": "Du verlässt den Raum."
       }
+    },
+    "evidence_review": {
+      "speaker": "Sam",
+      "line": "Ich habe aus deinem Vielleicht eine Zusage gemacht. Jetzt sehe ich, dass du es offen gemeint hast. Was passt dir heute?",
+      "presentation": {
+        "pose": "reflective",
+        "description": "Sam sieht sich die Fundstücke an."
+      },
+      "defaultStrategy": "clarify",
+      "choices": {
+        "negotiate": {
+          "label": "Dann sprechen wir über einen anderen Abend.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "boundary": {
+          "label": "Heute nehme ich mir den Abend für mich.",
+          "next": "bounded",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "importance": 8,
+              "solidarity": -7,
+              "boundaries": 9
+            },
+            "tension": 3
+          }
+        },
+        "yes": {
+          "label": "Ich möchte etwas Zeit mit dir verbringen.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {
+        "reflect": {
+          "line": "Ich habe aus deinem Vielleicht eine Zusage gemacht. Jetzt sehe ich, dass du es offen gemeint hast. Was passt dir heute?",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Sam hält inne."
+          }
+        },
+        "restate": {
+          "line": "Ich habe aus deinem Vielleicht eine Zusage gemacht. Jetzt sehe ich, dass du es offen gemeint hast. Was passt dir heute?",
+          "presentation": {
+            "pose": "tense",
+            "description": "Sam spricht zögernd weiter."
+          }
+        },
+        "repair": {
+          "line": "Ich habe aus deinem Vielleicht eine Zusage gemacht. Jetzt sehe ich, dass du es offen gemeint hast. Was passt dir heute?",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Sam betrachtet die Fundstücke erneut."
+          }
+        }
+      },
+      "reactions": [],
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "clarify": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              },
+              "repetition": {
+                "min": 25
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10,
+              "repetition": 8
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     }
   },
   "presentation": {
@@ -1073,6 +1289,15 @@ return json_decode(<<<'DATA'
       "restate": "Die Figur benannte ihr eigenes Anliegen noch einmal direkt.",
       "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
+  },
+  "investigation": {
+    "objective": "Trenne den tatsächlichen Wortlaut von den beiden Interpretationen.",
+    "puzzle": "connection",
+    "category": "perspective"
+  },
+  "comparisons": {
+    "item0:item1": "Der Wortlaut lässt eine Möglichkeit offen; die Absprache sieht eine erneute Abstimmung vor.",
+    "item0:item2": "Eine mögliche Verabredung und dein heutiger Wunsch nach Ruhe sind unterschiedliche Informationen."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

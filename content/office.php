@@ -121,12 +121,30 @@ return json_decode(<<<'DATA'
   },
   "puzzles": {
     "responsibility": {
-      "label": "Projektplan und Projektordner verbinden",
+      "label": "Belege zusammenführen",
       "requires": [
         "plan",
-        "done"
+        "time",
+        "done",
+        "agreement"
       ],
-      "reward": "responsibility"
+      "reward": "responsibility",
+      "challenge": {
+        "type": "pair",
+        "prompt": "Welche zwei Dokumente belegen gemeinsam die Aufgabenverteilung und den aktuellen Bearbeitungsstand?",
+        "hint": "Ein Wunsch nach Feierabend und eine allgemeine Teamregel belegen noch keinen konkreten Arbeitsstand.",
+        "feedback": "Diese Kombination belegt noch nicht beides. Suche nach einer konkreten Zuteilung und einer konkreten Abgabe.",
+        "items": {
+          "calendar": "Kalender: privater Abendplan",
+          "plan": "Projektplan: Zuordnung der Arbeitspakete",
+          "agreement": "Pinnwand: allgemeine Teamabsprache",
+          "done": "Projektordner: Abgabestatus"
+        },
+        "answer": [
+          "plan",
+          "done"
+        ]
+      }
     }
   },
   "nodes": {
@@ -1377,6 +1395,16 @@ return json_decode(<<<'DATA'
       "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
   },
-  "npcId": "alex"
+  "npcId": "alex",
+  "investigation": {
+    "objective": "Rekonstruiere, welche Arbeit vereinbart und welche bereits erledigt wurde.",
+    "puzzle": "responsibility",
+    "category": "agreement"
+  },
+  "comparisons": {
+    "done:plan": "Die Zuteilung und der Abgabestatus ergänzen sich. Du kannst zwischen offener Arbeit und bereits erfüllten Aufgaben unterscheiden.",
+    "agreement:time": "Dein Abendplan und die allgemeine Teamabsprache sind miteinander vereinbar. Freiwillige Unterstützung bleibt möglich.",
+    "plan:time": "Die Zuordnung der Arbeit und dein eigener Zeitplan geben unterschiedliche Informationen."
+  }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

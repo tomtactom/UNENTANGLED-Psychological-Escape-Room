@@ -44,9 +44,24 @@ final class GameEngine {
                 $this->discover($state, $obj['clue']);
                 $state['notice'] = $this->level['clues'][$obj['clue']]['text'];
                 break;
+            case 'compare':
+                $state['notice']=InvestigationEngine::comparison($this->level,$state,$id);
+                break;
+            case 'solve':
+                $input=InvestigationEngine::decode($id);
+                $pid=$input['puzzle'];$p=$this->level['puzzles'][$pid]??null;
+                if(!$p||!isset($p['challenge'])||!$this->has($state,$p['requires'])||in_array($pid,$state['solved'],true))throw new \DomainException('Diese Untersuchung ist noch nicht verfügbar.');
+                if(!InvestigationEngine::matches($p['challenge'],$input['answer'])){
+                    $state['notice']=$p['challenge']['feedback'];
+                    break;
+                }
+                $state['solved'][]=$pid;
+                $this->discover($state,$p['reward']);
+                $state['notice']=$this->level['clues'][$p['reward']]['text'];
+                break;
             case 'combine':
                 $p = $this->level['puzzles'][$id] ?? null;
-                if (!$p || !$this->has($state, $p['requires'])) { throw new \DomainException('Diese Verbindung ist noch nicht verfügbar.'); }
+                if (!$p || isset($p['challenge']) || !$this->has($state, $p['requires'])) { throw new \DomainException('Diese Verbindung ist noch nicht verfügbar.'); }
                 if (!in_array($id, $state['solved'], true)) { $state['solved'][] = $id; }
                 $this->discover($state, $p['reward']);
                 $state['notice'] = $this->level['clues'][$p['reward']]['text'];
@@ -105,11 +120,17 @@ final class GameEngine {
         if (!$ended) {
             foreach ($this->level['puzzles'] as $id => $p) {
                 if ($this->has($state, $p['requires']) && !in_array($id, $state['solved'], true)) {
-                    $puzzles[] = ['id'=>$id, 'label'=>$p['label']];
+                    $puzzles[] = ['id'=>$id, 'label'=>$p['label']] + (isset($p['challenge'])?['challenge'=>InvestigationEngine::view($p['challenge'])]:[]);
                 }
             }
         }
+        $investigation=null;
+        if(isset($this->level['investigation'])){
+            $i=$this->level['investigation'];$p=$this->level['puzzles'][$i['puzzle']];
+            $investigation=['objective'=>$i['objective'],'found'=>count(array_intersect($state['clues'],$p['requires'])),'total'=>count($p['requires']),'solved'=>in_array($i['puzzle'],$state['solved'],true)];
+        }
         return [
+            'investigation'=>$investigation,
             'revision'=>$state['revision'], 'title'=>$this->level['title'],
             'subtitle'=>$this->level['subtitle'], 'scene'=>$this->level['scene'],
             'speaker'=>$node['speaker'] ?? 'Ausgang', 'line'=>$render['line'],

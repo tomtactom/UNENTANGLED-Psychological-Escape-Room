@@ -15,28 +15,28 @@ return json_decode(<<<'DATA'
       "label": "Einladung",
       "kind": "board",
       "x": 18,
-      "y": 24,
+      "y": 25,
       "clue": "item0"
     },
     "item1": {
       "label": "Nachricht",
       "kind": "screen",
-      "x": 38,
-      "y": 48,
+      "x": 57,
+      "y": 57,
       "clue": "item1"
     },
     "item2": {
       "label": "Ruhebereich",
       "kind": "folder",
-      "x": 48,
-      "y": 70,
+      "x": 29,
+      "y": 68,
       "clue": "item2"
     },
     "item3": {
       "label": "Getränkekarte",
       "kind": "document",
-      "x": 64,
-      "y": 23,
+      "x": 63,
+      "y": 28,
       "clue": "item3"
     }
   },
@@ -94,12 +94,31 @@ return json_decode(<<<'DATA'
   },
   "puzzles": {
     "connection": {
-      "label": "Einladung und Nachricht verbinden",
+      "label": "Beobachtung oder Vermutung?",
       "requires": [
         "item0",
-        "item1"
+        "item1",
+        "item2",
+        "item3"
       ],
-      "reward": "connection"
+      "reward": "connection",
+      "challenge": {
+        "type": "hypothesis",
+        "prompt": "Welche zwei Aussagen sind anhand der Fundstücke tatsächlich belegt? Wähle genau zwei.",
+        "hint": "Die Einladung und der verfügbare Ruhebereich sind überprüfbar. Die Absicht hinter einem Blick ist keine gesicherte Information.",
+        "feedback": "Einige Aussagen gehen über das Beobachtbare hinaus. Bleibe bei den dokumentierten Informationen.",
+        "items": {
+          "lonely": "Noor will dich absichtlich unter Druck setzen.",
+          "invitation": "Die Einladung lässt offen, wann Gäste gehen.",
+          "judgment": "Noor hält dich für unhöflich.",
+          "quiet": "Ein ruhiger Bereich ist zugänglich.",
+          "debt": "Du hast Noor weitere Gesellschaft zugesagt."
+        },
+        "answer": [
+          "invitation",
+          "quiet"
+        ]
+      }
     }
   },
   "nodes": {
@@ -164,7 +183,7 @@ return json_decode(<<<'DATA'
         },
         "evidence": {
           "label": "Ich verstehe die Einladung als offen. Was wünschst du dir gerade?",
-          "next": "clarify",
+          "next": "evidence_review",
           "signal": {
             "tags": [
               "clear_information",
@@ -1063,6 +1082,197 @@ return json_decode(<<<'DATA'
         "pose": "neutral",
         "description": "Du verlässt den Raum."
       }
+    },
+    "evidence_review": {
+      "speaker": "Noor",
+      "line": "Ich habe dich vorhin still gesehen und war unsicher. Ich kann nicht wissen, was das für dich bedeutet. Magst du reden oder gerade lieber Pause machen?",
+      "presentation": {
+        "pose": "reflective",
+        "description": "Noor sieht sich die Fundstücke an."
+      },
+      "defaultStrategy": "clarify",
+      "choices": {
+        "negotiate": {
+          "label": "Ein kurzes Gespräch passt gerade.",
+          "next": "negotiated",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "cooperation",
+              "clear_information"
+            ],
+            "motives": {
+              "autonomy": 12,
+              "reliability": 10,
+              "solidarity": 8
+            },
+            "trust": 5,
+            "tension": -6
+          }
+        },
+        "boundary": {
+          "label": "Ich gehe erstmal in den Ruhebereich.",
+          "next": "bounded",
+          "signal": {
+            "tags": [
+              "acknowledgment",
+              "request_declined",
+              "support_limited"
+            ],
+            "motives": {
+              "importance": 8,
+              "solidarity": -7,
+              "boundaries": 9
+            },
+            "tension": 3
+          }
+        },
+        "yes": {
+          "label": "Ich möchte gerne mit dir reden.",
+          "next": "cooperate",
+          "signal": {
+            "tags": [
+              "cooperation",
+              "relief"
+            ],
+            "motives": {
+              "solidarity": 15,
+              "importance": 9
+            },
+            "exchange": 10,
+            "tension": -7
+          }
+        }
+      },
+      "variants": {
+        "reflect": {
+          "line": "Ich habe dich vorhin still gesehen und war unsicher. Ich kann nicht wissen, was das für dich bedeutet. Magst du reden oder gerade lieber Pause machen?",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Noor hält inne."
+          }
+        },
+        "restate": {
+          "line": "Ich habe dich vorhin still gesehen und war unsicher. Ich kann nicht wissen, was das für dich bedeutet. Magst du reden oder gerade lieber Pause machen?",
+          "presentation": {
+            "pose": "tense",
+            "description": "Noor spricht zögernd weiter."
+          }
+        },
+        "repair": {
+          "line": "Ich habe dich vorhin still gesehen und war unsicher. Ich kann nicht wissen, was das für dich bedeutet. Magst du reden oder gerade lieber Pause machen?",
+          "presentation": {
+            "pose": "reflective",
+            "description": "Noor betrachtet die Fundstücke erneut."
+          }
+        }
+      },
+      "reactions": [],
+      "utility": {
+        "allowPause": true,
+        "noise": 1,
+        "candidates": {
+          "clarify": {
+            "base": 50,
+            "weights": {
+              "motive.solidarity.need": 5,
+              "motive.recognition.need": 4
+            }
+          },
+          "reflect": {
+            "base": 85,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": -24,
+              "trust": 12,
+              "pressure": -6
+            },
+            "effects": {
+              "tension": -7,
+              "frustration": -5
+            },
+            "offer": {
+              "label": "Ich möchte die Situation noch einmal in Ruhe besprechen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          },
+          "restate": {
+            "base": 70,
+            "when": {
+              "paused": {
+                "min": 100
+              }
+            },
+            "weights": {
+              "tension": 20,
+              "pressure": 10,
+              "trust": -6,
+              "motive.importance.need": 8
+            },
+            "effects": {
+              "tension": -2
+            }
+          },
+          "repair": {
+            "base": 66,
+            "when": {
+              "turn": {
+                "min": 5
+              },
+              "paused": {
+                "max": 0
+              },
+              "schemaPeak": {
+                "min": 35
+              },
+              "repetition": {
+                "min": 25
+              }
+            },
+            "weights": {
+              "frustration": 14,
+              "tension": 12,
+              "trust": 8,
+              "motive.autonomy.need": 10,
+              "repetition": 8
+            },
+            "effects": {
+              "tension": -5,
+              "frustration": -8
+            },
+            "offer": {
+              "label": "Lass uns einen anderen Zugang zur Situation versuchen.",
+              "next": "evidence_review",
+              "signal": {
+                "tags": [
+                  "acknowledgment",
+                  "clear_information"
+                ],
+                "motives": {
+                  "importance": 6,
+                  "reliability": 5
+                },
+                "tension": -4
+              }
+            }
+          }
+        }
+      }
     }
   },
   "presentation": {
@@ -1110,6 +1320,15 @@ return json_decode(<<<'DATA'
       "restate": "Die Figur benannte ihr eigenes Anliegen noch einmal direkt.",
       "repair": "Die Figur unterbrach eine Wiederholung und bot einen anderen Zugang an."
     }
+  },
+  "investigation": {
+    "objective": "Unterscheide gesicherte Beobachtungen von offenen Vermutungen über Absichten.",
+    "puzzle": "connection",
+    "category": "perspective"
+  },
+  "comparisons": {
+    "item0:item1": "Die Einladung und die Nachricht dokumentieren einen Wunsch nach Kontakt, keine eindeutige Absicht hinter Noors Blick.",
+    "item0:item2": "Offene Teilnahme und der Ruhebereich geben dir mehrere Handlungsmöglichkeiten."
   }
 }
 DATA, true, 512, JSON_THROW_ON_ERROR);

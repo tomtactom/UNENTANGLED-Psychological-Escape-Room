@@ -9,6 +9,7 @@ namespace {
     require_once __DIR__ . '/BehaviourMemory.php';
     require_once __DIR__ . '/RegulationEngine.php';
     require_once __DIR__ . '/PsychologyEngine.php';
+    require_once __DIR__ . '/InvestigationEngine.php';
     require_once __DIR__ . '/GameEngine.php';
     require_once __DIR__ . '/CampaignEngine.php';
     require_once __DIR__ . '/SaveRepository.php';
