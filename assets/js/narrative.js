@@ -24,7 +24,7 @@ export function renderNarrative(root,n,busy,action,draft={}){
   if(n.challenge)finale.append(challengeCard({id:'finale',label:'Die Woche im Mai',challenge:n.challenge},id=>action('solve_finale',id),{busy,draft}));
   if(n.reveal)finale.append(el('p',n.reveal,'story-reveal'));
   if(n.choices.length){finale.append(el('p','Wie möchtest du diese Geschichte abschließen?'));for(const c of n.choices)finale.append(btn(c.label,()=>action('choose_epilogue',c.id),busy));}
-  if(n.epilogue){const end=el('div','','story-epilogue');end.append(el('p','DEINE GESCHICHTE','eyebrow'),el('h3',n.epilogue.label),el('p',n.epilogue.text),el('p',n.epilogue.closing));const chronicle=el('details');chronicle.append(el('summary','Deine bisherigen Begegnungen'));for(const e of n.encounters)chronicle.append(el('p',e.room+' · '+e.ending,'small'));end.append(chronicle);finale.append(end);}
+  if(n.epilogue){const end=el('div','','story-epilogue');end.append(el('p','DEINE GESCHICHTE','eyebrow'),el('h3',n.epilogue.label),el('p',n.epilogue.text),el('p',n.epilogue.closing));const chronicle=el('details');chronicle.append(el('summary','Deine bisherigen Begegnungen'));for(const e of n.epilogue.encounters)chronicle.append(el('p',e.room+' · '+e.ending,'small'));end.append(chronicle);finale.append(end);}
   if(n.notice)finale.append(el('p',n.notice,'investigation-selection'));root.append(finale);
  }
 }

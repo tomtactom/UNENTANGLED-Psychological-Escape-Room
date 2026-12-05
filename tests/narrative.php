@@ -40,7 +40,7 @@ $s=$step($s,'solve_finale',submitStory('finale',$bundle['narrative']['challenge'
 $n=$c->view($s)['campaign']['narrative'];checkStory($n['solved']&&$n['reveal']!==null&&count($n['choices'])===3&&!$n['finished'],'reveal without forced conclusion');
 foreach(array_keys($bundle['narrative']['choices']) as $id){
  $chosen=$c->dispatch($s,'choose_epilogue',$id);$n=$c->view($chosen)['campaign']['narrative'];
- checkStory($n['finished']&&count($n['encounters'])===6&&$n['epilogue']['label']===$bundle['narrative']['choices'][$id]['label'],'epilogue '.$id);
+ checkStory($n['finished']&&count($n['epilogue']['encounters'])===6&&$n['epilogue']['label']===$bundle['narrative']['choices'][$id]['label'],'epilogue '.$id);
  rejectStory(fn()=>$c->dispatch($chosen,'choose_epilogue',$id));
 }
 $s=$step($s,'choose_epilogue','open');

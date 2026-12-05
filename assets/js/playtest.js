@@ -55,6 +55,7 @@ export function setupPlaytest(root,getState){
  log.visibility(!document.hidden);
  document.addEventListener('visibilitychange',()=>log.visibility(!document.hidden));
  window.addEventListener('pagehide',()=>log.tick());setInterval(()=>log.tick(),10000);
+ window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue===null&&log.data){log.data=null;log.last=null;render();}});
  function render(){
   root.replaceChildren(el('summary','Freiwilliger Playtest'),el('p','Die Auswertung ist optional. Sie erfasst nur ungefähre Vordergrundzeit, Aktionsanzahlen, Spielfortschritt und deine freiwilligen Bewertungen in diesem Browser. Keine Antworttexte, psychologischen Werte, personenbezogenen Kennungen oder automatische Übertragung. Du kannst die Daten selbst exportieren oder löschen.','small'));
   if(!log.data){root.append(btn('Lokalen Playtest starten',()=>{log.enable(getState());render();}));return;}
